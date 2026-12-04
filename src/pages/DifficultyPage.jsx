@@ -1,0 +1,22 @@
+/** Выбор одного из трёх уровней сложности. */
+export default function DifficultyPage({ header, difficulties, difficulty, setDifficulty, setScreen }) {
+  return (
+    <div className="page page-paper">
+      {header(true)}
+      <main className="flow-page narrow-page">
+        <button className="back-link" onClick={() => setScreen('home')}>← На главную</button>
+        <div className="eyebrow dark-eyebrow">ШАГ 01 · ПОДГОТОВКА</div>
+        <h1 className="page-heading">Выбери уровень<br /><em>сложности.</em></h1>
+        <p className="page-lede">У каждой сложности своя версия дела и свой виновник. Чем выше уровень, тем больше связей понадобится восстановить.</p>
+        <div className="difficulty-grid">
+          {difficulties.map((item) => <button key={item.id} className={`difficulty-card${difficulty === item.id ? ' selected' : ''}`} onClick={() => setDifficulty(item.id)}>
+            <span className="difficulty-mark">{item.mark}</span><span className="difficulty-copy"><strong>{item.title}</strong><small>{item.note}</small></span><span className="radio-mark">{difficulty === item.id ? '●' : '○'}</span>
+          </button>)}
+        </div>
+        <div className="info-note"><span>i</span><p>Дело можно пройти без аккаунта. Личные заметки хранятся в этом браузере; онлайн-профили и таблица результатов появятся позже.</p></div>
+        <button className="button button-dark button-large full-button" onClick={() => setScreen('cases')}>Продолжить <span>→</span></button>
+      </main>
+      <footer className="flow-footer"><span>ДЕДЕКТИВ</span><span>01 / 03</span></footer>
+    </div>
+  );
+}

@@ -1,0 +1,204 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+const COLORS = [
+  { id: 'red', label: 'Красная', value: '#c65b4b' },
+  { id: 'blue', label: 'Синяя', value: '#5682ad' },
+  { id: 'gold', label: 'Золотая', value: '#c5a451' },
+  { id: 'green', label: 'Зелёная', value: '#6b9873' },
+  { id: 'white', label: 'Белая', value: '#ded7c4' },
+];
+
+function readBoard(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || 'null');
+    if (value && Array.isArray(value.items) && Array.isArray(value.threads)) return value;
+  } catch { /* A damaged local board starts empty. */ }
+  return { items: [], threads: [] };
+}
+
+function getTextHash(value) {
+  let hash = 0;
+  for (let index = 0; index < value.length; index += 1) hash = ((hash << 5) - hash + value.charCodeAt(index)) | 0;
+  return Math.abs(hash).toString(36);
+}
+
+export default function InvestigationBoard({ open, onClose, caseId, playerId, materials, sharedBoards = [], onShare, sharing = false, shareMessage = '' }) {
+  const storageKey = `dedektiv-board-${caseId}-${playerId || 'solo'}`;
+  const seenStorageKey = `dedektiv-board-seen-${caseId}-${playerId || 'solo'}`;
+  const [board, setBoard] = useState(() => readBoard(storageKey));
+  const [loadedKey, setLoadedKey] = useState(storageKey);
+  const [selectedColor, setSelectedColor] = useState(COLORS[0].id);
+  const [threadMode, setThreadMode] = useState(false);
+  const [threadStart, setThreadStart] = useState(null);
+  const [noteDraft, setNoteDraft] = useState('');
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [viewingBoard, setViewingBoard] = useState(null);
+  const [seenShares, setSeenShares] = useState(() => { try { return JSON.parse(localStorage.getItem(seenStorageKey) || '{}'); } catch { return {}; } });
+  const [draggingCard, setDraggingCard] = useState(null);
+  const canvasRef = useRef(null);
+  const dragRef = useRef(null);
+  const saveTimerRef = useRef(null);
+
+  useEffect(() => {
+    setBoard(readBoard(storageKey));
+    setLoadedKey(storageKey);
+    setViewingBoard(null);
+    setThreadStart(null);
+    setThreadMode(false);
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (loadedKey === storageKey) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = window.setTimeout(() => { try { localStorage.setItem(storageKey, JSON.stringify(board)); } catch { /* Local saving is optional. */ } }, 140);
+    }
+    return () => window.clearTimeout(saveTimerRef.current);
+  }, [board, loadedKey, storageKey]);
+
+  useEffect(() => { try { localStorage.setItem(seenStorageKey, JSON.stringify(seenShares)); } catch { /* Local notification state is optional. */ } }, [seenShares, seenStorageKey]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        if (viewingBoard) setViewingBoard(null);
+        else if (threadStart) setThreadStart(null);
+        else onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose, threadStart, viewingBoard]);
+
+  const onBoard = Boolean(viewingBoard);
+  const displayed = viewingBoard?.board || board;
+  const shelfItems = onBoard ? displayed.items : materials;
+  const itemMap = useMemo(() => new Map(displayed.items.map((item) => [item.id, item])), [displayed.items]);
+  const currentMaterialIds = useMemo(() => new Set(board.items.map((item) => item.id)), [board.items]);
+  const color = COLORS.find((item) => item.id === selectedColor) || COLORS[0];
+  const hasBoardContent = board.items.length > 0 || board.threads.length > 0;
+
+  if (!open) return null;
+
+  const addMaterial = (material, point) => {
+    if (onBoard || currentMaterialIds.has(material.id)) return;
+    const rect = canvasRef.current?.getBoundingClientRect();
+    const x = point && rect ? Math.max(10, Math.min(90, ((point.x - rect.left) / rect.width) * 100)) : 25 + (board.items.length % 3) * 25;
+    const y = point && rect ? Math.max(12, Math.min(88, ((point.y - rect.top) / rect.height) * 100)) : 25 + (Math.floor(board.items.length / 3) % 3) * 22;
+    setBoard((current) => ({ ...current, items: [...current.items, { ...material, x, y }] }));
+  };
+
+  const addNote = () => {
+    const text = noteDraft.trim();
+    if (!text) return;
+    const id = `note-${Date.now()}-${getTextHash(text)}`;
+    addMaterial({ id, type: 'Заметка', title: text.length > 48 ? `${text.slice(0, 45)}…` : text, body: text }, null);
+    setNoteDraft('');
+    setNoteOpen(false);
+  };
+
+  const startCardMove = (event, item) => {
+    if (onBoard || threadMode || event.button !== 0) return;
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { id: item.id, pointerId: event.pointerId, rect, moved: false };
+    setDraggingCard(item.id);
+  };
+
+  const moveCard = (event) => {
+    const active = dragRef.current;
+    if (!active || active.pointerId !== event.pointerId) return;
+    const x = Math.max(8, Math.min(92, ((event.clientX - active.rect.left) / active.rect.width) * 100));
+    const y = Math.max(9, Math.min(91, ((event.clientY - active.rect.top) / active.rect.height) * 100));
+    if (Math.abs(event.movementX) + Math.abs(event.movementY) > 1) active.moved = true;
+    setBoard((current) => ({ ...current, items: current.items.map((item) => item.id === active.id ? { ...item, x, y } : item) }));
+  };
+
+  const stopCardMove = (event) => {
+    if (dragRef.current?.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    setDraggingCard(null);
+  };
+
+  const handleMaterialDrop = (event) => {
+    event.preventDefault();
+    if (onBoard) return;
+    const id = event.dataTransfer.getData('text/material-id');
+    const material = materials.find((item) => item.id === id);
+    if (material) addMaterial(material, { x: event.clientX, y: event.clientY });
+  };
+
+  const handleCardClick = (item) => {
+    if (!threadMode || onBoard) return;
+    if (!threadStart) { setThreadStart(item.id); return; }
+    if (threadStart === item.id) { setThreadStart(null); return; }
+    setBoard((current) => ({ ...current, threads: [...current.threads, { id: `thread-${Date.now()}`, from: threadStart, to: item.id, color: selectedColor }] }));
+    setThreadStart(null);
+    setThreadMode(false);
+  };
+
+  const markShareSeen = (share) => {
+    setViewingBoard(share);
+    setSeenShares((current) => ({ ...current, [share.user_id]: share.updated_at }));
+  };
+
+  const isUnseen = (share) => seenShares[share.user_id] !== share.updated_at;
+  const shareSnapshot = () => onShare?.({ case_id: caseId, items: board.items, threads: board.threads });
+
+  const linePoints = (item) => {
+    const from = itemMap.get(item.from);
+    const to = itemMap.get(item.to);
+    if (!from || !to) return null;
+    return { x1: from.x * 10, y1: from.y * 7, x2: to.x * 10, y2: to.y * 7 };
+  };
+
+  return <div className="board-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <section className="investigation-board-modal" role="dialog" aria-modal="true" aria-labelledby="investigation-board-title">
+      <header className="board-topbar">
+        <div><span className="section-kicker">ДЕЛО {String(Number(caseId.slice(-2))).padStart(3, '0')} · ЛИЧНЫЕ ЗАМЕТКИ</span><h2 id="investigation-board-title">{viewingBoard ? <>Доска <em>{viewingBoard.nickname}</em></> : 'Доска расследования'}</h2></div>
+        {viewingBoard && <span className="board-readonly-label">ТОЛЬКО ПРОСМОТР</span>}
+        <button className="modal-close board-close" onClick={onClose} aria-label="Закрыть доску">×</button>
+      </header>
+      <div className="board-layout">
+        <aside className="board-materials">
+          <div className="board-side-heading"><span>МАТЕРИАЛЫ</span><small>Открытые</small></div>
+          {shelfItems.length === 0 ? <p className="board-empty-tray">{onBoard ? 'Участник пока не разместил карточки на доске.' : 'Изучи улику или открой показание — они появятся здесь.'}</p> : shelfItems.map((item) => {
+            const added = onBoard || currentMaterialIds.has(item.id);
+            return <button key={item.id} className={`board-material-tile${added ? ' added' : ''}`} draggable={!added && !onBoard} onDragStart={(event) => event.dataTransfer.setData('text/material-id', item.id)} onClick={() => addMaterial(item)} disabled={added || onBoard}>
+              <span className="board-material-icon">{item.icon || (item.type === 'Показание' ? '“' : '✎')}</span><span><small>{item.type}</small><b>{item.title}</b></span><span className="board-add-mark">{added ? '✓' : '+'}</span>
+            </button>;
+          })}
+          {!onBoard && <button className="board-add-note" onClick={() => setNoteOpen((value) => !value)}>＋ Добавить заметку</button>}
+          {noteOpen && <div className="board-note-form"><textarea value={noteDraft} onChange={(event) => setNoteDraft(event.target.value)} placeholder="Запиши свою мысль…" autoFocus /><button onClick={addNote} disabled={!noteDraft.trim()}>Прикрепить к доске</button></div>}
+        </aside>
+
+        <div className={`board-canvas${threadMode ? ' thread-mode' : ''}`} ref={canvasRef} onDragOver={(event) => event.preventDefault()} onDrop={handleMaterialDrop} onPointerMove={moveCard} onPointerUp={stopCardMove} onPointerCancel={stopCardMove}>
+          <div className="board-canvas-grain" />
+          {displayed.items.length === 0 && <div className="board-canvas-empty"><span>✳</span><b>{viewingBoard ? 'На доске пока нет карточек' : 'Начни собирать свою версию'}</b><small>Перетащи материал сюда или выбери его в списке слева.</small></div>}
+          <svg className="board-threads" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+            {displayed.threads.map((thread) => { const p = linePoints(thread); const threadColor = COLORS.find((entry) => entry.id === thread.color)?.value || COLORS[0].value; return p && <g key={thread.id}><line x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} stroke={threadColor} strokeWidth="2.1" strokeDasharray="8 5" opacity=".92" /><circle cx={p.x1} cy={p.y1} r="4" fill={threadColor} /><circle cx={p.x2} cy={p.y2} r="4" fill={threadColor} /></g>; })}
+          </svg>
+          {displayed.items.map((item) => <article key={item.id} className={`board-card${threadStart === item.id ? ' thread-start' : ''}${draggingCard === item.id ? ' dragging' : ''}${item.type === 'Показание' ? ' testimony-board-card' : ''}${item.type === 'Заметка' ? ' note-board-card' : ''}`} style={{ left: `${item.x}%`, top: `${item.y}%` }} onPointerDown={(event) => startCardMove(event, item)} onClick={() => handleCardClick(item)}>
+            <span className="board-card-type">{item.type}</span>{!viewingBoard && !threadMode && <button className="board-card-remove" aria-label="Убрать карточку" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); setBoard((current) => ({ ...current, items: current.items.filter((card) => card.id !== item.id), threads: current.threads.filter((thread) => thread.from !== item.id && thread.to !== item.id) })); }}>×</button>}<strong>{item.title}</strong><p>{item.body}</p>
+          </article>)}
+        </div>
+
+        <aside className="board-tools">
+          <div className="board-side-heading"><span>НИТКИ</span><small>Выбери цвет</small></div>
+          <div className="thread-colors" role="group" aria-label="Цвет нити">{COLORS.map((item) => <button key={item.id} className={`thread-color${selectedColor === item.id ? ' selected' : ''}`} style={{ '--thread-color': item.value }} aria-label={`${item.label} нить`} title={`${item.label} нить`} onClick={() => setSelectedColor(item.id)} />)}</div>
+          {!viewingBoard && <button className={`thread-mode-button${threadMode ? ' active' : ''}`} disabled={board.items.length < 2} onClick={() => { setThreadMode((value) => !value); setThreadStart(null); }}><span>⌁</span>{threadMode ? 'Выбери две карточки' : 'Связать ниткой'}</button>}
+          {threadStart && <p className="thread-instruction">Теперь нажми на карточку, которую хочешь связать с выбранной.</p>}
+          <div className="thread-list">{displayed.threads.map((thread) => { const from = itemMap.get(thread.from); const to = itemMap.get(thread.to); if (!from || !to) return null; const threadColor = COLORS.find((item) => item.id === thread.color)?.value || COLORS[0].value; return <div className="thread-list-row" key={thread.id}><i style={{ background: threadColor }} /><span>{from.title} ↔ {to.title}</span>{!viewingBoard && <button aria-label="Удалить нить" onClick={() => setBoard((current) => ({ ...current, threads: current.threads.filter((item) => item.id !== thread.id) }))}>×</button>}</div>; })}</div>
+
+          {sharedBoards.length > 0 && <div className="shared-boards-section"><div className="board-side-heading"><span>ДОСКИ КОМАНДЫ</span><small>Полученные</small></div><div className="shared-board-icons">{sharedBoards.filter((share) => share.user_id !== playerId && share.board?.case_id === caseId).map((share) => <button key={share.user_id} className={`shared-board-avatar${isUnseen(share) ? ' unseen' : ''}`} title={`Открыть доску: ${share.nickname}`} aria-label={`Открыть доску участника ${share.nickname}`} onClick={() => markShareSeen(share)}><span>{share.nickname?.slice(0, 1).toUpperCase() || '?'}</span>{isUnseen(share) && <i />}</button>)}</div></div>}
+          {!viewingBoard && hasBoardContent && onShare && <button className="board-share-button" disabled={sharing} onClick={shareSnapshot}>{sharing ? 'Отправляем…' : <>↗ Поделиться доской</>}</button>}
+          {shareMessage && <p className={`board-share-message${shareMessage.includes('не удалось') || shareMessage.includes('слишком') ? ' error' : ''}`}>{shareMessage}</p>}
+          {!onBoard && <p className="board-private-note">Твоя доска личная. Остальные участники увидят её только после отправки.</p>}
+          {viewingBoard && <button className="button board-return-button" onClick={() => setViewingBoard(null)}>Вернуться к своей доске</button>}
+        </aside>
+      </div>
+    </section>
+  </div>;
+}
