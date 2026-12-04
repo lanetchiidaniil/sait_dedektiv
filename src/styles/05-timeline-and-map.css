@@ -30,7 +30,7 @@
 .floorplan-room.selected .floorplan-room-marker{fill:#9b7950}
 .floorplan-room-title{fill:#383d39;font:500 19px var(--sans);pointer-events:none}
 .floorplan-clue-count rect{fill:#e8eadf;stroke:#b9bdaf;stroke-width:1;vector-effect:non-scaling-stroke}
-.floorplan-clue-count text{fill:#5d6a59;text-anchor:middle;font:11px var(--mono);pointer-events:none}
+.floorplan-clue-count text{fill:#4f614c;text-anchor:middle;font:13px var(--mono);pointer-events:none}
 .floorplan-corridor-note{fill:#82857e;text-anchor:middle;font:10px var(--mono);letter-spacing:3px;pointer-events:none}
 .floorplan-door rect{fill:#f7f6f0;stroke:none}
 .floorplan-door path{fill:none;stroke:#73776f;stroke-width:2;vector-effect:non-scaling-stroke}

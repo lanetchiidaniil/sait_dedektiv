@@ -6,6 +6,13 @@ function TreasureMapIcon() {
 
 export { TreasureMapIcon };
 
+function clueLabel(count) {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  const word = mod10 === 1 && mod100 !== 11 ? 'улика' : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? 'улики' : 'улик';
+  return `${count} ${word}`;
+}
+
 export default function CaseMap({ open, onClose, map, people, currentEvidence, studied }) {
   const [selectedRoomId, setSelectedRoomId] = useState(null);
   useEffect(() => {
@@ -45,8 +52,7 @@ export default function CaseMap({ open, onClose, map, people, currentEvidence, s
                 <rect className="floorplan-room-wall" x={x} y={y} width={w} height={h} />
                 <circle className="floorplan-room-marker" cx={x + 23} cy={y + 28} r="8" />
                 <text className="floorplan-room-title" x={x + 42} y={y + (lineTwo ? 27 : 34)}>{lineOne}{lineTwo && <tspan x={x + 42} dy="22">{lineTwo}</tspan>}</text>
-                {knownClues > 0 && <g className="floorplan-clue-count"><rect x={x + w - 86} y={y + 12} width="70" height="23" rx="2" /><text x={x + w - 51} y={y + 28}>{knownClues} улик</text></g>}
-                {room.planType === 'corridor' && <text className="floorplan-corridor-note" x={x + w / 2} y={y + h - 18}>ПРОХОД</text>}
+                {knownClues > 0 && <g className="floorplan-clue-count"><rect x={x + w / 2 - 52} y={y + h - 39} width="104" height="25" rx="12" /><text x={x + w / 2} y={y + h - 23}>{clueLabel(knownClues)}</text></g>}
               </g>;
             })}
             {map.paths.map(([fromId, toId]) => {

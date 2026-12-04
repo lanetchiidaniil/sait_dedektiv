@@ -54,9 +54,7 @@ function App() {
   const [showStars, setShowStars] = useState(false);
   const [starsView, setStarsView] = useState('personal');
   const [starResults, setStarResults] = useState(readStarResults);
-  const [notes, setNotes] = useState(() => {
-    try { return localStorage.getItem('dedektiv-notes-case-01') || ''; } catch { return ''; }
-  });
+  const [notes, setNotes] = useState('');
   const [hintCount, setHintCount] = useState(0);
   const [lastHint, setLastHint] = useState('');
   const [paused, setPaused] = useState(false);
@@ -138,7 +136,6 @@ function App() {
     return () => window.clearInterval(timer);
   }, [timerActive]);
 
-  useEffect(() => { save(`dedektiv-notes-${selectedCaseId}`, notes); }, [notes, selectedCaseId]);
   useEffect(() => { save('dedektiv-theme', theme); }, [theme]);
   useEffect(() => {
     if (playMode !== 'solo' || !progressScreens.includes(screen)) return;
@@ -207,6 +204,7 @@ function App() {
   const beginAttempt = () => {
     setSeconds(0);
     setNotes('');
+    try { localStorage.removeItem(`dedektiv-notes-${selectedCaseId}`); } catch { /* legacy notebook data is optional */ }
     setHintCount(0);
     setRevealedTopics({});
     setStudied([]);
@@ -275,7 +273,7 @@ function App() {
       save('dedektiv-nickname', teamNickname.trim());
       if (payload.room.case_id && cases.some((item) => item.id === payload.room.case_id)) {
         setSelectedCaseId(payload.room.case_id);
-        try { setNotes(localStorage.getItem(`dedektiv-notes-${payload.room.case_id}`) || ''); } catch { setNotes(''); }
+        setNotes('');
       }
       setDifficulty(payload.room.difficulty); setTeamRoom(payload); setPlayMode('team'); setScreen('lobby');
     } catch (error) { setTeamError(error.message || 'Не удалось вступить в комнату.'); }
@@ -544,7 +542,7 @@ function App() {
     const item = cases.find((entry) => entry.id === caseId);
     if (!item) return;
     setSelectedCaseId(caseId);
-    try { setNotes(localStorage.getItem(`dedektiv-notes-${caseId}`) || ''); } catch { setNotes(''); }
+    setNotes('');
     setSelectedPerson(item.data.witnesses[0].id);
     setActivePeopleTab('witness');
     setScreen('briefing');
