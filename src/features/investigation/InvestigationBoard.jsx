@@ -23,7 +23,7 @@ function getTextHash(value) {
   return Math.abs(hash).toString(36);
 }
 
-export default function InvestigationBoard({ open, onClose, caseId, playerId, materials, sharedBoards = [], onShare, sharing = false, shareMessage = '' }) {
+export default function InvestigationBoard({ open, onClose, caseId, playerId, materials, sharedBoards = [], onShare, sharing = false, shareMessage = '', t = (text) => text }) {
   const storageKey = `dedektiv-board-${caseId}-${playerId || 'solo'}`;
   const seenStorageKey = `dedektiv-board-seen-${caseId}-${playerId || 'solo'}`;
   const [board, setBoard] = useState(() => readBoard(storageKey));
@@ -232,7 +232,7 @@ export default function InvestigationBoard({ open, onClose, caseId, playerId, ma
       const from = end === 'from' ? targetId : thread.from;
       const to = end === 'to' ? targetId : thread.to;
       const duplicate = hasDuplicateConnection(current.threads, from, to, threadId);
-      if (duplicate) { showBoardToast('Эти доказательства уже связаны'); return; }
+      if (duplicate) { showBoardToast(t('Эти доказательства уже связаны')); return; }
       updateBoard((value) => ({ ...value, threads: value.threads.map((item) => item.id === threadId ? { ...item, [end]: targetId } : item) }));
       if (initialBoard && JSON.stringify(initialBoard) !== JSON.stringify(boardRef.current)) {
         const latest = historyRef.current.past.at(-1);
@@ -270,7 +270,7 @@ export default function InvestigationBoard({ open, onClose, caseId, playerId, ma
     if (!threadStart) { setThreadStart(item.id); return; }
     if (threadStart === item.id) { setThreadStart(null); return; }
     const duplicate = hasDuplicateConnection(boardRef.current.threads, threadStart, item.id);
-    if (duplicate) { showBoardToast('Эти доказательства уже связаны'); setThreadStart(null); setThreadMode(false); return; }
+    if (duplicate) { showBoardToast(t('Эти доказательства уже связаны')); setThreadStart(null); setThreadMode(false); return; }
     updateBoard((current) => ({ ...current, threads: [...current.threads, { id: `thread-${Date.now()}`, from: threadStart, to: item.id, color: selectedColor }] }));
     setThreadStart(null);
     setThreadMode(false);
@@ -299,28 +299,28 @@ export default function InvestigationBoard({ open, onClose, caseId, playerId, ma
   return <div className="board-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section className="investigation-board-modal" role="dialog" aria-modal="true" aria-labelledby="investigation-board-title">
       <header className="board-topbar">
-        <div><span className="section-kicker">ДЕЛО {String(Number(caseId.slice(-2))).padStart(3, '0')} · ЛИЧНЫЕ ЗАМЕТКИ</span><h2 id="investigation-board-title">{viewingBoard ? <>Доска <em>{viewingBoard.nickname}</em></> : 'Доска расследования'}</h2></div>
-        {viewingBoard && <span className="board-readonly-label">ТОЛЬКО ПРОСМОТР</span>}
-        <button className="modal-close board-close" onClick={onClose} aria-label="Закрыть доску">×</button>
+        <div><span className="section-kicker">{t('ДЕЛО')} {String(Number(caseId.slice(-2))).padStart(3, '0')} · {t('ЛИЧНЫЕ ЗАМЕТКИ')}</span><h2 id="investigation-board-title">{viewingBoard ? <>{t('Доска')} <em>{viewingBoard.nickname}</em></> : t('Доска расследования')}</h2></div>
+        {viewingBoard && <span className="board-readonly-label">{t('ТОЛЬКО ПРОСМОТР')}</span>}
+        <button className="modal-close board-close" onClick={onClose} aria-label={t('Закрыть доску')}>×</button>
       </header>
       <div className="board-layout">
         <aside className="board-materials">
-          <div className="board-side-heading"><span>МАТЕРИАЛЫ</span><small>Открытые</small></div>
-          {shelfItems.length === 0 ? <p className="board-empty-tray">{onBoard ? 'Участник пока не разместил карточки на доске.' : 'Изучи улику или открой показание — они появятся здесь.'}</p> : shelfItems.map((item) => {
+          <div className="board-side-heading"><span>{t('МАТЕРИАЛЫ')}</span><small>{t('Открытые')}</small></div>
+          {shelfItems.length === 0 ? <p className="board-empty-tray">{t(onBoard ? 'Участник пока не разместил карточки на доске.' : 'Изучи улику или открой показание — они появятся здесь.')}</p> : shelfItems.map((item) => {
             const added = onBoard || currentMaterialIds.has(item.id);
             return <button key={item.id} className={`board-material-tile${added ? ' added' : ''}`} draggable={!added && !onBoard} onDragStart={(event) => event.dataTransfer.setData('text/material-id', item.id)} onClick={() => addMaterial(item)} disabled={added || onBoard}>
-              <span className="board-material-icon">{item.icon || (item.type === 'Показание' ? '“' : '✎')}</span><span><small>{item.type}</small><b>{item.title}</b></span><span className="board-add-mark">{added ? '✓' : '+'}</span>
+              <span className="board-material-icon">{item.icon || (item.type === 'Показание' ? '“' : '✎')}</span><span><small>{t(item.type)}</small><b>{t(item.title)}</b></span><span className="board-add-mark">{added ? '✓' : '+'}</span>
             </button>;
           })}
-          {!onBoard && <button className="board-add-note" onClick={() => setNoteOpen((value) => !value)}>＋ Добавить заметку</button>}
-          {noteOpen && <div className="board-note-form"><input value={noteTitleDraft} onChange={(event) => setNoteTitleDraft(event.target.value)} placeholder="Название заметки" aria-label="Название заметки" autoFocus /><textarea value={noteDraft} onChange={(event) => setNoteDraft(event.target.value)} placeholder="Содержание заметки…" aria-label="Содержание заметки" /><button onClick={addNote} disabled={!noteTitleDraft.trim() || !noteDraft.trim()}>Прикрепить к доске</button></div>}
+          {!onBoard && <button className="board-add-note" onClick={() => setNoteOpen((value) => !value)}>＋ {t('Добавить заметку')}</button>}
+          {noteOpen && <div className="board-note-form"><input value={noteTitleDraft} onChange={(event) => setNoteTitleDraft(event.target.value)} placeholder={t('Название заметки')} aria-label={t('Название заметки')} autoFocus /><textarea value={noteDraft} onChange={(event) => setNoteDraft(event.target.value)} placeholder={t('Содержание заметки…')} aria-label={t('Содержание заметки')} /><button onClick={addNote} disabled={!noteTitleDraft.trim() || !noteDraft.trim()}>{t('Прикрепить к доске')}</button></div>}
         </aside>
 
         <div className={`board-canvas${threadMode ? ' thread-mode' : ''}`} ref={canvasRef} onDragOver={(event) => event.preventDefault()} onDrop={handleMaterialDrop} onPointerMove={moveCard} onPointerUp={stopCardMove} onPointerCancel={stopCardMove}>
           <div className="board-canvas-grain" />
           {boardToast && <div className="board-toast" role="status">{boardToast}</div>}
-          {displayed.items.length === 0 && <div className="board-canvas-empty"><span>✳</span><b>{viewingBoard ? 'На доске пока нет карточек' : 'Начни собирать свою версию'}</b><small>Перетащи материал сюда или выбери его в списке слева.</small></div>}
-          <svg className="board-threads" viewBox="0 0 1000 700" preserveAspectRatio="none" role="group" aria-label="Связи между материалами">
+          {displayed.items.length === 0 && <div className="board-canvas-empty"><span>✳</span><b>{t(viewingBoard ? 'На доске пока нет карточек' : 'Начни собирать свою версию')}</b><small>{t('Перетащи материал сюда или выбери его в списке слева.')}</small></div>}
+          <svg className="board-threads" viewBox="0 0 1000 700" preserveAspectRatio="none" role="group" aria-label={t('Связи между материалами')}>
             {displayed.threads.map((thread) => {
               const p = linePoints(thread);
               if (!p) return null;
@@ -332,9 +332,9 @@ export default function InvestigationBoard({ open, onClose, caseId, playerId, ma
                 <circle cx={p.x1} cy={p.y1} r="4" fill={threadColor} />
                 <circle cx={p.x2} cy={p.y2} r="4" fill={threadColor} />
                 {!onBoard && <>
-                  <circle className="thread-end-handle" cx={p.x1} cy={p.y1} r="10" fill={threadColor} role="button" tabIndex="0" aria-label="Переместить начало связи" onPointerDown={(event) => startThreadEndDrag(event, thread, 'from')} />
-                  <circle className="thread-end-handle" cx={p.x2} cy={p.y2} r="10" fill={threadColor} role="button" tabIndex="0" aria-label="Переместить конец связи" onPointerDown={(event) => startThreadEndDrag(event, thread, 'to')} />
-                  <foreignObject x={middleX - 14} y={middleY - 14} width="28" height="28"><button xmlns="http://www.w3.org/1999/xhtml" className={`thread-note-trigger${thread.note ? ' has-note' : ''}`} title={thread.note ? 'Изменить заметку к связи' : 'Добавить заметку к связи'} aria-label={thread.note ? 'Изменить заметку к связи' : 'Добавить заметку к связи'} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); setThreadNoteId(thread.id); setThreadNoteDraft(thread.note || ''); }}><span>{thread.note ? '✎' : '+'}</span></button></foreignObject>
+                  <circle className="thread-end-handle" cx={p.x1} cy={p.y1} r="10" fill={threadColor} role="button" tabIndex="0" aria-label={t('Переместить начало связи')} onPointerDown={(event) => startThreadEndDrag(event, thread, 'from')} />
+                  <circle className="thread-end-handle" cx={p.x2} cy={p.y2} r="10" fill={threadColor} role="button" tabIndex="0" aria-label={t('Переместить конец связи')} onPointerDown={(event) => startThreadEndDrag(event, thread, 'to')} />
+                  <foreignObject x={middleX - 14} y={middleY - 14} width="28" height="28"><button xmlns="http://www.w3.org/1999/xhtml" className={`thread-note-trigger${thread.note ? ' has-note' : ''}`} title={t(thread.note ? 'Изменить заметку к связи' : 'Добавить заметку к связи')} aria-label={t(thread.note ? 'Изменить заметку к связи' : 'Добавить заметку к связи')} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); setThreadNoteId(thread.id); setThreadNoteDraft(thread.note || ''); }}><span>{thread.note ? '✎' : '+'}</span></button></foreignObject>
                 </>}
               </g>;
             })}
@@ -344,28 +344,28 @@ export default function InvestigationBoard({ open, onClose, caseId, playerId, ma
             const fixedEnd = linkedThread && (draggingThread.end === 'from' ? linkedThread.to : linkedThread.from);
             const availableTarget = Boolean(draggingThread && item.id !== fixedEnd);
             return <article key={item.id} data-board-item-id={item.id} className={`board-card${threadStart === item.id ? ' thread-start' : ''}${draggingCard === item.id ? ' dragging' : ''}${availableTarget ? ' board-card-drop-target' : ''}${item.type === 'Показание' ? ' testimony-board-card' : ''}${item.type.startsWith('Заметка') ? ' note-board-card' : ''}`} style={{ left: `${item.x}%`, top: `${item.y}%` }} onPointerDown={(event) => startCardMove(event, item)} onClick={() => handleCardClick(item)}>
-              <span className="board-card-type">{item.type}</span>{!viewingBoard && !threadMode && <button className="board-card-remove" aria-label="Убрать карточку" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); updateBoard((current) => ({ ...current, items: current.items.filter((card) => card.id !== item.id), threads: current.threads.filter((thread) => thread.from !== item.id && thread.to !== item.id) })); }}>×</button>}<strong>{item.title}</strong><p>{item.body}</p>
+              <span className="board-card-type">{t(item.type)}</span>{!viewingBoard && !threadMode && <button className="board-card-remove" aria-label={t('Убрать карточку')} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); updateBoard((current) => ({ ...current, items: current.items.filter((card) => card.id !== item.id), threads: current.threads.filter((thread) => thread.from !== item.id && thread.to !== item.id) })); }}>×</button>}<strong>{t(item.title)}</strong><p>{t(item.body)}</p>
             </article>;
           })}
         </div>
 
         <aside className="board-tools">
-          <div className="board-side-heading"><span>НИТКИ</span><small>Выбери цвет</small></div>
-          <div className="thread-colors" role="group" aria-label="Цвет нити">{COLORS.map((item) => <button key={item.id} className={`thread-color${selectedColor === item.id ? ' selected' : ''}`} style={{ '--thread-color': item.value }} aria-label={`${item.label} нить`} title={`${item.label} нить`} onClick={() => setSelectedColor(item.id)} />)}</div>
-          {!viewingBoard && <div className="board-history-actions"><button disabled={!canUndo} onClick={undo} title="Отменить (Ctrl/⌘ Z)" aria-label="Отменить действие">↶ Undo</button><button disabled={!canRedo} onClick={redo} title="Повторить (Ctrl/⌘ Shift Z)" aria-label="Повторить действие">↷ Redo</button><button disabled={!hasBoardContent} onClick={() => setConfirmClear(true)} title="Очистить всю доску">Очистить</button></div>}
-          {!viewingBoard && <button className={`thread-mode-button${threadMode ? ' active' : ''}`} disabled={board.items.length < 2} onClick={() => { setThreadMode((value) => !value); setThreadStart(null); }}><span>⌁</span>{threadMode ? 'Выбери две карточки' : 'Связать ниткой'}</button>}
-          {threadStart && <p className="thread-instruction">Теперь нажми на карточку, которую хочешь связать с выбранной.</p>}
-          {threadNoteId && !viewingBoard && <div className="thread-note-editor"><b>Заметка к линии</b><textarea value={threadNoteDraft} onChange={(event) => setThreadNoteDraft(event.target.value)} placeholder="Почему эти материалы связаны?" /><div><button onClick={() => { updateBoard((current) => ({ ...current, threads: current.threads.map((item) => item.id === threadNoteId ? { ...item, note: threadNoteDraft.trim() || undefined } : item) })); setThreadNoteId(null); }}>Сохранить</button>{board.threads.find((thread) => thread.id === threadNoteId)?.note && <button onClick={() => { updateBoard((current) => ({ ...current, threads: current.threads.map((item) => item.id === threadNoteId ? { ...item, note: undefined } : item) })); setThreadNoteId(null); }}>Удалить</button>}</div></div>}
-          <div className="thread-list">{displayed.threads.map((thread) => { const from = itemMap.get(thread.from); const to = itemMap.get(thread.to); if (!from || !to) return null; const threadColor = COLORS.find((item) => item.id === thread.color)?.value || COLORS[0].value; return <div className="thread-list-row" key={thread.id}><i style={{ background: threadColor }} /><span title={thread.note || ''}>{from.title} ↔ {to.title}{thread.note ? ' · заметка' : ''}</span>{!viewingBoard && <><button aria-label={thread.note ? 'Изменить заметку к связи' : 'Добавить заметку к связи'} onClick={() => { setThreadNoteId(thread.id); setThreadNoteDraft(thread.note || ''); }}>{thread.note ? '✎' : '+'}</button><button aria-label="Удалить нить" onClick={() => updateBoard((current) => ({ ...current, threads: current.threads.filter((item) => item.id !== thread.id) }))}>×</button></>}</div>; })}</div>
+          <div className="board-side-heading"><span>{t('НИТКИ')}</span><small>{t('Выбери цвет')}</small></div>
+          <div className="thread-colors" role="group" aria-label={t('Цвет нити')}>{COLORS.map((item) => <button key={item.id} className={`thread-color${selectedColor === item.id ? ' selected' : ''}`} style={{ '--thread-color': item.value }} aria-label={`${t(item.label)} ${t('нить')}`} title={`${t(item.label)} ${t('нить')}`} onClick={() => setSelectedColor(item.id)} />)}</div>
+          {!viewingBoard && <div className="board-history-actions"><button disabled={!canUndo} onClick={undo} title={t('Отменить (Ctrl/⌘ Z)')} aria-label={t('Отменить действие')}>↶ Undo</button><button disabled={!canRedo} onClick={redo} title={t('Повторить (Ctrl/⌘ Shift Z)')} aria-label={t('Повторить действие')}>↷ Redo</button><button disabled={!hasBoardContent} onClick={() => setConfirmClear(true)} title={t('Очистить всю доску')}>{t('Очистить')}</button></div>}
+          {!viewingBoard && <button className={`thread-mode-button${threadMode ? ' active' : ''}`} disabled={board.items.length < 2} onClick={() => { setThreadMode((value) => !value); setThreadStart(null); }}><span>⌁</span>{t(threadMode ? 'Выбери две карточки' : 'Связать ниткой')}</button>}
+          {threadStart && <p className="thread-instruction">{t('Теперь нажми на карточку, которую хочешь связать с выбранной.')}</p>}
+          {threadNoteId && !viewingBoard && <div className="thread-note-editor"><b>{t('Заметка к линии')}</b><textarea value={threadNoteDraft} onChange={(event) => setThreadNoteDraft(event.target.value)} placeholder={t('Почему эти материалы связаны?')} /><div><button onClick={() => { updateBoard((current) => ({ ...current, threads: current.threads.map((item) => item.id === threadNoteId ? { ...item, note: threadNoteDraft.trim() || undefined } : item) })); setThreadNoteId(null); }}>{t('Сохранить')}</button>{board.threads.find((thread) => thread.id === threadNoteId)?.note && <button onClick={() => { updateBoard((current) => ({ ...current, threads: current.threads.map((item) => item.id === threadNoteId ? { ...item, note: undefined } : item) })); setThreadNoteId(null); }}>{t('Удалить')}</button>}</div></div>}
+          <div className="thread-list">{displayed.threads.map((thread) => { const from = itemMap.get(thread.from); const to = itemMap.get(thread.to); if (!from || !to) return null; const threadColor = COLORS.find((item) => item.id === thread.color)?.value || COLORS[0].value; return <div className="thread-list-row" key={thread.id}><i style={{ background: threadColor }} /><span title={thread.note || ''}>{t(from.title)} ↔ {t(to.title)}{thread.note ? ` · ${t('заметка')}` : ''}</span>{!viewingBoard && <><button aria-label={t(thread.note ? 'Изменить заметку к связи' : 'Добавить заметку к связи')} onClick={() => { setThreadNoteId(thread.id); setThreadNoteDraft(thread.note || ''); }}>{thread.note ? '✎' : '+'}</button><button aria-label={t('Удалить нить')} onClick={() => updateBoard((current) => ({ ...current, threads: current.threads.filter((item) => item.id !== thread.id) }))}>×</button></>}</div>; })}</div>
 
-          {sharedBoards.length > 0 && <div className="shared-boards-section"><div className="board-side-heading"><span>ДОСКИ КОМАНДЫ</span><small>Полученные</small></div><div className="shared-board-icons">{sharedBoards.filter((share) => share.user_id !== playerId && share.board?.case_id === caseId).map((share) => <button key={share.user_id} className={`shared-board-avatar${isUnseen(share) ? ' unseen' : ''}`} title={`Открыть доску: ${share.nickname}`} aria-label={`Открыть доску участника ${share.nickname}`} onClick={() => markShareSeen(share)}><span>{share.nickname?.slice(0, 1).toUpperCase() || '?'}</span>{isUnseen(share) && <i />}</button>)}</div></div>}
-          {!viewingBoard && hasBoardContent && onShare && <button className="board-share-button" disabled={sharing} onClick={shareSnapshot}>{sharing ? 'Отправляем…' : <>↗ Поделиться доской</>}</button>}
-          {shareMessage && <p className={`board-share-message${shareMessage.includes('не удалось') || shareMessage.includes('слишком') ? ' error' : ''}`}>{shareMessage}</p>}
-          {!onBoard && <p className="board-private-note">Твоя доска личная. Остальные участники увидят её только после отправки.</p>}
-          {viewingBoard && <button className="button board-return-button" onClick={() => setViewingBoard(null)}>Вернуться к своей доске</button>}
+          {sharedBoards.length > 0 && <div className="shared-boards-section"><div className="board-side-heading"><span>{t('ДОСКИ КОМАНДЫ')}</span><small>{t('Полученные')}</small></div><div className="shared-board-icons">{sharedBoards.filter((share) => share.user_id !== playerId && share.board?.case_id === caseId).map((share) => <button key={share.user_id} className={`shared-board-avatar${isUnseen(share) ? ' unseen' : ''}`} title={`${t('Открыть доску: ')}${share.nickname}`} aria-label={`${t('Открыть доску участника ')}${share.nickname}`} onClick={() => markShareSeen(share)}><span>{share.nickname?.slice(0, 1).toUpperCase() || '?'}</span>{isUnseen(share) && <i />}</button>)}</div></div>}
+          {!viewingBoard && hasBoardContent && onShare && <button className="board-share-button" disabled={sharing} onClick={shareSnapshot}>{t(sharing ? 'Отправляем…' : '↗ Поделиться доской')}</button>}
+          {shareMessage && <p className={`board-share-message${shareMessage.includes('не удалось') || shareMessage.includes('слишком') ? ' error' : ''}`}>{t(shareMessage)}</p>}
+          {!onBoard && <p className="board-private-note">{t('Твоя доска личная. Остальные участники увидят её только после отправки.')}</p>}
+          {viewingBoard && <button className="button board-return-button" onClick={() => setViewingBoard(null)}>{t('Вернуться к своей доске')}</button>}
         </aside>
       </div>
-      {confirmClear && <div className="board-confirm-backdrop"><section className="board-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="board-clear-title"><h3 id="board-clear-title">Вы действительно хотите полностью очистить доску?</h3><p>Материалы дела останутся в расследовании. Очистятся только карточки и связи на этой доске.</p><div><button onClick={() => setConfirmClear(false)}>Отмена</button><button onClick={() => { updateBoard({ items: [], threads: [] }); setConfirmClear(false); }}>Да, очистить</button></div></section></div>}
+      {confirmClear && <div className="board-confirm-backdrop"><section className="board-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="board-clear-title"><h3 id="board-clear-title">{t('Вы действительно хотите полностью очистить доску?')}</h3><p>{t('Материалы дела останутся в расследовании. Очистятся только карточки и связи на этой доске.')}</p><div><button onClick={() => setConfirmClear(false)}>{t('Отмена')}</button><button onClick={() => { updateBoard({ items: [], threads: [] }); setConfirmClear(false); }}>{t('Да, очистить')}</button></div></section></div>}
     </section>
   </div>;
 }

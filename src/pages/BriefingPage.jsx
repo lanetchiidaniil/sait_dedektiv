@@ -21,7 +21,7 @@ export default function BriefingPage({ header, selectedCase, selectedDifficulty,
           <div className="briefing-warning"><span>!</span><p>{t('Это демо-прохождение без аккаунта: таймер работает во время дела, а онлайн-рейтинг пока не подключён.')}</p></div>
         </aside>
       </main>
-      <footer className="site-footer"><span>ДЕЛО № {selectedCase.number}</span><span>{selectedCase.title.toUpperCase()}</span></footer>
+      <footer className="site-footer"><span>{t('ДЕЛО')} № {selectedCase.number}</span><span>{t(selectedCase.title).toUpperCase()}</span></footer>
     </div>
   );
 }

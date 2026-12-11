@@ -29,7 +29,7 @@ export default function InterviewsPage({ header, progress, caseVariant, branchCh
             <div className="people-panel-note"><span>i</span> {t('Все гости были на показе, но не каждый мог наблюдать за витриной.')}</div>
           </aside>
           <section className="profile-panel">
-            <div className="profile-header"><Avatar person={activePerson} large /><div><span className={`role-tag role-${activePerson.kind}`}>{t(activePerson.kind === 'witness' ? 'СВИДЕТЕЛЬ' : 'ПОДОЗРЕВАЕМЫЙ')}</span><h2>{activePerson.name}</h2><p>{t(activePerson.role)}</p></div><button className="profile-expand" onClick={() => setShowNotebook(true)} title={t('Открыть блокнот')}>＋</button></div>
+            <div className="profile-header"><Avatar person={activePerson} large /><div><span className={`role-tag role-${activePerson.kind}`}>{t(activePerson.kind === 'witness' ? 'СВИДЕТЕЛЬ' : 'ПОДОЗРЕВАЕМЫЙ')}</span><h2>{t(activePerson.name)}</h2><p>{t(activePerson.role)}</p></div><button className="profile-expand" onClick={() => setShowNotebook(true)} title={t('Открыть блокнот')}>＋</button></div>
             <div className="profile-meta"><span>{activePerson.age} {t('лет')}</span><span>{t(activePerson.height)}</span><span>{t(activePerson.weight)}</span><span>{t(activePerson.build)}</span></div>
             <div className="profile-detail"><span className="detail-label">{t('ВНЕШНОСТЬ')}</span><p>{t(activePerson.hair)}</p></div>
             <div className="profile-detail outfit-detail"><span className="detail-label">{t('ОДЕЖДА ВО ВРЕМЯ СОБЫТИЯ')}</span><p>{t(activePerson.outfit)}</p></div>
