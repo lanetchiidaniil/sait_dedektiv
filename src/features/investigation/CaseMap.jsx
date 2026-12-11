@@ -13,7 +13,7 @@ function clueLabel(count) {
   return `${count} ${word}`;
 }
 
-export default function CaseMap({ open, onClose, map, people, currentEvidence, studied }) {
+export default function CaseMap({ open, onClose, map, people, currentEvidence, studied, difficulty }) {
   const [selectedRoomId, setSelectedRoomId] = useState(null);
   useEffect(() => {
     if (!open) return undefined;
@@ -27,7 +27,8 @@ export default function CaseMap({ open, onClose, map, people, currentEvidence, s
   const selectedRoom = map.rooms.find((room) => room.id === selectedRoomId) || map.rooms[0];
   const peopleById = new Map(people.map((person) => [person.id, person]));
   const evidenceById = new Map(currentEvidence.map((item) => [item.id, item]));
-  const discoveredEvidence = selectedRoom.evidenceIds.map((id) => evidenceById.get(id)).filter((item) => item && studied.includes(item.id));
+  const roomEvidenceIds = (room) => room.evidenceByDifficulty?.[difficulty] || room.evidenceIds;
+  const discoveredEvidence = roomEvidenceIds(selectedRoom).map((id) => evidenceById.get(id)).filter((item) => item && studied.includes(item.id));
 
   return <div className="map-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section className="case-map-modal" role="dialog" aria-modal="true" aria-labelledby="case-map-title">
@@ -42,17 +43,20 @@ export default function CaseMap({ open, onClose, map, people, currentEvidence, s
             {map.rooms.filter((room) => room.planType === 'corridor').map((room) => <rect key={`base-${room.id}`} x={room.plan.x} y={room.plan.y} width={room.plan.w} height={room.plan.h} fill="#ebeae3" />)}
             {map.rooms.map((room) => {
               const { x, y, w, h } = room.plan;
-              const knownClues = room.evidenceIds.filter((id) => studied.includes(id)).length;
+              const knownClues = roomEvidenceIds(room).filter((id) => studied.includes(id)).length;
               const words = room.name.split(' ');
-              const lineOne = room.name.length > 22 ? words.slice(0, Math.ceil(words.length / 2)).join(' ') : room.name;
-              const lineTwo = room.name.length > 22 ? words.slice(Math.ceil(words.length / 2)).join(' ') : '';
+              const wrapsTitle = room.name.length > 18;
+              const lineOne = wrapsTitle ? words.slice(0, Math.ceil(words.length / 2)).join(' ') : room.name;
+              const lineTwo = wrapsTitle ? words.slice(Math.ceil(words.length / 2)).join(' ') : '';
+              const clueX = room.planType === 'corridor' ? x + w - 112 : x + w / 2 - 52;
+              const clueY = room.planType === 'corridor' ? y + 6 : y + h - 39;
               const selected = selectedRoom.id === room.id;
               return <g key={room.id} className={`floorplan-room${selected ? ' selected' : ''}${room.planType === 'corridor' ? ' corridor' : ''}`} role="button" tabIndex="0" aria-label={`${room.name}${knownClues ? `, изученных улик: ${knownClues}` : ''}`} aria-pressed={selected} onClick={() => setSelectedRoomId(room.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedRoomId(room.id); } }}>
                 <rect className="floorplan-room-fill" x={x} y={y} width={w} height={h} />
                 <rect className="floorplan-room-wall" x={x} y={y} width={w} height={h} />
                 <circle className="floorplan-room-marker" cx={x + 23} cy={y + 28} r="8" />
-                <text className="floorplan-room-title" x={x + 42} y={y + (lineTwo ? 27 : 34)}>{lineOne}{lineTwo && <tspan x={x + 42} dy="22">{lineTwo}</tspan>}</text>
-                {knownClues > 0 && <g className="floorplan-clue-count"><rect x={x + w / 2 - 52} y={y + h - 39} width="104" height="25" rx="12" /><text x={x + w / 2} y={y + h - 23}>{clueLabel(knownClues)}</text></g>}
+                {room.id !== 'connector' && <text className="floorplan-room-title" x={x + 42} y={y + (lineTwo ? 27 : 34)}>{lineOne}{lineTwo && <tspan x={x + 42} dy="22">{lineTwo}</tspan>}</text>}
+                {knownClues > 0 && <g className="floorplan-clue-count"><rect x={clueX} y={clueY} width="104" height="25" rx="12" /><text x={clueX + 52} y={clueY + 17}>{clueLabel(knownClues)}</text></g>}
               </g>;
             })}
             {map.paths.map(([fromId, toId]) => {

@@ -19,8 +19,10 @@ import Avatar from './components/Avatar.jsx';
 import CursorEffect from './components/CursorEffect.jsx';
 import { castTeamVote, createTeamRoom, joinTeamRoom, leaveTeamRoom, openTeamVote, resolveTeamVote, setTeamPause, shareTeamBoard, startTeamGame, teamBackendConfigured, useTeamHint, watchTeamRoom } from './services/teamService.js';
 import { getStringHash, readSavedBoard, readStarResults, save } from './lib/storage.js';
+import { useLanguage } from './lib/i18n.js';
 
 function App() {
+  const { language, setLanguage, t } = useLanguage();
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem('dedektiv-theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
   });
@@ -39,6 +41,7 @@ function App() {
   const [selectedPerson, setSelectedPerson] = useState('liza');
   const [activePeopleTab, setActivePeopleTab] = useState('witness');
   const [revealedTopics, setRevealedTopics] = useState({});
+  const [selectedTopics, setSelectedTopics] = useState({});
   const [branchChoice, setBranchChoice] = useState(null);
   const [studied, setStudied] = useState([]);
   const [activeEvidence, setActiveEvidence] = useState(null);
@@ -55,6 +58,7 @@ function App() {
   const [starsView, setStarsView] = useState('personal');
   const [starResults, setStarResults] = useState(readStarResults);
   const [notes, setNotes] = useState('');
+  const [savedStatements, setSavedStatements] = useState([]);
   const [hintCount, setHintCount] = useState(0);
   const [lastHint, setLastHint] = useState('');
   const [paused, setPaused] = useState(false);
@@ -89,7 +93,6 @@ function App() {
       if (branchLead?.personId === person.id && branchLead.topicIndex === topicIndex) Object.assign(topic, branchLead);
       return { id: `testimony-${person.id}-${topicIndex}`, type: 'Показание', title: `${person.name}: ${topic.title}`, body: topic.answer, icon: '“' };
     })),
-    ...notes.split(/\n\s*\n/).map((text) => text.trim()).filter(Boolean).map((text) => ({ id: `note-${getStringHash(text)}`, type: 'Запись', title: text.length > 48 ? `${text.slice(0, 45)}…` : text, body: text, icon: '✎' })),
   ];
   const caseInfo = caseFeatures[selectedCaseId];
   const timelineEvents = (caseInfo?.timeline || []).flatMap((entry) => {
@@ -141,11 +144,11 @@ function App() {
     if (playMode !== 'solo' || !progressScreens.includes(screen)) return;
     save(progressKey(selectedCaseId, difficulty), JSON.stringify({
       version: 1, caseId: selectedCaseId, difficulty, screen, savedAt: Date.now(), seconds,
-      notes, hintCount, lastHint, paused, branchChoice, studied, revealedTopics,
+      notes, savedStatements, hintCount, lastHint, paused, branchChoice, studied, revealedTopics, selectedTopics,
       selectedPerson, activePeopleTab, attempts, accused, reason, accusationError,
       outcome, showSolution,
     }));
-  }, [playMode, screen, selectedCaseId, difficulty, seconds, notes, hintCount, lastHint, paused, branchChoice, studied, revealedTopics, selectedPerson, activePeopleTab, attempts, accused, reason, accusationError, outcome, showSolution]);
+  }, [playMode, screen, selectedCaseId, difficulty, seconds, notes, savedStatements, hintCount, lastHint, paused, branchChoice, studied, revealedTopics, selectedTopics, selectedPerson, activePeopleTab, attempts, accused, reason, accusationError, outcome, showSolution]);
 
   const formattedTime = useMemo(() => {
     const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
@@ -163,12 +166,14 @@ function App() {
     setTeamRoom(null);
     setSeconds(Number.isFinite(saved.seconds) ? saved.seconds : 0);
     setNotes(saved.notes || '');
+    setSavedStatements(Array.isArray(saved.savedStatements) ? saved.savedStatements : []);
     setHintCount(Number.isFinite(saved.hintCount) ? saved.hintCount : 0);
     setLastHint(saved.lastHint || '');
     setPaused(Boolean(saved.paused));
     setBranchChoice(saved.branchChoice || null);
     setStudied(Array.isArray(saved.studied) ? saved.studied : []);
     setRevealedTopics(saved.revealedTopics && typeof saved.revealedTopics === 'object' ? saved.revealedTopics : {});
+    setSelectedTopics(saved.selectedTopics && typeof saved.selectedTopics === 'object' ? saved.selectedTopics : {});
     setSelectedPerson(saved.selectedPerson || '');
     setActivePeopleTab(saved.activePeopleTab || 'witness');
     setAttempts(Number.isFinite(saved.attempts) ? saved.attempts : 0);
@@ -204,9 +209,11 @@ function App() {
   const beginAttempt = () => {
     setSeconds(0);
     setNotes('');
+    setSavedStatements([]);
     try { localStorage.removeItem(`dedektiv-notes-${selectedCaseId}`); } catch { /* legacy notebook data is optional */ }
     setHintCount(0);
     setRevealedTopics({});
+    setSelectedTopics({});
     setStudied([]);
     setBranchChoice(null);
     setSelectedPerson(witnesses[0].id);
@@ -405,6 +412,7 @@ function App() {
           const existing = current[personId] || [];
           return existing.includes(topicIndex) ? current : { ...current, [personId]: [...existing, topicIndex] };
         });
+        setSelectedTopics((current) => ({ ...current, [personId]: topicIndex }));
       } else if (decision.kind === 'accusation') {
         const chosen = reasons.find((item) => item.id === decision.choice);
         if (!chosen) continue;
@@ -422,13 +430,31 @@ function App() {
   const choosePerson = (person) => {
     setSelectedPerson(person.id);
     setActivePeopleTab(person.kind);
+    const asked = revealedTopics[person.id] || [];
+    if (asked.length && !asked.includes(selectedTopics[person.id])) setSelectedTopics((current) => ({ ...current, [person.id]: asked.at(-1) }));
+  };
+
+  const selectTopic = (person, topicIndex) => {
+    setSelectedPerson(person.id);
+    setActivePeopleTab(person.kind);
+    setSelectedTopics((current) => ({ ...current, [person.id]: topicIndex }));
   };
 
   const revealTopic = (person, topicIndex) => {
     const current = revealedTopics[person.id] || [];
     if (!current.includes(topicIndex)) {
-      setRevealedTopics({ ...revealedTopics, [person.id]: [...current, topicIndex] });
+      setRevealedTopics((value) => ({ ...value, [person.id]: [...(value[person.id] || []), topicIndex] }));
     }
+    selectTopic(person, topicIndex);
+  };
+
+  const saveStatement = (person, topicIndex) => {
+    const id = `testimony-${person.id}-${topicIndex}`;
+    if (savedStatements.some((entry) => entry.id === id)) return;
+    const topic = { ...person.topics[topicIndex], ...(caseVariant.topics?.[person.id]?.[topicIndex] || {}) };
+    const lead = caseVariant.branchLeads?.[branchChoice];
+    if (lead?.personId === person.id && lead.topicIndex === topicIndex) Object.assign(topic, lead);
+    setSavedStatements((current) => current.some((entry) => entry.id === id) ? current : [...current, { id, title: `${person.name} · ${topic.title}`, body: topic.answer }]);
   };
 
   const acknowledgeBranch = () => {
@@ -438,6 +464,7 @@ function App() {
     const person = people.find((item) => item.id === lead.personId);
     setNotes((value) => `${value}${value ? '\n\n' : ''}Первый шаг: ${branch.result} ${branch.detail}\nНачальная зацепка — ${lead.title}: ${lead.answer}`);
     setSelectedPerson(lead.personId);
+    setSelectedTopics((current) => ({ ...current, [lead.personId]: lead.topicIndex }));
     setActivePeopleTab(person?.kind || 'witness');
     setRevealedTopics((current) => {
       const existing = current[lead.personId] || [];
@@ -496,23 +523,24 @@ function App() {
 
   const header = (light = false) => (
     <header className={`site-header${light ? ' site-header-light' : ''}`}>
-      <button className="brand" onClick={() => playMode === 'team' && teamRoom ? leaveRoom() : setScreen('home')} aria-label="На главную">
+      <button className="brand" onClick={() => playMode === 'team' && teamRoom ? leaveRoom() : setScreen('home')} aria-label={t('На главную')}>
         <span className="brand-mark">Д</span>
         <span>ДЕДЕКТИВ<span className="brand-dot">.</span><small>БЮРО НЕРАСКРЫТЫХ ДЕЛ</small></span>
       </button>
       <div className="header-right">
         {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
-          <div className="timer-pill"><span className="pulse-dot" /> {formattedTime} <span className="timer-label">ВРЕМЯ ДЕЛА</span></div>
+          <div className="timer-pill"><span className="pulse-dot" /> {formattedTime} <span className="timer-label">{t('ВРЕМЯ ДЕЛА')}</span></div>
         )}
-        {playMode === 'team' && teamRoom?.room?.status === 'playing' && <div className="team-status-pill">КОМАНДА · {teamMembers.length}</div>}
+        {playMode === 'team' && teamRoom?.room?.status === 'playing' && <div className="team-status-pill">{t('КОМАНДА')} · {teamMembers.length}</div>}
         {['home', 'cases'].includes(screen) && <button className="star-total-button" onClick={() => { setStarsView('personal'); setShowStars(true); }} aria-label={`Мои звёзды: ${totalStars}`} title="Мои звёзды и рейтинг"><span>★</span><b>{totalStars}</b></button>}
-        <button className="theme-toggle" onClick={toggleTheme} aria-label={`Включить ${theme === 'dark' ? 'светлую' : 'тёмную'} тему`} title={`Включить ${theme === 'dark' ? 'светлую' : 'тёмную'} тему`}><span aria-hidden="true">{theme === 'dark' ? '☼' : '☾'}</span><small>{theme === 'dark' ? 'Светлая' : 'Тёмная'}</small></button>
-        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="notebook-header-btn" onClick={() => setShowNotebook(true)}>▤ <span>Блокнот</span></button>}
-        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="board-header-btn" onClick={() => { setShowNotebook(false); setShowEvidence(false); setBoardShareMessage(''); setShowBoard(true); }}>▦ <span>Доска</span></button>}
-        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="feature-header-btn" onClick={() => { setShowTimeline(true); setShowMap(false); }} aria-label="Открыть хронологию" title="Хронология">◷ <span>Хронология</span></button>}
-        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="feature-header-btn map-header-btn" onClick={() => { setShowMap(true); setShowTimeline(false); }} aria-label="Открыть карту места происшествия" title="Карта места"><TreasureMapIcon /><span>Карта</span></button>}
-        <button className="header-link" onClick={() => playMode === 'team' && teamRoom ? leaveRoom() : setScreen('home')}>Главная</button>
-        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="pause-button" disabled={playMode === 'team' && !teamIsLeader} onClick={() => changeTeamPause(true)}>Ⅱ <span>Пауза</span></button>}
+        <button className="language-toggle" onClick={() => setLanguage(language === 'ru' ? 'en' : 'ru')} aria-label="Change language" title="RU / EN">{language.toUpperCase()}</button>
+        <button className="theme-toggle" onClick={toggleTheme} aria-label={`${t('Включить')} ${t(theme === 'dark' ? 'светлую' : 'тёмную')} ${t('тему')}`} title={`${t('Включить')} ${t(theme === 'dark' ? 'светлую' : 'тёмную')} ${t('тему')}`}><span aria-hidden="true">{theme === 'dark' ? '☼' : '☾'}</span><small>{t(theme === 'dark' ? 'Светлая' : 'Тёмная')}</small></button>
+        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="notebook-header-btn" onClick={() => setShowNotebook(true)}>▤ <span>{t('Блокнот')}</span></button>}
+        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="board-header-btn" onClick={() => { setShowNotebook(false); setShowEvidence(false); setBoardShareMessage(''); setShowBoard(true); }}>▦ <span>{t('Доска')}</span></button>}
+        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="feature-header-btn" onClick={() => { setShowTimeline(true); setShowMap(false); }} aria-label={`${t('Открыть хронологию')}`} title={t('Хронология')}>◷ <span>{t('Хронология')}</span></button>}
+        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="feature-header-btn map-header-btn" onClick={() => { setShowMap(true); setShowTimeline(false); }} aria-label={t('Открыть карту места происшествия')} title={t('Карта места')}><TreasureMapIcon /><span>{t('Карта')}</span></button>}
+        <button className="header-link" onClick={() => playMode === 'team' && teamRoom ? leaveRoom() : setScreen('home')}>{t('Главная')}</button>
+        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="pause-button" disabled={playMode === 'team' && !teamIsLeader} onClick={() => changeTeamPause(true)}>Ⅱ <span>{t('Пауза')}</span></button>}
       </div>
     </header>
   );
@@ -520,7 +548,7 @@ function App() {
   const progress = (active) => (
     <div className="progress-track">
       {[
-        ['scene', 'Осмотр'], ['interviews', 'Допросы'], ['evidence', 'Улики'], ['accusation', 'Обвинение'],
+        ['scene', t('Осмотр')], ['interviews', t('Допросы')], ['evidence', t('Улики')], ['accusation', t('Обвинение')],
       ].map(([id, label], index) => {
         const reached = ['scene', 'interviews', 'evidence', 'accusation', 'result'].indexOf(active) >= ['scene', 'interviews', 'evidence', 'accusation', 'result'].indexOf(id);
         return <div className={`progress-step${active === id ? ' current' : ''}${reached ? ' reached' : ''}`} key={id}>
@@ -533,7 +561,7 @@ function App() {
   const personCard = (person) => (
     <button className={`person-card${selectedPerson === person.id ? ' selected' : ''}`} key={person.id} onClick={() => choosePerson(person)}>
       <Avatar person={person} />
-      <span className="person-card-copy"><strong>{person.name}</strong><small>{person.role}</small></span>
+      <span className="person-card-copy"><strong>{person.name}</strong><small>{t(person.role)}</small></span>
       <span className={`person-status${revealedTopics[person.id] ? ' is-done' : ''}`}>{revealedTopics[person.id] ? '✓' : '›'}</span>
     </button>
   );
@@ -587,10 +615,10 @@ function App() {
   const renderModal = () => {
     if (showFirstRunNotice) return <div className="modal-backdrop"><section className="modal-card first-run-modal" role="dialog" aria-modal="true" aria-labelledby="first-run-title"><span className="section-kicker">ПЕРВОЕ ПРОХОЖДЕНИЕ · {selectedDifficulty.title.toUpperCase()}</span><h2 id="first-run-title">Перед началом расследования</h2><p>Это первая попытка на выбранной сложности. Таймер и прогресс сохранятся в этом браузере. Для сохранения результата в аккаунте и общего рейтинга регистрация пока не подключена.</p><label className="first-run-dismiss"><input type="checkbox" checked={hideFirstRunNotice} onChange={(event) => setHideFirstRunNotice(event.target.checked)} /><span>Больше не показывать это предупреждение</span></label><div className="first-run-actions"><button className="button button-quiet" onClick={() => setShowFirstRunNotice(false)}>Вернуться к делу</button><button className="button button-dark" onClick={confirmFirstRun}>Продолжить без онлайн-рейтинга <span>→</span></button></div></section></div>;
     if (showStars) return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowStars(false); }}><section className="modal-card stars-modal" role="dialog" aria-modal="true" aria-labelledby="stars-title"><div className="stars-modal-heading"><div><span className="section-kicker">ЛИЧНЫЙ ПРОГРЕСС</span><h2 id="stars-title">{starsView === 'personal' ? 'Мои звёзды' : 'Общий рейтинг'}</h2></div><div className="stars-header-actions"><button className="rating-switch-button" onClick={() => setStarsView(starsView === 'personal' ? 'rating' : 'personal')}>{starsView === 'personal' ? <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 3 7-9M14 5h6v6" /></svg>Общий рейтинг</> : '← Мои звёзды'}</button><button className="modal-close" onClick={() => setShowStars(false)} aria-label="Закрыть">×</button></div></div>{starsView === 'personal' ? <><div className="stars-total-card"><span>ВСЕГО ЗВЁЗД</span><b>★ {totalStars}</b></div><div className="stars-history-heading"><h3>Награды за дела</h3><span>{starResults.length} {starResults.length === 1 ? 'прохождение' : 'прохождений'}</span></div>{starResults.length ? <div className="stars-history-list">{[...starResults].sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt)).map((entry) => { const item = cases.find((candidate) => candidate.id === entry.caseId); const level = difficulties.find((candidate) => candidate.id === entry.difficulty); return <div className="stars-history-row" key={`${entry.caseId}-${entry.difficulty}`}><div><strong>{item?.title || 'Дело'}</strong><small>{level?.title || entry.difficulty} · {entry.mode === 'team' ? `Команда · ${entry.teamSize} чел.` : 'Соло'} · {new Date(entry.completedAt).toLocaleDateString('ru-RU')}</small></div><b>★ {entry.stars}</b></div>; })}</div> : <div className="stars-empty">Заверши дело, чтобы получить первые звёзды.</div>}<div className="stars-modal-footer"><span>Сохраняется в этом браузере</span></div></> : <><div className="rating-empty"><div className="rating-chart-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 3 7-9M14 5h6v6" /></svg></div><h3>Рейтинг игроков</h3><p>Общий рейтинг появится после подключения регистрации и общей базы результатов. Сейчас звёзды сохраняются только в этом браузере и не видны другим игрокам.</p></div><div className="stars-modal-footer"><span>Рейтинг зарегистрированных игроков</span></div></>}</section></div>;
-    if (showNotebook) return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowNotebook(false); }}><section className="modal-card notebook-modal" role="dialog" aria-modal="true" aria-labelledby="notebook-title"><button className="modal-close" onClick={() => setShowNotebook(false)} aria-label="Закрыть">×</button><span className="section-kicker">ЛИЧНЫЕ ЗАМЕТКИ</span><h2 id="notebook-title">Блокнот расследования</h2><p>Записывай наблюдения и версии своими словами. Блокнот виден только тебе.</p><textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Например: время отключения не совпадает с планом…" /><div className="modal-footer"><span>Сохраняется в этом браузере</span><button className="button button-dark" onClick={() => setShowNotebook(false)}>Готово</button></div></section></div>;
+    if (showNotebook) return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowNotebook(false); }}><section className="modal-card notebook-modal" role="dialog" aria-modal="true" aria-labelledby="notebook-title"><button className="modal-close" onClick={() => setShowNotebook(false)} aria-label="Закрыть">×</button><span className="section-kicker">ЛИЧНЫЕ ЗАМЕТКИ</span><h2 id="notebook-title">Блокнот расследования</h2><p>Записывай наблюдения и версии своими словами. Блокнот виден только тебе.</p><label className="notebook-free-notes"><span>МОИ ЗАПИСИ</span><textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Например: время отключения не совпадает с планом…" /></label>{savedStatements.length > 0 && <section className="notebook-statements"><h3>Сохранённые показания</h3>{savedStatements.map((entry) => <article key={entry.id}><div><strong>{entry.title}</strong><p>{entry.body}</p></div><button aria-label={`Удалить ${entry.title} из блокнота`} title="Удалить из блокнота" onClick={() => setSavedStatements((current) => current.filter((item) => item.id !== entry.id))}>×</button></article>)}</section>}<div className="modal-footer"><span>Сохраняется вместе с прогрессом расследования</span><button className="button button-dark" onClick={() => setShowNotebook(false)}>Готово</button></div></section></div>;
     if (showBoard) return <InvestigationBoard open onClose={() => setShowBoard(false)} caseId={selectedCaseId} playerId={teamRoom?.self_user_id || 'solo'} materials={boardMaterials} sharedBoards={teamRoom?.room?.shared_state?.shared_boards || []} onShare={playMode === 'team' ? shareInvestigationBoard : null} sharing={boardShareBusy} shareMessage={boardShareMessage} />;
     if (showTimeline) return <EventTimeline open onClose={() => setShowTimeline(false)} title={selectedCase.title} events={timelineEvents} />;
-    if (showMap) return <CaseMap open onClose={() => setShowMap(false)} map={caseInfo?.map} people={people} currentEvidence={currentEvidence} studied={studied} />;
+    if (showMap) return <CaseMap open onClose={() => setShowMap(false)} map={caseInfo?.map} people={people} currentEvidence={currentEvidence} studied={studied} difficulty={difficulty} />;
     if (showEvidence && activeClue) return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeEvidence(false); }}><section className="modal-card evidence-modal" role="dialog" aria-modal="true" aria-labelledby="evidence-title"><button className="modal-close" onClick={() => closeEvidence(false)} aria-label="Закрыть">×</button><div className={`modal-evidence-art evidence-visual-${activeClue.id}`}>{activeClue.id === 'photo' ? <div className="photo-large"><div className="photo-darkroom"><span className="photo-case">✦</span><span className={`photo-person photo-person-${difficulty}`}><i /><b /><b /></span></div><div className={`photo-magnifier photo-magnifier-${difficulty}`}><span>ФРАГМЕНТ ОДЕЖДЫ</span><i /><i /></div></div> : activeClue.id === 'schedule' ? <div className="schedule-card"><span>{activeClue.title.toUpperCase()}</span><div><i /><b /><i /></div><small>{activeClue.time}</small></div> : activeClue.id === 'keys' ? <div className="document-card"><span>{activeClue.title.toUpperCase()}</span><b>ЖУРНАЛ ДОСТУПА</b><small>{activeClue.summary}</small></div> : activeClue.id === 'case' ? <div className="glass-box glass-box-large"><span>✦</span></div> : activeClue.id === 'corridor' ? <div className="wheel-tracks tracks-large"><i /><i /></div> : <div className={`bag-shape bag-large bag-shape-${difficulty}`}><span>01</span></div>}</div>
       <div className="modal-evidence-copy"><span className="section-kicker">{activeClue.type.toUpperCase()} · {activeClue.time}</span><h2 id="evidence-title">{activeClue.title}</h2><p>{activeClue.details}</p><div className={`clue-insight${difficulty === 'easy' ? ' insight-visible' : ''}`}><span>НАБЛЮДЕНИЕ</span><p>{activeClue.conclusion}</p></div>{difficulty === 'easy' && <span className="easy-assist">ДЕТАЛЬ ВЫДЕЛЕНА ДЛЯ ЛЁГКОГО УРОВНЯ</span>}</div><div className="modal-footer"><span>{studied.includes(activeClue.id) ? 'Улика изучена' : 'Открой наблюдение, чтобы отметить улику изученной'}</span><button className="button button-dark" onClick={() => closeEvidence(true)}>{studied.includes(activeClue.id) ? 'Закрыть' : 'Записать в материалы'} <span>→</span></button></div></section></div>;
     return null;
@@ -601,17 +629,17 @@ function App() {
   const savedDifficulty = savedRun && difficulties.find((item) => item.id === savedRun.saved.difficulty);
 
   let content;
-  if (screen === 'home') content = <HomePage header={header} savedRun={savedRun} savedCase={savedCase} savedDifficulty={savedDifficulty} resumeProgress={resumeProgress} beginTeamFlow={beginTeamFlow} setScreen={setScreen} />;
-  else if (screen === 'difficulty') content = <DifficultyPage header={header} difficulties={difficulties} difficulty={difficulty} setDifficulty={setDifficulty} setScreen={setScreen} />;
-  else if (screen === 'cases') content = <CasesPage header={header} selectedDifficulty={selectedDifficulty} cases={cases} selectCase={selectCase} caseStars={caseStars} difficulty={difficulty} setScreen={setScreen} />;
-  else if (screen === 'briefing') content = <BriefingPage header={header} selectedCase={selectedCase} selectedDifficulty={selectedDifficulty} setScreen={setScreen} startSoloAttempt={startSoloAttempt} setPlayMode={setPlayMode} beginTeamFlow={beginTeamFlow} />;
-  else if (screen === 'team') content = <TeamSetupPage header={header} setScreen={setScreen} teamIntent={teamIntent} selectedCase={selectedCase} selectedDifficulty={selectedDifficulty} teamNickname={teamNickname} setTeamNickname={setTeamNickname} teamBusy={teamBusy} createRoom={createRoom} teamCodeInput={teamCodeInput} setTeamCodeInput={setTeamCodeInput} joinRoom={joinRoom} teamBackendConfigured={teamBackendConfigured} teamError={teamError} />;
-  else if (screen === 'lobby') content = <TeamLobbyPage header={header} teamRoom={teamRoom} cases={cases} selectedCase={selectedCase} difficulties={difficulties} teamMembers={teamMembers} teamIsLeader={teamIsLeader} teamBusy={teamBusy} startRoomGame={startRoomGame} teamError={teamError} leaveRoom={leaveRoom} />;
-  else if (screen === 'scene') content = <ScenePage header={header} progress={progress} selectedCase={selectedCase} branches={branches} branchChoice={branchChoice} playMode={playMode} launchVote={launchVote} setBranchChoice={setBranchChoice} caseVariant={caseVariant} people={people} acknowledgeBranch={acknowledgeBranch} />;
-  else if (screen === 'interviews') content = <InterviewsPage header={header} progress={progress} caseVariant={caseVariant} branchChoice={branchChoice} activePerson={activePerson} revealedTopics={revealedTopics} activePeopleTab={activePeopleTab} witnesses={witnesses} suspects={suspects} interviewedWitnesses={interviewedWitnesses} personCard={personCard} setActivePeopleTab={setActivePeopleTab} setSelectedPerson={setSelectedPerson} setShowNotebook={setShowNotebook} playMode={playMode} launchVote={launchVote} revealTopic={revealTopic} setNotes={setNotes} setScreen={setScreen} allWitnessesInterviewed={allWitnessesInterviewed} />;
-  else if (screen === 'evidence') content = <EvidencePage header={header} progress={progress} studied={studied} evidence={evidence} selectedDifficulty={selectedDifficulty} currentEvidence={currentEvidence} difficulty={difficulty} setActiveEvidence={setActiveEvidence} setShowEvidence={setShowEvidence} setScreen={setScreen} setShowNotebook={setShowNotebook} allEvidenceStudied={allEvidenceStudied} />;
-  else if (screen === 'accusation') content = <AccusationPage header={header} progress={progress} selectedCase={selectedCase} selectedDifficulty={selectedDifficulty} attempts={attempts} suspects={suspects} accused={accused} setAccused={setAccused} setReason={setReason} setAccusationError={setAccusationError} reasons={reasons} reason={reason} accusationError={accusationError} setScreen={setScreen} playMode={playMode} submitAccusation={submitAccusation} />;
-  else content = <ResultPage header={header} caseInfo={caseInfo} selectedCase={selectedCase} difficulty={difficulty} readSavedBoard={readSavedBoard} selectedCaseId={selectedCaseId} teamRoom={teamRoom} currentEvidence={currentEvidence} studied={studied} people={people} caseVariant={caseVariant} branchChoice={branchChoice} outcome={outcome} formattedTime={formattedTime} hintCount={hintCount} awardedNow={awardedNow} stars={stars} showSolution={showSolution} clearProgress={clearProgress} setScreen={setScreen} setPaused={setPaused} restartAttempt={restartAttempt} retryEasier={retryEasier} setShowSolution={setShowSolution} />;
+  if (screen === 'home') content = <HomePage header={header} savedRun={savedRun} savedCase={savedCase} savedDifficulty={savedDifficulty} resumeProgress={resumeProgress} beginTeamFlow={beginTeamFlow} setScreen={setScreen} t={t} />;
+  else if (screen === 'difficulty') content = <DifficultyPage header={header} difficulties={difficulties} difficulty={difficulty} setDifficulty={setDifficulty} setScreen={setScreen} t={t} />;
+  else if (screen === 'cases') content = <CasesPage header={header} selectedDifficulty={selectedDifficulty} cases={cases} selectCase={selectCase} caseStars={caseStars} difficulty={difficulty} setScreen={setScreen} t={t} />;
+  else if (screen === 'briefing') content = <BriefingPage header={header} selectedCase={selectedCase} selectedDifficulty={selectedDifficulty} setScreen={setScreen} startSoloAttempt={startSoloAttempt} setPlayMode={setPlayMode} beginTeamFlow={beginTeamFlow} t={t} />;
+  else if (screen === 'team') content = <TeamSetupPage header={header} setScreen={setScreen} teamIntent={teamIntent} selectedCase={selectedCase} selectedDifficulty={selectedDifficulty} teamNickname={teamNickname} setTeamNickname={setTeamNickname} teamBusy={teamBusy} createRoom={createRoom} teamCodeInput={teamCodeInput} setTeamCodeInput={setTeamCodeInput} joinRoom={joinRoom} teamBackendConfigured={teamBackendConfigured} teamError={teamError} t={t} />;
+  else if (screen === 'lobby') content = <TeamLobbyPage header={header} teamRoom={teamRoom} cases={cases} selectedCase={selectedCase} difficulties={difficulties} teamMembers={teamMembers} teamIsLeader={teamIsLeader} teamBusy={teamBusy} startRoomGame={startRoomGame} teamError={teamError} leaveRoom={leaveRoom} t={t} />;
+  else if (screen === 'scene') content = <ScenePage header={header} progress={progress} selectedCase={selectedCase} branches={branches} branchChoice={branchChoice} playMode={playMode} launchVote={launchVote} setBranchChoice={setBranchChoice} caseVariant={caseVariant} people={people} acknowledgeBranch={acknowledgeBranch} t={t} />;
+  else if (screen === 'interviews') content = <InterviewsPage header={header} progress={progress} caseVariant={caseVariant} branchChoice={branchChoice} activePerson={activePerson} revealedTopics={revealedTopics} selectedTopics={selectedTopics} savedStatementIds={savedStatements.map((entry) => entry.id)} activePeopleTab={activePeopleTab} witnesses={witnesses} suspects={suspects} interviewedWitnesses={interviewedWitnesses} personCard={personCard} setActivePeopleTab={setActivePeopleTab} setSelectedPerson={setSelectedPerson} setShowNotebook={setShowNotebook} playMode={playMode} launchVote={launchVote} revealTopic={revealTopic} selectTopic={selectTopic} saveStatement={saveStatement} setScreen={setScreen} allWitnessesInterviewed={allWitnessesInterviewed} t={t} />;
+  else if (screen === 'evidence') content = <EvidencePage header={header} progress={progress} studied={studied} evidence={evidence} selectedDifficulty={selectedDifficulty} currentEvidence={currentEvidence} difficulty={difficulty} setActiveEvidence={setActiveEvidence} setShowEvidence={setShowEvidence} setScreen={setScreen} setShowNotebook={setShowNotebook} allEvidenceStudied={allEvidenceStudied} t={t} />;
+  else if (screen === 'accusation') content = <AccusationPage header={header} progress={progress} selectedCase={selectedCase} selectedDifficulty={selectedDifficulty} attempts={attempts} suspects={suspects} accused={accused} setAccused={setAccused} setReason={setReason} setAccusationError={setAccusationError} reasons={reasons} reason={reason} accusationError={accusationError} setScreen={setScreen} playMode={playMode} submitAccusation={submitAccusation} t={t} />;
+  else content = <ResultPage header={header} caseInfo={caseInfo} selectedCase={selectedCase} difficulty={difficulty} readSavedBoard={readSavedBoard} selectedCaseId={selectedCaseId} teamRoom={teamRoom} currentEvidence={currentEvidence} studied={studied} people={people} reasons={reasons} caseVariant={caseVariant} branchChoice={branchChoice} outcome={outcome} formattedTime={formattedTime} hintCount={hintCount} awardedNow={awardedNow} stars={stars} showSolution={showSolution} clearProgress={clearProgress} setScreen={setScreen} setPaused={setPaused} restartAttempt={restartAttempt} retryEasier={retryEasier} setShowSolution={setShowSolution} t={t} />;
 
   return <div className="app-root" data-theme={theme}><CursorEffect />{content}{renderModal()}{renderTeamVote()}{paused && <div className="pause-overlay"><div className="pause-card"><span className="pause-symbol">Ⅱ</span><span className="section-kicker">РАССЛЕДОВАНИЕ ПРИОСТАНОВЛЕНО</span><h2>Можно перевести дух.</h2><p>Таймер остановлен. Материалы дела временно недоступны.</p>{playMode === 'team' && <p className="pause-leader-note">Команда сможет продолжить, когда лидер снимет паузу.</p>}{(playMode !== 'team' || teamIsLeader) && <button className="button button-primary button-large" onClick={() => changeTeamPause(false)}>Продолжить расследование <span>→</span></button>}</div></div>}{lastHint && !showNotebook && !showEvidence && !showBoard && !paused && <div className="hint-toast"><div><span>ПОДСКАЗКА {hintCount} / 3</span><p>{lastHint}</p></div><button onClick={() => setLastHint('')} aria-label="Закрыть подсказку">×</button></div>}{['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && !paused && <button className="floating-hint" onClick={playMode === 'team' ? takeTeamHint : giveHint} disabled={hintCount >= 3 || (playMode === 'team' && !teamIsLeader)}><span>✦</span><b>{hintCount >= 3 ? 'Подсказки закончились' : 'Подсказка'}</b><small>{3 - hintCount} осталось · −1 ★</small></button>}</div>;
 }

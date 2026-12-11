@@ -7,41 +7,47 @@ export default function CursorEffect() {
     if (!window.matchMedia('(pointer: fine)').matches) return undefined;
     const cursor = cursorRef.current;
     if (!cursor) return undefined;
-    let pressTimer;
     let rippleTimer;
+    let frame = 0;
 
     const move = (event) => {
-      cursor.style.left = `${event.clientX}px`;
-      cursor.style.top = `${event.clientY}px`;
+      const x = event.clientX;
+      const y = event.clientY;
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        frame = 0;
+      });
       cursor.classList.add('cursor-visible');
     };
     const down = (event) => {
       if (event.pointerType === 'touch') return;
+      if (event.button !== 0) return;
       move(event);
       cursor.classList.add('cursor-pressed');
       cursor.classList.remove('cursor-clicked');
       void cursor.offsetWidth;
       cursor.classList.add('cursor-clicked');
-      window.clearTimeout(pressTimer);
       window.clearTimeout(rippleTimer);
-      pressTimer = window.setTimeout(() => cursor.classList.remove('cursor-pressed'), 240);
       rippleTimer = window.setTimeout(() => cursor.classList.remove('cursor-clicked'), 760);
     };
-    const up = () => cursor.classList.remove('cursor-pressed');
-    const leave = () => cursor.classList.remove('cursor-visible');
+    const up = (event) => { if (event.pointerType !== 'touch') cursor.classList.remove('cursor-pressed'); };
+    const leave = () => { cursor.classList.remove('cursor-visible', 'cursor-pressed'); };
 
-    window.addEventListener('mousemove', move, { passive: true });
-    window.addEventListener('mousedown', down, { passive: true });
-    window.addEventListener('mouseup', up, { passive: true });
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', down, { passive: true });
+    window.addEventListener('pointerup', up, { passive: true });
+    window.addEventListener('pointercancel', up, { passive: true });
     document.addEventListener('mouseleave', leave);
     window.addEventListener('blur', leave);
     return () => {
-      window.removeEventListener('mousemove', move);
-      window.removeEventListener('mousedown', down);
-      window.removeEventListener('mouseup', up);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
       document.removeEventListener('mouseleave', leave);
       window.removeEventListener('blur', leave);
-      window.clearTimeout(pressTimer);
+      if (frame) window.cancelAnimationFrame(frame);
       window.clearTimeout(rippleTimer);
     };
   }, []);
