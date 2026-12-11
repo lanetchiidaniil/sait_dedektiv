@@ -997,6 +997,7 @@ const dictionary = {
     'Максим приготовил термоконтейнер для перевозки метеорита на самолёте.': 'Maxim prepared a thermal container for transporting the meteorite by plane.',
     'Кирилл вручную переключил питание, открыл бокс и спрятал образец среди инструментов.': 'Kirill manually switched the power, opened the box and hid the sample among the tools.',
     'Открыть хронологию': 'Open timeline', 'Открыть карту места происшествия': 'Open crime scene map', 'чел.': 'players', 'из блокнота': 'from notebook', 'Закрыть подсказку': 'Close hint', 'Содержание заметки': 'Note content', 'Удалить нить': 'Remove thread',
+    'БЮРО НЕРАСКРЫТЫХ ДЕЛ': 'UNSOLVED CASES BUREAU', 'ФРАГМЕНТ ОДЕЖДЫ': 'CLOTHING DETAIL', 'ЖУРНАЛ ДОСТУПА': 'ACCESS LOG',
   },
 };
 
