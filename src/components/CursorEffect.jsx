@@ -35,6 +35,9 @@ export default function CursorEffect() {
     const leave = () => { cursor.classList.remove('cursor-visible', 'cursor-pressed'); };
 
     window.addEventListener('pointermove', move, { passive: true });
+    // Native HTML drag suppresses pointermove in many browsers; follow drag events too.
+    window.addEventListener('drag', move, { passive: true });
+    window.addEventListener('dragover', move, { passive: true });
     window.addEventListener('pointerdown', down, { passive: true });
     window.addEventListener('pointerup', up, { passive: true });
     window.addEventListener('pointercancel', up, { passive: true });
@@ -42,6 +45,8 @@ export default function CursorEffect() {
     window.addEventListener('blur', leave);
     return () => {
       window.removeEventListener('pointermove', move);
+      window.removeEventListener('drag', move);
+      window.removeEventListener('dragover', move);
       window.removeEventListener('pointerdown', down);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);

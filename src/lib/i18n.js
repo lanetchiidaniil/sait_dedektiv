@@ -998,6 +998,10 @@ const dictionary = {
     'Кирилл вручную переключил питание, открыл бокс и спрятал образец среди инструментов.': 'Kirill manually switched the power, opened the box and hid the sample among the tools.',
     'Открыть хронологию': 'Open timeline', 'Открыть карту места происшествия': 'Open crime scene map', 'чел.': 'players', 'из блокнота': 'from notebook', 'Закрыть подсказку': 'Close hint', 'Содержание заметки': 'Note content', 'Удалить нить': 'Remove thread',
     'БЮРО НЕРАСКРЫТЫХ ДЕЛ': 'UNSOLVED CASES BUREAU', 'ФРАГМЕНТ ОДЕЖДЫ': 'CLOTHING DETAIL', 'ЖУРНАЛ ДОСТУПА': 'ACCESS LOG',
+    'Гости и сотрудники находились в разных частях радиостанции; не все могли видеть архив и служебный коридор.': 'Guests and staff were spread across the radio station; not everyone could see the archive or service corridor.',
+    'Гости распределились по залам галереи; не каждый мог видеть картину, коридоры и служебные комнаты.': 'Visitors were spread across the gallery; not everyone could see the painting, corridors, or staff rooms.',
+    'На станции находилась небольшая экспедиция; каждый работал в своей части комплекса и видел только отдельные участки.': 'A small expedition was stationed here. Everyone worked in a different part of the facility and could see only certain areas.',
+    'Увеличить размер текста': 'Increase text size', 'Обычный размер текста': 'Regular text size',
   },
 };
 

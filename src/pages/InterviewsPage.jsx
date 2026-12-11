@@ -1,7 +1,7 @@
 import Avatar from '../components/Avatar.jsx';
 
 /** Допросы: выбор свидетеля, изучение его профиля и раскрытие тем показаний. */
-export default function InterviewsPage({ header, progress, caseVariant, branchChoice, activePerson, revealedTopics, selectedTopics, savedStatementIds, activePeopleTab, witnesses, suspects, interviewedWitnesses, personCard, setActivePeopleTab, setSelectedPerson, setShowNotebook, playMode, launchVote, revealTopic, selectTopic, saveStatement, setScreen, allWitnessesInterviewed, t = (text) => text }) {
+export default function InterviewsPage({ header, progress, interviewNote, caseVariant, branchChoice, activePerson, revealedTopics, selectedTopics, savedStatementIds, activePeopleTab, witnesses, suspects, interviewedWitnesses, personCard, setActivePeopleTab, setSelectedPerson, setShowNotebook, playMode, launchVote, revealTopic, selectTopic, saveStatement, setScreen, allWitnessesInterviewed, t = (text) => text }) {
   const branchLead = caseVariant.branchLeads?.[branchChoice];
   const currentTopics = activePerson.topics.map((topic, index) => {
     const variantTopic = caseVariant.topics?.[activePerson.id]?.[index] || {};
@@ -26,7 +26,7 @@ export default function InterviewsPage({ header, progress, caseVariant, branchCh
           <aside className="people-panel">
             <div className="people-tabs"><button className={activePeopleTab === 'witness' ? 'active' : ''} onClick={() => { setActivePeopleTab('witness'); setSelectedPerson(witnesses[0].id); }}>{t('Свидетели')} <span>05</span></button><button className={activePeopleTab === 'suspect' ? 'active' : ''} onClick={() => { setActivePeopleTab('suspect'); setSelectedPerson(suspects[0].id); }}>{t('Подозреваемые')} <span>04</span></button></div>
             <div className="people-list">{activeGroup.map(personCard)}</div>
-            <div className="people-panel-note"><span>i</span> {t('Все гости были на показе, но не каждый мог наблюдать за витриной.')}</div>
+            <div className="people-panel-note"><span>i</span> {t(interviewNote)}</div>
           </aside>
           <section className="profile-panel">
             <div className="profile-header"><Avatar person={activePerson} large /><div><span className={`role-tag role-${activePerson.kind}`}>{t(activePerson.kind === 'witness' ? 'СВИДЕТЕЛЬ' : 'ПОДОЗРЕВАЕМЫЙ')}</span><h2>{t(activePerson.name)}</h2><p>{t(activePerson.role)}</p></div><button className="profile-expand" onClick={() => setShowNotebook(true)} title={t('Открыть блокнот')}>＋</button></div>

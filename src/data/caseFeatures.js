@@ -95,6 +95,7 @@ export const caseFeatures = {
     ],
     map: {
       title: 'Полярная станция «Север-12»',
+      outerPath: 'M 130 70 H 950 V 625 H 130 V 465 H 50 V 205 H 130 Z',
       rooms: [
         { id: 'generator', name: 'Генераторная', x: 18, y: 20, plan: { x: 135, y: 70, w: 270, h: 140 }, description: 'Резервный генератор и панель переключения. Здесь находился инженер Кирилл.', personIds: ['kirill'], evidenceIds: [], evidenceByDifficulty: { easy: [], normal: [], hard: ['schedule', 'keys', 'bag'] } },
         { id: 'lab', name: 'Лаборатория образцов', x: 50, y: 20, plan: { x: 405, y: 70, w: 270, h: 140 }, description: 'Охлаждаемый бокс с метеоритным фрагментом. Здесь работал геолог Саша.', personIds: ['sasha'], evidenceIds: [], evidenceByDifficulty: { easy: ['case', 'schedule', 'keys', 'bag'], normal: ['case'], hard: ['case'] } },

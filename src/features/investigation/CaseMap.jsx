@@ -40,7 +40,7 @@ export default function CaseMap({ open, onClose, map, people, currentEvidence, s
             <defs><pattern id="floorplan-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#9b9a91" strokeWidth=".8" opacity=".24" /></pattern></defs>
             <rect x="0" y="0" width="1000" height="700" fill="#f7f6f0" />
             <rect x="0" y="0" width="1000" height="700" fill="url(#floorplan-grid)" />
-            <rect x="55" y="70" width="890" height="550" fill="none" stroke="#343a37" strokeWidth="10" />
+            {map.outerPath ? <path d={map.outerPath} fill="none" stroke="#343a37" strokeWidth="10" strokeLinejoin="miter" /> : <rect x="55" y="70" width="890" height="550" fill="none" stroke="#343a37" strokeWidth="10" />}
             {map.rooms.filter((room) => room.planType === 'corridor').map((room) => <rect key={`base-${room.id}`} x={room.plan.x} y={room.plan.y} width={room.plan.w} height={room.plan.h} fill="#ebeae3" />)}
             {map.rooms.map((room) => {
               const { x, y, w, h } = room.plan;
