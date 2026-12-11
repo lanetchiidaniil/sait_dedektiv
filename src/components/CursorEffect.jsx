@@ -38,6 +38,7 @@ export default function CursorEffect() {
     // Native HTML drag suppresses pointermove in many browsers; follow drag events too.
     window.addEventListener('drag', move, { passive: true });
     window.addEventListener('dragover', move, { passive: true });
+    window.addEventListener('wheel', move, { passive: true });
     window.addEventListener('pointerdown', down, { passive: true });
     window.addEventListener('pointerup', up, { passive: true });
     window.addEventListener('pointercancel', up, { passive: true });
@@ -47,6 +48,7 @@ export default function CursorEffect() {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('drag', move);
       window.removeEventListener('dragover', move);
+      window.removeEventListener('wheel', move);
       window.removeEventListener('pointerdown', down);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);

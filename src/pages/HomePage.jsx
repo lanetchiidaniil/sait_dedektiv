@@ -13,16 +13,18 @@ export default function HomePage({ header, savedRun, savedCase, savedDifficulty,
           <button className="team-join-link" onClick={() => beginTeamFlow('join')}>{t('Есть код команды? Присоединиться')} <span>→</span></button>
           <div className="hero-note"><span className="tiny-lock">◈</span> {t('Сольный прогресс хранится в этом браузере')}</div>
         </div>
-        <div className="hero-art" aria-label="Иллюстрация следственного дела">
-          <div className="art-grid" />
-          <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-          <div className="moon-glow" />
-          <div className="compass-illustration"><span className="compass-ring" /><span className="compass-star">✦</span><span className="compass-n">N</span></div>
-          <div className="art-label label-top"><span>{t('ДЕЛО № 001')}</span><b>{t('ОТКРЫТО')}</b></div>
-          <div className="art-label label-bottom"><span>{t('ПОСЛЕДНИЙ СИГНАЛ')}</span><small>{t('ОБСЕРВАТОРИЯ')} · 20:14</small></div>
-          <span className="art-coordinate">44°25′ N<br />26°06′ E</span>
-          <div className="art-stamp">{t('ОБЪЕКТ')}<br /><strong>{t('ПРОПАЛ')}</strong></div>
-        </div>
+        <section className="home-tutorial" aria-labelledby="tutorial-title">
+          <div className="tutorial-heading"><span className="section-kicker">{t('ТРИ ШАГА ДО РАССЛЕДОВАНИЯ')}</span><h2 id="tutorial-title">{t('Как начать игру')}</h2></div>
+          <div className="tutorial-staircase">
+            {[
+              ['01', 'Выбери сложность', 'Лёгкий, средний или сложный уровень.'],
+              ['02', 'Выбери дело', 'У каждого дела своя история и улики.'],
+              ['03', 'Выбери режим', 'Расследуй один или собери команду.'],
+            ].map(([number, title, detail], index) => <article className={`tutorial-step tutorial-step-${index + 1}`} key={number}>
+              <span className="tutorial-step-number">{number}</span><span className="tutorial-step-index">{t('ШАГ')} {number}</span><h3>{t(title)}</h3><p>{t(detail)}</p>
+            </article>)}
+          </div>
+        </section>
       </main>
       <section className="home-lower">
         <div className="lower-label">{t('ПЕРВОЕ ДЕЛО')}</div>

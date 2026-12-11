@@ -17,6 +17,7 @@ import EvidencePage from './pages/EvidencePage.jsx';
 import ResultPage from './pages/ResultPage.jsx';
 import Avatar from './components/Avatar.jsx';
 import CursorEffect from './components/CursorEffect.jsx';
+import UpdatesInbox from './components/UpdatesInbox.jsx';
 import { castTeamVote, createTeamRoom, joinTeamRoom, leaveTeamRoom, openTeamVote, resolveTeamVote, setTeamPause, shareTeamBoard, startTeamGame, teamBackendConfigured, useTeamHint, watchTeamRoom } from './services/teamService.js';
 import { getStringHash, readSavedBoard, readStarResults, save } from './lib/storage.js';
 import { useLanguage } from './lib/i18n.js';
@@ -56,6 +57,7 @@ function App() {
   const [showFirstRunNotice, setShowFirstRunNotice] = useState(false);
   const [hideFirstRunNotice, setHideFirstRunNotice] = useState(false);
   const [showStars, setShowStars] = useState(false);
+  const [showUpdates, setShowUpdates] = useState(false);
   const [starsView, setStarsView] = useState('personal');
   const [starResults, setStarResults] = useState(readStarResults);
   const [notes, setNotes] = useState('');
@@ -166,7 +168,7 @@ function App() {
     setPlayMode('solo');
     setTeamRoom(null);
     setSeconds(Number.isFinite(saved.seconds) ? saved.seconds : 0);
-    setNotes(saved.notes || '');
+    setNotes((saved.notes || '').replace(/:\s*undefined\b/g, '').replace(/\s+\n/g, '\n'));
     setSavedStatements(Array.isArray(saved.savedStatements) ? saved.savedStatements : []);
     setHintCount(Number.isFinite(saved.hintCount) ? saved.hintCount : 0);
     setLastHint(saved.lastHint || '');
@@ -463,7 +465,11 @@ function App() {
     const lead = caseVariant.branchLeads?.[branchChoice];
     if (!branch || !lead) return;
     const person = people.find((item) => item.id === lead.personId);
-    setNotes((value) => `${value}${value ? '\n\n' : ''}Первый шаг: ${branch.result} ${branch.detail}\nНачальная зацепка — ${lead.title}: ${lead.answer}`);
+    const sourceTopic = person?.topics?.[lead.topicIndex];
+    const leadTopic = { ...sourceTopic, ...(caseVariant.topics?.[lead.personId]?.[lead.topicIndex] || {}), ...lead };
+    const noteLines = [`Первый шаг: ${branch.result} ${branch.detail}`];
+    if (lead.title || leadTopic.answer) noteLines.push(`Начальная зацепка — ${lead.title || sourceTopic?.title || 'Показание'}${leadTopic.answer ? `: ${leadTopic.answer}` : ''}`);
+    setNotes((value) => `${value}${value ? '\n\n' : ''}${noteLines.join('\n')}`);
     setSelectedPerson(lead.personId);
     setSelectedTopics((current) => ({ ...current, [lead.personId]: lead.topicIndex }));
     setActivePeopleTab(person?.kind || 'witness');
@@ -534,6 +540,7 @@ function App() {
         )}
         {playMode === 'team' && teamRoom?.room?.status === 'playing' && <div className="team-status-pill">{t('КОМАНДА')} · {teamMembers.length}</div>}
         {['home', 'cases'].includes(screen) && <button className="star-total-button" onClick={() => { setStarsView('personal'); setShowStars(true); }} aria-label={`${t('Мои звёзды')}: ${totalStars}`} title={t('Мои звёзды и рейтинг')}><span>★</span><b>{totalStars}</b></button>}
+        {screen === 'home' && <button className="updates-header-btn" onClick={() => setShowUpdates(true)} aria-label={t('Журнал обновлений')} title={t('Журнал обновлений')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18v11H3z" /><path d="m3.5 7 8.5 6.5L20.5 7" /></svg></button>}
         <button className={`font-size-toggle${largeText ? ' active' : ''}`} onClick={() => setLargeText((value) => { const next = !value; try { localStorage.setItem('dedektiv-large-text', String(next)); } catch { /* Optional preference. */ } return next; })} aria-pressed={largeText} aria-label={t(largeText ? 'Обычный размер текста' : 'Увеличить размер текста')} title={t(largeText ? 'Обычный размер текста' : 'Увеличить размер текста')}><span>A</span><span>A</span><span>A</span></button>
         <button className="language-toggle" onClick={() => setLanguage(language === 'ru' ? 'en' : 'ru')} aria-label="Change language" title="RU / EN">{language.toUpperCase()}</button>
         <button className="theme-toggle" onClick={toggleTheme} aria-label={`${t('Включить')} ${t(theme === 'dark' ? 'светлую' : 'тёмную')} ${t('тему')}`} title={`${t('Включить')} ${t(theme === 'dark' ? 'светлую' : 'тёмную')} ${t('тему')}`}><span aria-hidden="true">{theme === 'dark' ? '☼' : '☾'}</span><small>{t(theme === 'dark' ? 'Светлая' : 'Тёмная')}</small></button>
@@ -643,7 +650,7 @@ function App() {
   else if (screen === 'accusation') content = <AccusationPage header={header} progress={progress} selectedCase={selectedCase} selectedDifficulty={selectedDifficulty} attempts={attempts} suspects={suspects} accused={accused} setAccused={setAccused} setReason={setReason} setAccusationError={setAccusationError} reasons={reasons} reason={reason} accusationError={accusationError} setScreen={setScreen} playMode={playMode} submitAccusation={submitAccusation} t={t} />;
   else content = <ResultPage header={header} caseInfo={caseInfo} selectedCase={selectedCase} difficulty={difficulty} readSavedBoard={readSavedBoard} selectedCaseId={selectedCaseId} teamRoom={teamRoom} currentEvidence={currentEvidence} studied={studied} people={people} reasons={reasons} caseVariant={caseVariant} branchChoice={branchChoice} outcome={outcome} formattedTime={formattedTime} hintCount={hintCount} awardedNow={awardedNow} stars={stars} showSolution={showSolution} clearProgress={clearProgress} setScreen={setScreen} setPaused={setPaused} restartAttempt={restartAttempt} retryEasier={retryEasier} setShowSolution={setShowSolution} t={t} />;
 
-  return <div className="app-root" data-theme={theme} data-text-size={largeText ? 'large' : 'normal'}><CursorEffect />{content}{renderModal()}{renderTeamVote()}{paused && <div className="pause-overlay"><div className="pause-card"><span className="pause-symbol">Ⅱ</span><span className="section-kicker">{t('РАССЛЕДОВАНИЕ ПРИОСТАНОВЛЕНО')}</span><h2>{t('Можно перевести дух.')}</h2><p>{t('Таймер остановлен. Материалы дела временно недоступны.')}</p>{playMode === 'team' && <p className="pause-leader-note">{t('Команда сможет продолжить, когда лидер снимет паузу.')}</p>}{(playMode !== 'team' || teamIsLeader) && <button className="button button-primary button-large" onClick={() => changeTeamPause(false)}>{t('Продолжить расследование')} <span>→</span></button>}</div></div>}{lastHint && !showNotebook && !showEvidence && !showBoard && !paused && <div className="hint-toast"><div><span>{t('ПОДСКАЗКА ')}{hintCount} / 3</span><p>{t(lastHint)}</p></div><button onClick={() => setLastHint('')} aria-label={t('Закрыть подсказку')}>×</button></div>}{['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && !paused && <button className="floating-hint" onClick={playMode === 'team' ? takeTeamHint : giveHint} disabled={hintCount >= 3 || (playMode === 'team' && !teamIsLeader)}><span>✦</span><b>{t(hintCount >= 3 ? 'Подсказки закончились' : 'Подсказка')}</b><small>{3 - hintCount} {t('осталось')} · −1 ★</small></button>}</div>;
+  return <div className="app-root" data-theme={theme} data-text-size={largeText ? 'large' : 'normal'}><CursorEffect />{content}<UpdatesInbox open={showUpdates} onClose={() => setShowUpdates(false)} t={t} />{renderModal()}{renderTeamVote()}{paused && <div className="pause-overlay"><div className="pause-card"><span className="pause-symbol">Ⅱ</span><span className="section-kicker">{t('РАССЛЕДОВАНИЕ ПРИОСТАНОВЛЕНО')}</span><h2>{t('Можно перевести дух.')}</h2><p>{t('Таймер остановлен. Материалы дела временно недоступны.')}</p>{playMode === 'team' && <p className="pause-leader-note">{t('Команда сможет продолжить, когда лидер снимет паузу.')}</p>}{(playMode !== 'team' || teamIsLeader) && <button className="button button-primary button-large" onClick={() => changeTeamPause(false)}>{t('Продолжить расследование')} <span>→</span></button>}</div></div>}{lastHint && !showNotebook && !showEvidence && !showBoard && !paused && <div className="hint-toast"><div><span>{t('ПОДСКАЗКА ')}{hintCount} / 3</span><p>{t(lastHint)}</p></div><button onClick={() => setLastHint('')} aria-label={t('Закрыть подсказку')}>×</button></div>}{['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && !paused && <button className="floating-hint" onClick={playMode === 'team' ? takeTeamHint : giveHint} disabled={hintCount >= 3 || (playMode === 'team' && !teamIsLeader)}><span>✦</span><b>{t(hintCount >= 3 ? 'Подсказки закончились' : 'Подсказка')}</b><small>{3 - hintCount} {t('осталось')} · −1 ★</small></button>}</div>;
 }
 
 export default App;
