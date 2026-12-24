@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 
 const dictionary = {
   en: {
+    'Вид списка дел': 'Case list view', 'Следующий вид': 'Next view',
+    'Один столбец': 'One column', 'Два столбца': 'Two columns', 'Три столбца': 'Three columns', 'Только значки': 'Icons and titles',
     'Редактор дел': 'Case editor', 'Кража': 'Theft', 'Мошенничество': 'Fraud', 'Шантаж': 'Blackmail',
     'Страховое мошенничество': 'Insurance fraud', 'Похищение животного': 'Animal abduction',
     'Незаконный оборот наркотиков': 'Illicit drug trafficking', 'Налоговое мошенничество': 'Tax fraud',
