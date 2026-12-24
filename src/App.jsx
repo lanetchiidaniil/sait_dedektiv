@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cases as builtInCases, difficulties } from './data/caseCatalog.js';
+import { extraTranslations } from './data/cases/extraCases.js';
 import { caseFeatures as builtInFeatures } from './data/caseFeatures.js';
 import AdminPage from './pages/AdminPage.jsx';
 import { playableCase } from './lib/caseDocuments.js';
@@ -88,7 +89,7 @@ function App() {
     const documents = preview ? [...published.filter((doc) => doc.catalog.id !== preview.catalog.id), preview] : published;
     const catalog = new Map(builtInCases.map((item) => [item.id, item]));
     const features = { ...builtInFeatures };
-    const translated = {};
+    const translated = { ...extraTranslations };
     for (const doc of documents) {
       try { catalog.set(doc.catalog.id, playableCase(doc)); features[doc.catalog.id] = doc.features; Object.assign(translated, doc.translations || {}); } catch { /* Skip malformed documents. */ }
     }
@@ -96,7 +97,8 @@ function App() {
   }, [published, preview]);
   const t = (text) => language === 'en' && typeof text === 'string' && translations[text] ? translations[text] : baseTranslate(text);
   const selectedCase = cases.find((item) => item.id === selectedCaseId) || cases[0];
-  const { branches, caseVariants, evidence, people, reasons, suspects, witnesses } = selectedCase.data;
+  const { branches, caseVariants, evidence: allEvidence, people, reasons, suspects, witnesses } = selectedCase.data;
+  const evidence = allEvidence.filter((item) => !item.levels || item.levels.includes(difficulty));
   const selectedDifficulty = difficulties.find((item) => item.id === difficulty) || difficulties[1];
   const caseVariant = caseVariants[difficulty];
   const currentEvidence = evidence.map((item) => ({ ...item, ...caseVariant.evidence[item.id] }));
@@ -110,7 +112,7 @@ function App() {
   const allWitnessesInterviewed = interviewedWitnesses === witnesses.length;
   const allEvidenceStudied = studied.length === evidence.length;
   const boardMaterials = [
-    ...currentEvidence.filter((item) => studied.includes(item.id)).map((item) => ({ id: `evidence-${item.id}`, type: 'Улика', title: item.title, body: `${item.details}\n\nНаблюдение: ${item.conclusion}`, icon: item.icon })),
+    ...currentEvidence.filter((item) => studied.includes(item.id)).map((item) => ({ id: `evidence-${item.id}`, type: 'Улика', title: item.title, body: difficulty === 'easy' ? `${item.details}\n\nНаблюдение: ${item.conclusion}` : item.details, icon: item.icon })),
     ...people.flatMap((person) => (revealedTopics[person.id] || []).map((topicIndex) => {
       const topic = { ...person.topics[topicIndex], ...(caseVariant.topics?.[person.id]?.[topicIndex] || {}) };
       const branchLead = caseVariant.branchLeads?.[branchChoice];
@@ -123,7 +125,7 @@ function App() {
     if (entry.source === 'evidence') {
       if (!studied.includes(entry.evidenceId)) return [];
       const item = currentEvidence.find((candidate) => candidate.id === entry.evidenceId);
-      return item ? [{ id: entry.id, time: entry.time, title: item.title, detail: `${item.details} ${item.conclusion}`, source: `Материал дела · ${item.type}` }] : [];
+      return item ? [{ id: entry.id, time: entry.time, title: item.title, detail: difficulty === 'easy' ? `${item.details} ${item.conclusion}` : item.details, source: `Материал дела · ${item.type}` }] : [];
     }
     const person = people.find((item) => item.id === entry.personId);
     if (!person || !(revealedTopics[person.id] || []).includes(entry.topicIndex)) return [];
@@ -670,8 +672,8 @@ function App() {
     if (showBoard) return <InvestigationBoard open onClose={() => setShowBoard(false)} caseId={selectedCaseId} playerId={preview ? 'preview' : teamRoom?.self_user_id || 'solo'} materials={boardMaterials} sharedBoards={teamRoom?.room?.shared_state?.shared_boards || []} onShare={playMode === 'team' ? shareInvestigationBoard : null} sharing={boardShareBusy} shareMessage={boardShareMessage} t={t} />;
     if (showTimeline) return <EventTimeline open onClose={() => setShowTimeline(false)} title={t(selectedCase.title)} events={timelineEvents.map((event) => ({ ...event, title: t(event.title), detail: t(event.detail), source: t(event.source) }))} t={t} />;
     if (showMap) return <CaseMap open onClose={() => setShowMap(false)} map={caseInfo?.map} people={people} currentEvidence={currentEvidence} studied={studied} difficulty={difficulty} t={t} language={language} />;
-    if (showEvidence && activeClue) return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeEvidence(false); }}><section className="modal-card evidence-modal" role="dialog" aria-modal="true" aria-labelledby="evidence-title"><button className="modal-close" onClick={() => closeEvidence(false)} aria-label={t('Закрыть')}>×</button><div className={`modal-evidence-art evidence-visual-${activeClue.id}`}>{activeClue.imageUrl ? <img className="clue-image" src={activeClue.imageUrl} alt={activeClue.title} /> : activeClue.id === 'photo' ? <div className="photo-large"><div className="photo-darkroom"><span className="photo-case">✦</span><span className={`photo-person photo-person-${difficulty}`}><i /><b /><b /></span></div><div className={`photo-magnifier photo-magnifier-${difficulty}`}><span>{t('ФРАГМЕНТ ОДЕЖДЫ')}</span><i /><i /></div></div> : activeClue.id === 'schedule' ? <div className="schedule-card"><span>{t(activeClue.title).toUpperCase()}</span><div><i /><b /><i /></div><small>{t(activeClue.time)}</small></div> : activeClue.id === 'keys' ? <div className="document-card"><span>{t(activeClue.title).toUpperCase()}</span><b>{t('ЖУРНАЛ ДОСТУПА')}</b><small>{t(activeClue.summary)}</small></div> : activeClue.id === 'case' ? <div className="glass-box glass-box-large"><span>✦</span></div> : activeClue.id === 'corridor' ? <div className="wheel-tracks tracks-large"><i /><i /></div> : <div className={`bag-shape bag-large bag-shape-${difficulty}`}><span>01</span></div>}</div>
-      <div className="modal-evidence-copy"><span className="section-kicker">{t(activeClue.type).toUpperCase()} · {t(activeClue.time)}</span><h2 id="evidence-title">{t(activeClue.title)}</h2><p>{t(activeClue.details)}</p><div className={`clue-insight${difficulty === 'easy' ? ' insight-visible' : ''}`}><span>{t('НАБЛЮДЕНИЕ')}</span><p>{t(activeClue.conclusion)}</p></div>{difficulty === 'easy' && <span className="easy-assist">{t('ДЕТАЛЬ ВЫДЕЛЕНА ДЛЯ ЛЁГКОГО УРОВНЯ')}</span>}</div><div className="modal-footer"><span>{t(studied.includes(activeClue.id) ? 'Улика изучена' : 'Открой наблюдение, чтобы отметить улику изученной')}</span><button className="button button-dark" onClick={() => closeEvidence(true)}>{t(studied.includes(activeClue.id) ? 'Закрыть' : 'Записать в материалы')} <span>→</span></button></div></section></div>;
+    if (showEvidence && activeClue) return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeEvidence(false); }}><section className="modal-card evidence-modal" role="dialog" aria-modal="true" aria-labelledby="evidence-title"><button className="modal-close" onClick={() => closeEvidence(false)} aria-label={t('Закрыть')}>×</button><div className={`modal-evidence-art evidence-visual-${activeClue.id}`}>{activeClue.imageUrl ? <img className="clue-image" src={activeClue.imageUrl} alt={activeClue.title} /> : activeClue.id.startsWith('clue') ? <div className="generic-clue-art"><span>{activeClue.icon}</span><small>{t(activeClue.title)}</small></div> : activeClue.id === 'photo' ? <div className="photo-large"><div className="photo-darkroom"><span className="photo-case">✦</span><span className={`photo-person photo-person-${difficulty}`}><i /><b /><b /></span></div><div className={`photo-magnifier photo-magnifier-${difficulty}`}><span>{t('ФРАГМЕНТ ОДЕЖДЫ')}</span><i /><i /></div></div> : activeClue.id === 'schedule' ? <div className="schedule-card"><span>{t(activeClue.title).toUpperCase()}</span><div><i /><b /><i /></div><small>{t(activeClue.time)}</small></div> : activeClue.id === 'keys' ? <div className="document-card"><span>{t(activeClue.title).toUpperCase()}</span><b>{t('ЖУРНАЛ ДОСТУПА')}</b><small>{t(activeClue.summary)}</small></div> : activeClue.id === 'case' ? <div className="glass-box glass-box-large"><span>✦</span></div> : activeClue.id === 'corridor' ? <div className="wheel-tracks tracks-large"><i /><i /></div> : <div className={`bag-shape bag-large bag-shape-${difficulty}`}><span>01</span></div>}</div>
+      <div className="modal-evidence-copy"><span className="section-kicker">{t(activeClue.type).toUpperCase()} · {t(activeClue.time)}</span><h2 id="evidence-title">{t(activeClue.title)}</h2><p>{t(activeClue.details)}</p>{difficulty === 'easy' && <div className="clue-insight insight-visible"><span>{t('НАБЛЮДЕНИЕ')}</span><p>{t(activeClue.conclusion)}</p></div>}{difficulty === 'easy' && <span className="easy-assist">{t('ДЕТАЛЬ ВЫДЕЛЕНА ДЛЯ ЛЁГКОГО УРОВНЯ')}</span>}</div><div className="modal-footer"><span>{t(studied.includes(activeClue.id) ? 'Улика изучена' : 'Запиши улику в материалы')}</span><button className="button button-dark" onClick={() => closeEvidence(true)}>{t(studied.includes(activeClue.id) ? 'Закрыть' : 'Записать в материалы')} <span>→</span></button></div></section></div>;
     return null;
   };
 

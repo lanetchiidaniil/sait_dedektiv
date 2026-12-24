@@ -71,3 +71,19 @@
 .team-no-vote-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .team-no-vote-actions .button{font-size:9px;padding:10px}
 @media(max-width:600px){.briefing-mode-actions{flex-direction:column}.briefing-mode-actions .button{width:100%;justify-content:space-between}.team-lobby-meta{grid-template-columns:1fr}.team-code-card{grid-template-columns:1fr}.team-code-card>span{grid-column:auto}.team-code-card strong{font-size:35px}.team-vote-card{padding:19px}.team-vote-card h2{font-size:24px}.team-no-vote-actions{flex-direction:column}.team-no-vote-actions .button{justify-content:space-between}}
+
+.generic-clue-art {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .65rem;
+  width: min(80%, 19rem);
+  min-height: 8rem;
+  padding: 1rem;
+  border: 1px solid #a68b55;
+  background: repeating-linear-gradient(0deg, transparent 0 19px, #b8a67a24 20px 21px), #27352e;
+  color: #e2c783;
+  text-align: center;
+}
+.generic-clue-art span { font-size: 2rem; line-height: 1; }
+.generic-clue-art small { font-size: .95rem; overflow-wrap: anywhere; }

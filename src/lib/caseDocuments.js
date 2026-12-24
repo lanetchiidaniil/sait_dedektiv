@@ -109,7 +109,7 @@ export function validateCase(doc) {
     if (!reasons.some((r) => r.id === v.reason && r.suspect === v.culprit)) errors.push(level + ' — правильное обоснование должно принадлежать преступнику.');
     for (const key of ['motive', 'solution', 'solutionDetails']) requireText(v[key], level + ' · ' + key);
     if (v.hints?.length !== 3 || v.hints.some((hint) => !hint?.trim())) errors.push(level + ' — заполните три подсказки.');
-    for (const e of evidence) { requireText(v.evidence?.[e.id]?.details, level + ' · ' + e.title); requireText(v.evidence?.[e.id]?.conclusion, level + ' · наблюдение ' + e.title); }
+    for (const e of evidence.filter((item) => !item.levels || item.levels.includes(level))) { requireText(v.evidence?.[e.id]?.details, level + ' · ' + e.title); requireText(v.evidence?.[e.id]?.conclusion, level + ' · наблюдение ' + e.title); }
     for (const b of branches) { const lead = v.branchLeads?.[b.id]; const p = people.find((person) => person.id === lead?.personId); if (!p || !p.topics?.[lead?.topicIndex]) errors.push(level + ' · ' + b.title + ' — выберите существующий вопрос.'); }
     for (const id of doc.features?.review?.[level]?.keyEvidence || []) if (!evidenceIds.has(id)) errors.push(level + ' — неизвестная улика в разборе.');
     const nodes = new Set([...evidenceIds].map((id) => 'evidence-' + id));

@@ -17,7 +17,7 @@ export default function BriefingPage({ header, selectedCase, selectedDifficulty,
         </div>
         <aside className="briefing-side">
           <div className="case-object">{selectedCase.coverUrl ? <img className="case-cover-image" src={selectedCase.coverUrl} alt="" /> : <><div className="object-glow" /><div className="object-compass">{selectedCase.objectSymbol}</div></>}<span className="object-caption">{t('ОБЪЕКТ № ')}{selectedCase.number}<br /><b>{t(selectedCase.objectLabel)}</b></span></div>
-          <div className="briefing-stats"><div><b>{selectedCase.guests}</b><span>{t(selectedCase.countLabel || 'гостей в зале')}</span></div><div><b>{selectedCase.blackout}<span>s</span></b><span>{t(selectedCase.pauseLabel || 'темноты')}</span></div><div><b>{String(selectedCase.peopleCount).padStart(2, '0')}</b><span>{t('персонажей')}</span></div></div>
+          <div className="briefing-stats"><div><b>{selectedCase.guests}</b><span>{t(selectedCase.countLabel || 'гостей в зале')}</span></div><div><b>{selectedCase.metric || selectedCase.blackout}{!selectedCase.metric && <span>s</span>}</b><span>{t(selectedCase.metricLabel || selectedCase.pauseLabel || 'темноты')}</span></div><div><b>{String(selectedCase.peopleCount).padStart(2, '0')}</b><span>{t('персонажей')}</span></div></div>
           <div className="briefing-warning"><span>!</span><p>{t('Это демо-прохождение без аккаунта: таймер работает во время дела, а онлайн-рейтинг пока не подключён.')}</p></div>
         </aside>
       </main>

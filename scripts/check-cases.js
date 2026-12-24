@@ -1,12 +1,36 @@
 import { cases } from '../src/data/caseCatalog.js';
 import { caseFeatures } from '../src/data/caseFeatures.js';
 import { fromBuiltIn, validateCase, levelIds } from '../src/lib/caseDocuments.js';
+import { extraTranslations } from '../src/data/cases/extraCases.js';
 
 let failed = false;
 const seen = new Map();
 for (const item of cases) {
   const document = fromBuiltIn(item, caseFeatures[item.id]);
   const errors = validateCase(document);
+  if (Number(item.number) >= 5) {
+    const variants = levelIds.map((level) => document.data.caseVariants[level]);
+    if (new Set(variants.map((variant) => variant.culprit)).size !== levelIds.length) {
+      errors.push('Для каждой сложности нужен свой виновник.');
+    }
+    for (const [index, level] of levelIds.entries()) {
+      const visible = document.data.evidence.filter((clue) => !clue.levels || clue.levels.includes(level));
+      if (visible.length !== 6 + index) errors.push(level + ' — неверное число доступных улик.');
+      const visibleIds = new Set(visible.map((clue) => clue.id));
+      for (const id of document.features.review[level].keyEvidence) {
+        if (!visibleIds.has(id)) errors.push(level + ' — разбор содержит скрытую улику ' + id);
+      }
+      const fields = [
+        ...document.data.people.flatMap((person) => [person.role, person.outfit, person.build, person.hair]),
+        ...document.data.people.flatMap((person) => (variants[index].topics[person.id] || []).map((topic) => topic.answer)),
+        ...visible.flatMap((clue) => [clue.title, clue.summary, variants[index].evidence[clue.id].details, variants[index].evidence[clue.id].conclusion]),
+        variants[index].motive, variants[index].solution,
+      ];
+      for (const field of fields) {
+        if (!field || !extraTranslations[field]) errors.push(level + ' — отсутствует перевод: ' + field);
+      }
+    }
+  }
   for (const level of levelIds) {
     const solution = document.data.caseVariants[level]?.solution?.trim();
     if (!solution) continue;

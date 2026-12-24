@@ -1,6 +1,8 @@
+import { extraFeatures } from './cases/extraCases.js';
 // Справочные данные для хронологии, схемы места и послематчевого разбора.
 // Хронология раскрывает записи только тогда, когда игрок изучил их источник.
 export const caseFeatures = {
+  ...extraFeatures,
   'case-01': {
     timeline: [
       { id: 'plan', time: '20:05', source: 'testimony', personId: 'elena', topicIndex: 0 },
