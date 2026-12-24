@@ -52,10 +52,27 @@ function App() {
   const { language, setLanguage, t: baseTranslate } = useLanguage();
   const account = usePlayerAccount();
   const [showAccount, setShowAccount] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const headerRef = useRef(null);
   const [onlineResults, setOnlineResults] = useState([]);
   const [rankingNotice, setRankingNotice] = useState('');
   const rankedAttempt = useRef(null);
   const rankedRoom = useRef('');
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const closeOutside = (event) => {
+      if (!headerRef.current?.contains(event.target)) setMobileMenuOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [mobileMenuOpen]);
   const attemptStorageKey = (userId, caseId, level) =>
     `dedektiv-ranked-${userId}-${caseId}-${level}`;
   const refreshPlayerResults = async () => {
@@ -130,6 +147,7 @@ function App() {
       ? 'admin'
       : 'home',
   );
+  useEffect(() => setMobileMenuOpen(false), [screen]);
   const [selectedCaseId, setSelectedCaseId] = useState('case-01');
   const [difficulty, setDifficulty] = useState('normal');
   const [playMode, setPlayMode] = useState('solo');
@@ -983,7 +1001,10 @@ function App() {
   const toggleTheme = () => setTheme((current) => (current === 'dark' ? 'light' : 'dark'));
 
   const header = (light = false) => (
-    <header className={`site-header${light ? ' site-header-light' : ''}`}>
+    <header
+      ref={headerRef}
+      className={`site-header${light ? ' site-header-light' : ''}`}
+    >
       <button
         className="brand"
         onClick={() =>
@@ -1002,7 +1023,32 @@ function App() {
           <small>{t('БЮРО НЕРАСКРЫТЫХ ДЕЛ')}</small>
         </span>
       </button>
-      <div className="header-right">
+      <div className="mobile-header-actions">
+        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
+          <span className="mobile-clock">◷ {formattedTime}</span>
+        )}
+        <button
+          className="mobile-menu-toggle"
+          aria-label={t(mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню')}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="header-actions"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </button>
+      </div>
+      <div
+        id="header-actions"
+        className={`header-right${mobileMenuOpen ? ' mobile-menu-open' : ''}`}
+        onClick={(event) => {
+          if (event.target.closest('button')) setMobileMenuOpen(false);
+        }}
+      >
         {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
           <div className="timer-pill">
             <span className="pulse-dot" /> {formattedTime}{' '}
@@ -1039,6 +1085,7 @@ function App() {
         {screen === 'home' && (
           <button
             className="updates-header-btn"
+            data-menu-label={t('Журнал обновлений')}
             onClick={() => setShowUpdates(true)}
             aria-label={t('Журнал обновлений')}
             title={t('Журнал обновлений')}
@@ -1089,6 +1136,7 @@ function App() {
         </button>
         <button
           className="language-toggle"
+          data-menu-label={t('Язык')}
           onClick={() => setLanguage(language === 'ru' ? 'en' : 'ru')}
           aria-label="Change language"
           title="RU / EN"

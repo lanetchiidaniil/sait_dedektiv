@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react';
 
 const dictionary = {
   en: {
+    'Закрыть меню': 'Close menu',
+    'Открыть меню': 'Open menu',
+    Язык: 'Language',
+    'Меню и форма аккаунта на небольших экранах': 'Mobile menu and account form',
+    'На узких экранах кнопки шапки открываются через меню. Окно аккаунта стало шире, а поля регистрации и кнопки получили больше места.':
+      'Header actions now open in a menu on narrow screens. The account dialog is wider, with more room for registration fields and buttons.',
     АККАУНТЫ: 'ACCOUNTS',
     'Аккаунты и онлайн-рейтинг': 'Player accounts and online ranking',
     'Создай профиль игрока, чтобы сохранять награды в аккаунте и участвовать в рейтинге. Учитывается первая попытка дела на каждой сложности. Играть без аккаунта по-прежнему можно.':

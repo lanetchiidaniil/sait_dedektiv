@@ -1,0 +1,205 @@
+.mobile-header-actions {
+  display: none;
+}
+
+.player-account-modal.modal-card {
+  width: min(100%, 540px);
+  padding: clamp(22px, 4vw, 36px);
+  overflow-wrap: anywhere;
+}
+
+.player-account-modal .stars-modal-heading {
+  padding-right: 38px;
+}
+
+.player-account-modal .modal-close {
+  top: 18px;
+  right: 18px;
+}
+
+.player-account-form,
+.player-account-form label {
+  min-width: 0;
+}
+
+.player-account-form input {
+  display: block;
+  min-height: 44px;
+  border-radius: 3px;
+}
+
+.player-account-form .button {
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+  background: var(--gold);
+  color: #171b14;
+}
+
+.player-account-modal > .button-quiet {
+  font-size: 16px;
+  color: inherit;
+  min-height: 44px;
+}
+
+@media (max-width: 1150px) {
+  .site-header,
+  .app-root[data-text-size='large'] .site-header {
+    height: auto;
+    min-height: 65px;
+    padding: 10px 16px;
+    gap: 12px;
+  }
+
+  .site-header .brand {
+    min-width: 0;
+  }
+
+  .site-header .brand-mark {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 34px;
+  }
+
+  .mobile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+
+  .mobile-clock {
+    font: 13px var(--mono);
+    white-space: nowrap;
+  }
+
+  .mobile-menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: inherit;
+  }
+
+  .mobile-menu-toggle svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .site-header .header-right,
+  .app-root[data-text-size='large'] .site-header .header-right {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    padding: 14px 16px 18px;
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: min(70vh, 560px);
+    max-height: min(70dvh, 560px);
+    overflow-y: auto;
+    background: var(--ink-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    box-shadow: 0 16px 30px #0004;
+  }
+
+  .site-header .header-right.mobile-menu-open,
+  .app-root[data-text-size='large'] .site-header .header-right.mobile-menu-open {
+    display: grid;
+  }
+
+  .site-header-light .header-right {
+    background: var(--paper);
+    color: #293029;
+    border-color: var(--paper-line);
+  }
+
+  .site-header .header-right > .timer-pill,
+  .site-header .header-right > .team-status-pill {
+    display: none;
+  }
+
+  .site-header .header-right > button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: auto;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    letter-spacing: normal;
+    text-align: left;
+    opacity: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .site-header .header-right > button span,
+  .site-header .header-right > button small {
+    display: inline;
+  }
+
+  .site-header .header-right > button small,
+  .site-header .header-right > .pause-button span {
+    font-size: 14px;
+  }
+
+  .site-header .header-right > .font-size-toggle span {
+    display: inline;
+  }
+
+  .site-header .header-right > button[data-menu-label]::after,
+  .site-header .header-right > .font-size-toggle::after {
+    content: attr(data-menu-label);
+    font-size: 14px;
+  }
+
+  .site-header .header-right > .font-size-toggle::after {
+    content: attr(aria-label);
+  }
+
+  .site-header .header-right > .font-size-toggle.active {
+    color: var(--gold);
+  }
+
+  .site-header .header-right > button svg {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1150px) {
+  .site-header .header-right,
+  .app-root[data-text-size='large'] .site-header .header-right {
+    left: auto;
+    width: min(520px, calc(100vw - 32px));
+    right: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .player-account-modal.modal-card {
+    max-height: calc(100dvh - 24px);
+    padding: 22px 18px;
+  }
+}

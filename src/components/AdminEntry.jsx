@@ -4,6 +4,7 @@ export default function AdminEntry({ onClick, label }) {
     <button
       type="button"
       className="admin-entry-button"
+      data-menu-label={label}
       onClick={onClick}
       aria-label={label}
       title={label}
