@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { auditItems, categories, cloneDocument, fromBuiltIn, levelIds, makeId, newCaseDocument, nextRoomPlan, removeTopic, validateCase } from '../lib/caseDocuments.js';
-import { cmsOnline, getAdminSession, loadDrafts, publishDocument, saveDraft, sendAdminLink, signOutAdmin, unpublishDocument, uploadCaseImage } from '../services/caseService.js';
+import { cmsOnline, getAdminSession, loadDrafts, publishDocument, saveDraft, sendAdminLink, signOutAdmin, unpublishDocument, uploadCaseImage, watchAdminSession } from '../services/caseService.js';
+import { extraCases } from '../data/cases/extraCases.js';
 import AdminFloorPlan from '../components/AdminFloorPlan.jsx';
 
 const levelNames = { easy: 'Лёгкий', normal: 'Средний', hard: 'Сложный' };
@@ -21,13 +22,31 @@ export default function AdminPage({ header, builtIns, features, published, onRef
   const [roomId, setRoomId] = useState('');
   const [checks, setChecks] = useState(null);
   const [dirty, setDirty] = useState(false);
+  const [search, setSearch] = useState('');
 
   const refresh = async () => {
     const next = await getAdminSession();
     setSession(next);
     if (next.authorized) setDrafts(await loadDrafts());
   };
-  useEffect(() => { void refresh().catch((error) => { setSession({ authorized: false, email: '' }); setMessage(error.message); }); }, []);
+  useEffect(() => {
+    let active = true;
+    const update = async () => {
+      try {
+        const next = await getAdminSession();
+        const saved = next.authorized ? await loadDrafts() : [];
+        if (!active) return;
+        setSession(next); setDrafts(saved);
+        if (!next.authorized) { setDoc(null); setDirty(false); }
+      } catch (error) {
+        if (!active) return;
+        setSession({ authorized: false, email: '' }); setDoc(null); setMessage(error.message);
+      }
+    };
+    void update();
+    const unsubscribe = watchAdminSession(() => { void update(); });
+    return () => { active = false; unsubscribe(); };
+  }, []);
   useEffect(() => {
     if (!dirty) return undefined;
     const warn = (event) => { event.preventDefault(); event.returnValue = ''; };
@@ -49,8 +68,9 @@ export default function AdminPage({ header, builtIns, features, published, onRef
     setPersonId(document.data.people[0]?.id || ''); setEvidenceId(document.data.evidence[0]?.id || '');
     setRoomId(document.features?.map?.rooms?.[0]?.id || ''); setChecks(null); setDirty(false); setMessage('');
   };
-  const list = new Map(builtIns.map((item) => [item.id, fromBuiltIn(item, features[item.id])]));
-  for (const item of published) list.set(item.catalog.id, item);
+  const liveList = new Map(builtIns.map((item) => [item.id, fromBuiltIn(item, features[item.id], extraCases.find((entry) => entry.catalog.id === item.id)?.translations)]));
+  for (const item of published) liveList.set(item.catalog.id, item);
+  const list = new Map(liveList);
   for (const item of drafts) list.set(item.catalog.id, item);
   const add = () => {
     const number = Math.max(0, ...[...list.values()].map((item) => Number(item.catalog.number) || 0)) + 1;
@@ -91,12 +111,21 @@ export default function AdminPage({ header, builtIns, features, published, onRef
 
   return <div className="page page-paper"><header className="site-header site-header-light"><button className="brand" onClick={close}><span className="brand-mark">Д</span><span>ДЕДЕКТИВ<span className="brand-dot">.</span><small>БЮРО НЕРАСКРЫТЫХ ДЕЛ</small></span></button></header><main className="admin-page">
     <div className="admin-heading"><div><span className="section-kicker">УПРАВЛЕНИЕ САЙТОМ</span><h1>Редактор дел</h1></div><button className="button button-quiet" onClick={close}>На главную</button></div>
-    {!cmsOnline && <p className="admin-notice">Локальный режим. Черновики и публикации видны только в этом браузере. Для общей публикации подключите Supabase.</p>}
+    {!cmsOnline && <p className="admin-notice">Вход и редактирование отключены до подключения Supabase. Настройка описана в ADMIN_SETUP.md.</p>}
     {message && <p className="admin-notice" role="status">{message}</p>}
     {!session ? <p>Проверяем вход…</p> : !session.authorized ? <section className="admin-panel"><h2>Вход администратора</h2><p>{session.email ? 'У этого аккаунта нет доступа к редактору.' : 'Получите ссылку для входа на почту администратора.'}</p>
-      <form onSubmit={(event) => { event.preventDefault(); void run(async () => { await sendAdminLink(email); setMessage('Ссылка для входа отправлена на почту.'); }); }}><label className="admin-field">Электронная почта<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label><button className="button button-dark" disabled={busy}>Отправить ссылку</button></form>
+      {cmsOnline && <form onSubmit={(event) => { event.preventDefault(); void run(async () => { await sendAdminLink(email); setMessage('Если адрес зарегистрирован, ссылка для входа придёт на почту. Откройте её в этом браузере.'); }); }}><label className="admin-field">Электронная почта администратора<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label><button className="button button-dark" disabled={busy}>Отправить ссылку</button><p>После перехода по ссылке права на редактирование проверяются в базе.</p></form>}
       {session.email && <button className="button button-quiet" onClick={() => void run(async () => { await signOutAdmin(); await refresh(); })}>Выйти</button>}</section> : !doc ? <section className="admin-panel"><div className="admin-row"><h2>Все дела</h2><button className="button button-dark" onClick={add}>Добавить дело</button></div>
-      {[...list.values()].sort((a, b) => Number(a.catalog.number) - Number(b.catalog.number)).map((item) => <div className="admin-list-row" key={item.catalog.id}><div><strong>№ {item.catalog.number} · {item.catalog.title || 'Без названия'}</strong><small>{drafts.some((d) => d.catalog.id === item.catalog.id) ? 'Есть черновик' : 'Опубликовано'}</small></div><button className="button button-quiet" onClick={() => open(item)}>Редактировать</button></div>)}
+      <p>Выберите существующее дело, чтобы изменить его. Черновик не меняет опубликованную версию до публикации.</p>
+      <label className="admin-field">Поиск по названию или номеру<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+      {[...list.values()].sort((a, b) => Number(a.catalog.number) - Number(b.catalog.number)).filter((item) => (item.catalog.number + ' ' + item.catalog.title).toLowerCase().includes(search.trim().toLowerCase())).map((item) => {
+        const hasDraft = drafts.some((draft) => draft.catalog.id === item.catalog.id);
+        const live = liveList.get(item.catalog.id);
+        return <div className="admin-list-row" key={item.catalog.id}><div><strong>№ {item.catalog.number} · {item.catalog.title || 'Без названия'}</strong><small>{hasDraft ? 'Есть черновик' : 'Опубликовано'}</small></div><div className="admin-list-actions">
+          <button className="button button-quiet" onClick={() => open(item)}>{hasDraft ? 'Редактировать черновик' : 'Редактировать'}</button>
+          {hasDraft && live && <button className="button button-quiet" onClick={() => open(live)}>Открыть опубликованную версию</button>}
+        </div></div>;
+      })}
       {cmsOnline && <button className="button button-quiet" onClick={() => void run(async () => { await signOutAdmin(); await refresh(); })}>Выйти · {session.email}</button>}
     </section> : <>
       <div className="admin-row"><button className="button button-quiet" onClick={() => { if (!dirty || window.confirm('Закрыть редактор без сохранения?')) { setDoc(null); setDirty(false); setMessage(''); } }}>← Все дела</button><strong>№ {doc.catalog.number} · {doc.catalog.title || 'Новое дело'}</strong></div>

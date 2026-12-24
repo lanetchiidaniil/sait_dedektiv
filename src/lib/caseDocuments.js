@@ -22,9 +22,9 @@ export function newCaseDocument(number = 5) {
   };
 }
 
-export function fromBuiltIn(item, features) {
+export function fromBuiltIn(item, features, translations = {}) {
   const { data, ...catalog } = item;
-  return cloneDocument({ catalog, levels: levelIds, data: { people: data.people, evidence: data.evidence, branches: data.branches, reasons: data.reasons, caseVariants: data.caseVariants }, features: features || { timeline: [], map: { title: catalog.location, rooms: [], paths: [] }, review: {} }, translations: {} });
+  return cloneDocument({ catalog, levels: levelIds, data: { people: data.people, evidence: data.evidence, branches: data.branches, reasons: data.reasons, caseVariants: data.caseVariants }, features: features || { timeline: [], map: { title: catalog.location, rooms: [], paths: [] }, review: {} }, translations });
 }
 
 export function playableCase(doc) {

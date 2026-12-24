@@ -2,18 +2,9 @@ import { getClient, teamBackendConfigured } from './teamService.js';
 
 export const cmsOnline = teamBackendConfigured;
 const publishedKey = 'dedektiv-cms-published-v1';
-const draftsKey = 'dedektiv-cms-drafts-v1';
 
 function read(key) {
   try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
-}
-function write(key, documents) {
-  try { localStorage.setItem(key, JSON.stringify(documents)); }
-  catch { throw new Error('Хранилище браузера заполнено. Уменьшите размер изображений.'); }
-}
-function upsertLocal(key, doc) {
-  const documents = read(key).filter((item) => item.catalog.id !== doc.catalog.id);
-  write(key, [...documents, doc]);
 }
 function check(error) { if (error) throw new Error(error.message || 'Ошибка Supabase.'); }
 
@@ -24,28 +15,28 @@ export async function loadPublished() {
   return (data || []).map((row) => row.document);
 }
 export async function loadDrafts() {
-  if (!cmsOnline) return read(draftsKey);
+  if (!cmsOnline) return [];
   const { data, error } = await getClient().from('case_drafts').select('document');
   check(error);
   return (data || []).map((row) => row.document);
 }
 export async function saveDraft(doc) {
-  if (!cmsOnline) { upsertLocal(draftsKey, doc); return; }
+  await requireAdmin();
   const { error } = await getClient().from('case_drafts').upsert({ id: doc.catalog.id, document: doc });
   check(error);
 }
 export async function publishDocument(doc) {
-  if (!cmsOnline) { upsertLocal(publishedKey, doc); upsertLocal(draftsKey, doc); return; }
+  await requireAdmin();
   const { error } = await getClient().from('case_documents').upsert({ id: doc.catalog.id, document: doc, published: true });
   check(error);
 }
 export async function unpublishDocument(id) {
-  if (!cmsOnline) { write(publishedKey, read(publishedKey).filter((doc) => doc.catalog.id !== id)); return; }
+  await requireAdmin();
   const { error } = await getClient().from('case_documents').update({ published: false }).eq('id', id);
   check(error);
 }
 export async function getAdminSession() {
-  if (!cmsOnline) return { authorized: true, email: '' };
+  if (!cmsOnline) return { authorized: false, email: '' };
   const client = getClient();
   const { data: { session }, error } = await client.auth.getSession();
   check(error);
@@ -54,12 +45,27 @@ export async function getAdminSession() {
   check(result.error);
   return { authorized: Boolean(result.data), email: session.user.email || '' };
 }
+async function requireAdmin() {
+  const session = await getAdminSession();
+  if (!session.authorized) throw new Error('Для изменения дел войдите с разрешённой почтой администратора.');
+}
+
+export function watchAdminSession(onChange) {
+  if (!cmsOnline) return () => {};
+  const { data } = getClient().auth.onAuthStateChange(() => {
+    // Defer RPC calls until the auth event has finished.
+    setTimeout(onChange, 0);
+  });
+  return () => data.subscription.unsubscribe();
+}
+
 export async function sendAdminLink(email) {
+  if (!cmsOnline) throw new Error('Для входа администратора необходимо подключить Supabase.');
   const redirect = new URL(window.location.href);
   redirect.hash = '';
   redirect.search = '';
   redirect.searchParams.set('admin', '1');
-  const { error } = await getClient().auth.signInWithOtp({ email, options: { emailRedirectTo: redirect.toString() } });
+  const { error } = await getClient().auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { emailRedirectTo: redirect.toString(), shouldCreateUser: false } });
   check(error);
 }
 export async function signOutAdmin() {
@@ -67,13 +73,8 @@ export async function signOutAdmin() {
   check(error);
 }
 export async function uploadCaseImage(file) {
+  await requireAdmin();
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) throw new Error('Выберите PNG, JPEG или WebP до 2 МБ.');
-  if (!cmsOnline) return await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error('Не удалось прочитать изображение.'));
-    reader.readAsDataURL(file);
-  });
   const client = getClient();
   const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type];
   const path = crypto.randomUUID() + '.' + extension;

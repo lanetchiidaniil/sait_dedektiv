@@ -20,6 +20,7 @@ import InterviewsPage from './pages/InterviewsPage.jsx';
 import EvidencePage from './pages/EvidencePage.jsx';
 import ResultPage from './pages/ResultPage.jsx';
 import Avatar from './components/Avatar.jsx';
+import AdminEntry from './components/AdminEntry.jsx';
 import CursorEffect from './components/CursorEffect.jsx';
 import UpdatesInbox from './components/UpdatesInbox.jsx';
 import { castTeamVote, createTeamRoom, joinTeamRoom, leaveTeamRoom, openTeamVote, resolveTeamVote, setTeamPause, shareTeamBoard, startTeamGame, teamBackendConfigured, useTeamHint, watchTeamRoom } from './services/teamService.js';
@@ -567,7 +568,7 @@ function App() {
         {playMode === 'team' && teamRoom?.room?.status === 'playing' && <div className="team-status-pill">{t('КОМАНДА')} · {teamMembers.length}</div>}
         {['home', 'cases'].includes(screen) && <button className="star-total-button" onClick={() => { setStarsView('personal'); setShowStars(true); }} aria-label={`${t('Мои звёзды')}: ${totalStars}`} title={t('Мои звёзды и рейтинг')}><span>★</span><b>{totalStars}</b></button>}
         {screen === 'home' && <button className="updates-header-btn" onClick={() => setShowUpdates(true)} aria-label={t('Журнал обновлений')} title={t('Журнал обновлений')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18v11H3z" /><path d="m3.5 7 8.5 6.5L20.5 7" /></svg></button>}
-        {screen === 'home' && <button className="header-link admin-entry" onClick={() => setScreen('admin')}>{t('Редактор дел')}</button>}
+        {screen === 'home' && <AdminEntry onClick={() => setScreen('admin')} label={t('Редактор дел')} />}
         {preview && <button className="pause-button" onClick={returnToEditor}>← Редактор</button>}
         <button className={`font-size-toggle${largeText ? ' active' : ''}`} onClick={() => setLargeText((value) => { const next = !value; try { localStorage.setItem('dedektiv-large-text', String(next)); } catch { /* Optional preference. */ } return next; })} aria-pressed={largeText} aria-label={t(largeText ? 'Обычный размер текста' : 'Увеличить размер текста')} title={t(largeText ? 'Обычный размер текста' : 'Увеличить размер текста')}><span>A</span><span>A</span><span>A</span></button>
         <button className="language-toggle" onClick={() => setLanguage(language === 'ru' ? 'en' : 'ru')} aria-label="Change language" title="RU / EN">{language.toUpperCase()}</button>

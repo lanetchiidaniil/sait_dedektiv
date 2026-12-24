@@ -28,8 +28,10 @@ security definer
 set search_path = ''
 as $$
   select exists (
-    select 1 from public.site_admin_allowlist a
-    where a.email = lower(coalesce((select auth.jwt() ->> 'email'), ''))
+    select 1 from auth.users u
+    join public.site_admin_allowlist a on a.email = lower(u.email)
+    where u.id = (select auth.uid()) and u.email_confirmed_at is not null
+      and lower(u.email) = lower(coalesce((select auth.jwt() ->> 'email'), ''))
   );
 $$;
 

@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 
 const dictionary = {
   en: {
+    'РЕДАКТОР': 'EDITOR', 'Защищённый редактор дел': 'Protected case editor',
+    'Редактор получил золотую кнопку. При подключённом Supabase вход подтверждается ссылкой на почте, а администратор может изменять существующие дела и создавать новые.': 'The editor now has a gold button. With Supabase connected, email links verify sign-in, and administrators can edit existing cases and create new ones.',
+    'Варианты списка дел': 'Case catalog layouts',
+    'Переключай список между одним, двумя и тремя столбцами и компактным видом. Браузер запоминает выбранный вариант.': 'Switch between one, two, or three columns and a compact view. Your browser remembers the selected layout.',
     'Вид списка дел': 'Case list view', 'Следующий вид': 'Next view',
     'Один столбец': 'One column', 'Два столбца': 'Two columns', 'Три столбца': 'Three columns', 'Только значки': 'Icons and titles',
     'Редактор дел': 'Case editor', 'Кража': 'Theft', 'Мошенничество': 'Fraud', 'Шантаж': 'Blackmail',
