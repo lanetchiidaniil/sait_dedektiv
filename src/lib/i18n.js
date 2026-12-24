@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 
 const dictionary = {
   en: {
+    'Редактор дел': 'Case editor', 'Кража': 'Theft', 'Мошенничество': 'Fraud', 'Шантаж': 'Blackmail',
+    'Страховое мошенничество': 'Insurance fraud', 'Похищение животного': 'Animal abduction',
+    'Незаконный оборот наркотиков': 'Illicit drug trafficking', 'Налоговое мошенничество': 'Tax fraud',
+    'Отмывание денег': 'Money laundering', 'Похищение человека': 'Kidnapping', 'Убийство': 'Homicide', 'Другое': 'Other',
     'На главную': 'Home', 'ВРЕМЯ ДЕЛА': 'CASE TIME', 'КОМАНДА': 'TEAM', 'Мои звёзды и рейтинг': 'My stars and ranking',
     'Светлая': 'Light', 'Тёмная': 'Dark', 'Блокнот': 'Notebook', 'Доска': 'Board', 'Хронология': 'Timeline', 'Карта': 'Map', 'Главная': 'Home', 'Пауза': 'Pause',
     'Осмотр': 'Scene', 'Допросы': 'Interviews', 'Улики': 'Evidence', 'Обвинение': 'Accusation',

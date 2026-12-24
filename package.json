@@ -7,7 +7,8 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test"
+    "test": "node --test",
+    "check:cases": "node scripts/check-cases.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

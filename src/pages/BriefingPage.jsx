@@ -1,5 +1,5 @@
 /** Краткая вводная по делу перед соло-прохождением или созданием команды. */
-export default function BriefingPage({ header, selectedCase, selectedDifficulty, setScreen, startSoloAttempt, setPlayMode, beginTeamFlow, t = (text) => text }) {
+export default function BriefingPage({ header, selectedCase, selectedDifficulty, setScreen, startSoloAttempt, setPlayMode, beginTeamFlow, preview = false, t = (text) => text }) {
   return (
     <div className="page page-dark briefing-page">
       {header()}
@@ -12,11 +12,11 @@ export default function BriefingPage({ header, selectedCase, selectedDifficulty,
           <div className="briefing-chips"><span>{t(selectedCase.category)}</span><span>{t('СОЛО ИЛИ КОМАНДА')}</span><span>{t(selectedDifficulty.title).toUpperCase()}</span></div>
           <div className="briefing-mode-actions">
             <button className="button button-primary button-large" onClick={startSoloAttempt}>{t('Играть одному')} <span>↗</span></button>
-            <button className="button button-outline-light button-large" onClick={() => { setPlayMode('team'); beginTeamFlow('create'); }}>{t('Создать команду')} <span>♧</span></button>
+            {!preview && <button className="button button-outline-light button-large" onClick={() => { setPlayMode('team'); beginTeamFlow('create'); }}>{t('Создать команду')} <span>♧</span></button>}
           </div>
         </div>
         <aside className="briefing-side">
-          <div className="case-object"><div className="object-glow" /><div className="object-compass">{selectedCase.objectSymbol}</div><span className="object-caption">{t('ОБЪЕКТ № ')}{selectedCase.number}<br /><b>{t(selectedCase.objectLabel)}</b></span></div>
+          <div className="case-object">{selectedCase.coverUrl ? <img className="case-cover-image" src={selectedCase.coverUrl} alt="" /> : <><div className="object-glow" /><div className="object-compass">{selectedCase.objectSymbol}</div></>}<span className="object-caption">{t('ОБЪЕКТ № ')}{selectedCase.number}<br /><b>{t(selectedCase.objectLabel)}</b></span></div>
           <div className="briefing-stats"><div><b>{selectedCase.guests}</b><span>{t(selectedCase.countLabel || 'гостей в зале')}</span></div><div><b>{selectedCase.blackout}<span>s</span></b><span>{t(selectedCase.pauseLabel || 'темноты')}</span></div><div><b>{String(selectedCase.peopleCount).padStart(2, '0')}</b><span>{t('персонажей')}</span></div></div>
           <div className="briefing-warning"><span>!</span><p>{t('Это демо-прохождение без аккаунта: таймер работает во время дела, а онлайн-рейтинг пока не подключён.')}</p></div>
         </aside>

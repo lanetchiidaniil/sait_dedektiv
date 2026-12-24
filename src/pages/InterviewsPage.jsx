@@ -24,7 +24,7 @@ export default function InterviewsPage({ header, progress, interviewNote, caseVa
         <div className="game-title-row"><div><div className="eyebrow dark-eyebrow">{t('ЭТАП 02 · ПОКАЗАНИЯ')}</div><h1 className="game-heading">{t('Сначала — люди.')}</h1><p className="page-lede">{t('Выбери персонажа и задай ему вопрос. Одежда каждого указана на момент происшествия.')}</p></div><div className="interview-counter"><b>{interviewedWitnesses}<small> / {witnesses.length}</small></b><span>{t('СВИДЕТЕЛЕЙ')}<br />{t('ОПРОШЕНО')}</span></div></div>
         <div className="interview-layout">
           <aside className="people-panel">
-            <div className="people-tabs"><button className={activePeopleTab === 'witness' ? 'active' : ''} onClick={() => { setActivePeopleTab('witness'); setSelectedPerson(witnesses[0].id); }}>{t('Свидетели')} <span>05</span></button><button className={activePeopleTab === 'suspect' ? 'active' : ''} onClick={() => { setActivePeopleTab('suspect'); setSelectedPerson(suspects[0].id); }}>{t('Подозреваемые')} <span>04</span></button></div>
+            <div className="people-tabs"><button className={activePeopleTab === 'witness' ? 'active' : ''} onClick={() => { setActivePeopleTab('witness'); setSelectedPerson(witnesses[0].id); }}>{t('Свидетели')} <span>{String(witnesses.length).padStart(2, '0')}</span></button><button className={activePeopleTab === 'suspect' ? 'active' : ''} onClick={() => { setActivePeopleTab('suspect'); setSelectedPerson(suspects[0].id); }}>{t('Подозреваемые')} <span>{String(suspects.length).padStart(2, '0')}</span></button></div>
             <div className="people-list">{activeGroup.map(personCard)}</div>
             <div className="people-panel-note"><span>i</span> {t(interviewNote)}</div>
           </aside>
@@ -48,7 +48,7 @@ export default function InterviewsPage({ header, progress, interviewNote, caseVa
             {activePerson.kind === 'witness' && <div className="profile-footer"><span>{t(revealedTopics[activePerson.id] ? 'Допрос начат' : 'Этот свидетель ещё не опрошен')}</span><span className={revealedTopics[activePerson.id] ? 'status-done' : 'status-pending'}>{t(revealedTopics[activePerson.id] ? '● ЗАПИСАНО' : '○ ОЖИДАЕТ')}</span></div>}
           </section>
         </div>
-        <div className="game-actions"><button className="text-button" onClick={() => setScreen('scene')}>{t('← К месту происшествия')}</button><div className="action-right"><button className="button button-quiet" onClick={() => setShowNotebook(true)}>{t('Блокнот')} <span>▤</span></button><button className="button button-dark" disabled={!allWitnessesInterviewed} onClick={() => setScreen('evidence')}>{allWitnessesInterviewed ? t('Перейти к уликам') : `${t('Опросить свидетелей · ')}${interviewedWitnesses}/5`} <span>→</span></button></div></div>
+        <div className="game-actions"><button className="text-button" onClick={() => setScreen('scene')}>{t('← К месту происшествия')}</button><div className="action-right"><button className="button button-quiet" onClick={() => setShowNotebook(true)}>{t('Блокнот')} <span>▤</span></button><button className="button button-dark" disabled={!allWitnessesInterviewed} onClick={() => setScreen('evidence')}>{allWitnessesInterviewed ? t('Перейти к уликам') : `${t('Опросить свидетелей · ')}${interviewedWitnesses}/${witnesses.length}`} <span>→</span></button></div></div>
       </main>
     </div>
   );

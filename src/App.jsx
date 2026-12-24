@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { cases, difficulties } from './data/caseCatalog.js';
-import { caseFeatures } from './data/caseFeatures.js';
+import { cases as builtInCases, difficulties } from './data/caseCatalog.js';
+import { caseFeatures as builtInFeatures } from './data/caseFeatures.js';
+import AdminPage from './pages/AdminPage.jsx';
+import { playableCase } from './lib/caseDocuments.js';
+import { loadPublished } from './services/caseService.js';
 import EventTimeline from './features/investigation/EventTimeline.jsx';
 import CaseMap, { TreasureMapIcon } from './features/investigation/CaseMap.jsx';
 import InvestigationBoard from './features/investigation/InvestigationBoard.jsx';
@@ -23,12 +26,14 @@ import { getStringHash, readSavedBoard, readStarResults, save } from './lib/stor
 import { useLanguage } from './lib/i18n.js';
 
 function App() {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage, t: baseTranslate } = useLanguage();
+  const [published, setPublished] = useState([]);
+  const [preview, setPreview] = useState(null);
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem('dedektiv-theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
   });
   const [largeText, setLargeText] = useState(() => { try { return localStorage.getItem('dedektiv-large-text') === 'true'; } catch { return false; } });
-  const [screen, setScreen] = useState('home');
+  const [screen, setScreen] = useState(() => new URLSearchParams(window.location.search).has('admin') || window.location.hash === '#admin' ? 'admin' : 'home');
   const [selectedCaseId, setSelectedCaseId] = useState('case-01');
   const [difficulty, setDifficulty] = useState('normal');
   const [playMode, setPlayMode] = useState('solo');
@@ -74,6 +79,22 @@ function App() {
   const [awardedNow, setAwardedNow] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
 
+  const refreshPublished = async () => {
+    const documents = await loadPublished();
+    setPublished(documents.filter((doc) => doc?.catalog?.id && Array.isArray(doc?.levels) && doc?.data?.caseVariants && doc?.features?.map));
+  };
+  useEffect(() => { void refreshPublished().catch((error) => console.warn('Не удалось загрузить опубликованные дела:', error.message)); }, []);
+  const { cases, caseFeatures, translations } = useMemo(() => {
+    const documents = preview ? [...published.filter((doc) => doc.catalog.id !== preview.catalog.id), preview] : published;
+    const catalog = new Map(builtInCases.map((item) => [item.id, item]));
+    const features = { ...builtInFeatures };
+    const translated = {};
+    for (const doc of documents) {
+      try { catalog.set(doc.catalog.id, playableCase(doc)); features[doc.catalog.id] = doc.features; Object.assign(translated, doc.translations || {}); } catch { /* Skip malformed documents. */ }
+    }
+    return { cases: [...catalog.values()].sort((a, b) => Number(a.number) - Number(b.number)), caseFeatures: features, translations: translated };
+  }, [published, preview]);
+  const t = (text) => language === 'en' && typeof text === 'string' && translations[text] ? translations[text] : baseTranslate(text);
   const selectedCase = cases.find((item) => item.id === selectedCaseId) || cases[0];
   const { branches, caseVariants, evidence, people, reasons, suspects, witnesses } = selectedCase.data;
   const selectedDifficulty = difficulties.find((item) => item.id === difficulty) || difficulties[1];
@@ -144,14 +165,14 @@ function App() {
 
   useEffect(() => { save('dedektiv-theme', theme); }, [theme]);
   useEffect(() => {
-    if (playMode !== 'solo' || !progressScreens.includes(screen)) return;
+    if (preview || playMode !== 'solo' || !progressScreens.includes(screen)) return;
     save(progressKey(selectedCaseId, difficulty), JSON.stringify({
       version: 1, caseId: selectedCaseId, difficulty, screen, savedAt: Date.now(), seconds,
       notes, savedStatements, hintCount, lastHint, paused, branchChoice, studied, revealedTopics, selectedTopics,
       selectedPerson, activePeopleTab, attempts, accused, reason, accusationError,
       outcome, showSolution,
     }));
-  }, [playMode, screen, selectedCaseId, difficulty, seconds, notes, savedStatements, hintCount, lastHint, paused, branchChoice, studied, revealedTopics, selectedTopics, selectedPerson, activePeopleTab, attempts, accused, reason, accusationError, outcome, showSolution]);
+  }, [preview, playMode, screen, selectedCaseId, difficulty, seconds, notes, savedStatements, hintCount, lastHint, paused, branchChoice, studied, revealedTopics, selectedTopics, selectedPerson, activePeopleTab, attempts, accused, reason, accusationError, outcome, showSolution]);
 
   const formattedTime = useMemo(() => {
     const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
@@ -189,10 +210,12 @@ function App() {
   };
 
   const clearProgress = (caseId = selectedCaseId, level = difficulty) => {
+    if (preview) return;
     try { localStorage.removeItem(progressKey(caseId, level)); } catch { /* local progress is optional */ }
   };
 
   const recordSuccessfulCase = () => {
+    if (preview) { setAwardedNow(false); return; }
     const entry = {
       caseId: selectedCaseId, difficulty, stars, seconds,
       completedAt: new Date().toISOString(), teamSize: playMode === 'team' ? teamMembers.length : 1,
@@ -213,7 +236,7 @@ function App() {
     setSeconds(0);
     setNotes('');
     setSavedStatements([]);
-    try { localStorage.removeItem(`dedektiv-notes-${selectedCaseId}`); } catch { /* legacy notebook data is optional */ }
+    if (!preview) try { localStorage.removeItem(`dedektiv-notes-${selectedCaseId}`); } catch { /* legacy notebook data is optional */ }
     setHintCount(0);
     setRevealedTopics({});
     setSelectedTopics({});
@@ -235,6 +258,7 @@ function App() {
 
   const startSoloAttempt = () => {
     setPlayMode('solo');
+    if (preview) { beginAttempt(); return; }
     const levelKey = `dedektiv-started-${selectedCaseId}-${difficulty}`;
     let alreadyStarted = false;
     let noticeHidden = false;
@@ -530,7 +554,7 @@ function App() {
 
   const header = (light = false) => (
     <header className={`site-header${light ? ' site-header-light' : ''}`}>
-      <button className="brand" onClick={() => playMode === 'team' && teamRoom ? leaveRoom() : setScreen('home')} aria-label={t('На главную')}>
+      <button className="brand" onClick={() => preview ? returnToEditor() : playMode === 'team' && teamRoom ? leaveRoom() : setScreen('home')} aria-label={t('На главную')}>
         <span className="brand-mark">Д</span>
         <span>{t('ДЕДЕКТИВ')}<span className="brand-dot">.</span><small>{t('БЮРО НЕРАСКРЫТЫХ ДЕЛ')}</small></span>
       </button>
@@ -541,6 +565,8 @@ function App() {
         {playMode === 'team' && teamRoom?.room?.status === 'playing' && <div className="team-status-pill">{t('КОМАНДА')} · {teamMembers.length}</div>}
         {['home', 'cases'].includes(screen) && <button className="star-total-button" onClick={() => { setStarsView('personal'); setShowStars(true); }} aria-label={`${t('Мои звёзды')}: ${totalStars}`} title={t('Мои звёзды и рейтинг')}><span>★</span><b>{totalStars}</b></button>}
         {screen === 'home' && <button className="updates-header-btn" onClick={() => setShowUpdates(true)} aria-label={t('Журнал обновлений')} title={t('Журнал обновлений')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18v11H3z" /><path d="m3.5 7 8.5 6.5L20.5 7" /></svg></button>}
+        {screen === 'home' && <button className="header-link admin-entry" onClick={() => setScreen('admin')}>{t('Редактор дел')}</button>}
+        {preview && <button className="pause-button" onClick={returnToEditor}>← Редактор</button>}
         <button className={`font-size-toggle${largeText ? ' active' : ''}`} onClick={() => setLargeText((value) => { const next = !value; try { localStorage.setItem('dedektiv-large-text', String(next)); } catch { /* Optional preference. */ } return next; })} aria-pressed={largeText} aria-label={t(largeText ? 'Обычный размер текста' : 'Увеличить размер текста')} title={t(largeText ? 'Обычный размер текста' : 'Увеличить размер текста')}><span>A</span><span>A</span><span>A</span></button>
         <button className="language-toggle" onClick={() => setLanguage(language === 'ru' ? 'en' : 'ru')} aria-label="Change language" title="RU / EN">{language.toUpperCase()}</button>
         <button className="theme-toggle" onClick={toggleTheme} aria-label={`${t('Включить')} ${t(theme === 'dark' ? 'светлую' : 'тёмную')} ${t('тему')}`} title={`${t('Включить')} ${t(theme === 'dark' ? 'светлую' : 'тёмную')} ${t('тему')}`}><span aria-hidden="true">{theme === 'dark' ? '☼' : '☾'}</span><small>{t(theme === 'dark' ? 'Светлая' : 'Тёмная')}</small></button>
@@ -548,7 +574,7 @@ function App() {
         {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="board-header-btn" onClick={() => { setShowNotebook(false); setShowEvidence(false); setBoardShareMessage(''); setShowBoard(true); }}>▦ <span>{t('Доска')}</span></button>}
         {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="feature-header-btn" onClick={() => { setShowTimeline(true); setShowMap(false); }} aria-label={`${t('Открыть хронологию')}`} title={t('Хронология')}>◷ <span>{t('Хронология')}</span></button>}
         {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="feature-header-btn map-header-btn" onClick={() => { setShowMap(true); setShowTimeline(false); }} aria-label={t('Открыть карту места происшествия')} title={t('Карта места')}><TreasureMapIcon /><span>{t('Карта')}</span></button>}
-        <button className="header-link" onClick={() => playMode === 'team' && teamRoom ? leaveRoom() : setScreen('home')}>{t('Главная')}</button>
+        <button className="header-link" onClick={() => preview ? returnToEditor() : playMode === 'team' && teamRoom ? leaveRoom() : setScreen('home')}>{t('Главная')}</button>
         {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && <button className="pause-button" disabled={playMode === 'team' && !teamIsLeader} onClick={() => changeTeamPause(true)}>Ⅱ <span>{t('Пауза')}</span></button>}
       </div>
     </header>
@@ -583,6 +609,22 @@ function App() {
     setSelectedPerson(item.data.witnesses[0].id);
     setActivePeopleTab('witness');
     setScreen('briefing');
+  };
+
+  const returnToEditor = () => {
+    try {
+      localStorage.removeItem(`dedektiv-board-${selectedCaseId}-preview`);
+      localStorage.removeItem(`dedektiv-board-seen-${selectedCaseId}-preview`);
+    } catch { /* Preview storage is optional. */ }
+    setPreview(null); setSelectedCaseId('case-01'); setPaused(false); setPlayMode('solo'); setScreen('admin');
+  };
+  const previewDocument = (document, level) => {
+    try {
+      localStorage.removeItem(`dedektiv-board-${document.catalog.id}-preview`);
+      localStorage.removeItem(`dedektiv-board-seen-${document.catalog.id}-preview`);
+    } catch { /* Preview storage is optional. */ }
+    setPreview(document); setSelectedCaseId(document.catalog.id); setDifficulty(level);
+    setPlayMode('solo'); setPaused(false); setScreen('briefing');
   };
 
   const renderTeamVote = () => {
@@ -625,10 +667,10 @@ function App() {
     if (showFirstRunNotice) return <div className="modal-backdrop"><section className="modal-card first-run-modal" role="dialog" aria-modal="true" aria-labelledby="first-run-title"><span className="section-kicker">{t('ПЕРВОЕ ПРОХОЖДЕНИЕ · ')}{t(selectedDifficulty.title).toUpperCase()}</span><h2 id="first-run-title">{t('Перед началом расследования')}</h2><p>{t('Это первая попытка на выбранной сложности. Таймер и прогресс сохранятся в этом браузере. Для сохранения результата в аккаунте и общего рейтинга регистрация пока не подключена.')}</p><label className="first-run-dismiss"><input type="checkbox" checked={hideFirstRunNotice} onChange={(event) => setHideFirstRunNotice(event.target.checked)} /><span>{t('Больше не показывать это предупреждение')}</span></label><div className="first-run-actions"><button className="button button-quiet" onClick={() => setShowFirstRunNotice(false)}>{t('Вернуться к делу')}</button><button className="button button-dark" onClick={confirmFirstRun}>{t('Продолжить без онлайн-рейтинга')} <span>→</span></button></div></section></div>;
     if (showStars) return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowStars(false); }}><section className="modal-card stars-modal" role="dialog" aria-modal="true" aria-labelledby="stars-title"><div className="stars-modal-heading"><div><span className="section-kicker">{t('ЛИЧНЫЙ ПРОГРЕСС')}</span><h2 id="stars-title">{t(starsView === 'personal' ? 'Мои звёзды' : 'Общий рейтинг')}</h2></div><div className="stars-header-actions"><button className="rating-switch-button" onClick={() => setStarsView(starsView === 'personal' ? 'rating' : 'personal')}>{starsView === 'personal' ? <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 3 7-9M14 5h6v6" /></svg>{t('Общий рейтинг')}</> : t('← Мои звёзды')}</button><button className="modal-close" onClick={() => setShowStars(false)} aria-label={t('Закрыть')}>×</button></div></div>{starsView === 'personal' ? <><div className="stars-total-card"><span>{t('ВСЕГО ЗВЁЗД')}</span><b>★ {totalStars}</b></div><div className="stars-history-heading"><h3>{t('Награды за дела')}</h3><span>{starResults.length} {t(starResults.length === 1 ? 'прохождение' : 'прохождений')}</span></div>{starResults.length ? <div className="stars-history-list">{[...starResults].sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt)).map((entry) => { const item = cases.find((candidate) => candidate.id === entry.caseId); const level = difficulties.find((candidate) => candidate.id === entry.difficulty); return <div className="stars-history-row" key={`${entry.caseId}-${entry.difficulty}`}><div><strong>{t(item?.title || 'Дело')}</strong><small>{t(level?.title || entry.difficulty)} · {t(entry.mode === 'team' ? 'Команда' : 'Соло')}{entry.mode === 'team' ? ` · ${entry.teamSize} ${t('чел.')}` : ''} · {new Date(entry.completedAt).toLocaleDateString(language === 'en' ? 'en-US' : 'ru-RU')}</small></div><b>★ {entry.stars}</b></div>; })}</div> : <div className="stars-empty">{t('Заверши дело, чтобы получить первые звёзды.')}</div>}<div className="stars-modal-footer"><span>{t('Сохраняется в этом браузере')}</span></div></> : <><div className="rating-empty"><div className="rating-chart-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 3 7-9M14 5h6v6" /></svg></div><h3>{t('Рейтинг игроков')}</h3><p>{t('Общий рейтинг появится после подключения регистрации и общей базы результатов. Сейчас звёзды сохраняются только в этом браузере и не видны другим игрокам.')}</p></div><div className="stars-modal-footer"><span>{t('Рейтинг зарегистрированных игроков')}</span></div></>}</section></div>;
     if (showNotebook) return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowNotebook(false); }}><section className="modal-card notebook-modal" role="dialog" aria-modal="true" aria-labelledby="notebook-title"><button className="modal-close" onClick={() => setShowNotebook(false)} aria-label={t('Закрыть')}>×</button><span className="section-kicker">{t('ЛИЧНЫЕ ЗАМЕТКИ')}</span><h2 id="notebook-title">{t('Блокнот расследования')}</h2><p>{t('Записывай наблюдения и версии своими словами. Блокнот виден только тебе.')}</p><label className="notebook-free-notes"><span>{t('МОИ ЗАПИСИ')}</span><textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={t('Например: время отключения не совпадает с планом…')} /></label>{savedStatements.length > 0 && <section className="notebook-statements"><h3>{t('Сохранённые показания')}</h3>{savedStatements.map((entry) => <article key={entry.id}><div><strong>{t(entry.title)}</strong><p>{t(entry.body)}</p></div><button aria-label={`${t('Удалить')} ${t(entry.title)} ${t('из блокнота')}`} title={t('Удалить из блокнота')} onClick={() => setSavedStatements((current) => current.filter((item) => item.id !== entry.id))}>×</button></article>)}</section>}<div className="modal-footer"><span>{t('Сохраняется вместе с прогрессом расследования')}</span><button className="button button-dark" onClick={() => setShowNotebook(false)}>{t('Готово')}</button></div></section></div>;
-    if (showBoard) return <InvestigationBoard open onClose={() => setShowBoard(false)} caseId={selectedCaseId} playerId={teamRoom?.self_user_id || 'solo'} materials={boardMaterials} sharedBoards={teamRoom?.room?.shared_state?.shared_boards || []} onShare={playMode === 'team' ? shareInvestigationBoard : null} sharing={boardShareBusy} shareMessage={boardShareMessage} t={t} />;
+    if (showBoard) return <InvestigationBoard open onClose={() => setShowBoard(false)} caseId={selectedCaseId} playerId={preview ? 'preview' : teamRoom?.self_user_id || 'solo'} materials={boardMaterials} sharedBoards={teamRoom?.room?.shared_state?.shared_boards || []} onShare={playMode === 'team' ? shareInvestigationBoard : null} sharing={boardShareBusy} shareMessage={boardShareMessage} t={t} />;
     if (showTimeline) return <EventTimeline open onClose={() => setShowTimeline(false)} title={t(selectedCase.title)} events={timelineEvents.map((event) => ({ ...event, title: t(event.title), detail: t(event.detail), source: t(event.source) }))} t={t} />;
     if (showMap) return <CaseMap open onClose={() => setShowMap(false)} map={caseInfo?.map} people={people} currentEvidence={currentEvidence} studied={studied} difficulty={difficulty} t={t} language={language} />;
-    if (showEvidence && activeClue) return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeEvidence(false); }}><section className="modal-card evidence-modal" role="dialog" aria-modal="true" aria-labelledby="evidence-title"><button className="modal-close" onClick={() => closeEvidence(false)} aria-label={t('Закрыть')}>×</button><div className={`modal-evidence-art evidence-visual-${activeClue.id}`}>{activeClue.id === 'photo' ? <div className="photo-large"><div className="photo-darkroom"><span className="photo-case">✦</span><span className={`photo-person photo-person-${difficulty}`}><i /><b /><b /></span></div><div className={`photo-magnifier photo-magnifier-${difficulty}`}><span>{t('ФРАГМЕНТ ОДЕЖДЫ')}</span><i /><i /></div></div> : activeClue.id === 'schedule' ? <div className="schedule-card"><span>{t(activeClue.title).toUpperCase()}</span><div><i /><b /><i /></div><small>{t(activeClue.time)}</small></div> : activeClue.id === 'keys' ? <div className="document-card"><span>{t(activeClue.title).toUpperCase()}</span><b>{t('ЖУРНАЛ ДОСТУПА')}</b><small>{t(activeClue.summary)}</small></div> : activeClue.id === 'case' ? <div className="glass-box glass-box-large"><span>✦</span></div> : activeClue.id === 'corridor' ? <div className="wheel-tracks tracks-large"><i /><i /></div> : <div className={`bag-shape bag-large bag-shape-${difficulty}`}><span>01</span></div>}</div>
+    if (showEvidence && activeClue) return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeEvidence(false); }}><section className="modal-card evidence-modal" role="dialog" aria-modal="true" aria-labelledby="evidence-title"><button className="modal-close" onClick={() => closeEvidence(false)} aria-label={t('Закрыть')}>×</button><div className={`modal-evidence-art evidence-visual-${activeClue.id}`}>{activeClue.imageUrl ? <img className="clue-image" src={activeClue.imageUrl} alt={activeClue.title} /> : activeClue.id === 'photo' ? <div className="photo-large"><div className="photo-darkroom"><span className="photo-case">✦</span><span className={`photo-person photo-person-${difficulty}`}><i /><b /><b /></span></div><div className={`photo-magnifier photo-magnifier-${difficulty}`}><span>{t('ФРАГМЕНТ ОДЕЖДЫ')}</span><i /><i /></div></div> : activeClue.id === 'schedule' ? <div className="schedule-card"><span>{t(activeClue.title).toUpperCase()}</span><div><i /><b /><i /></div><small>{t(activeClue.time)}</small></div> : activeClue.id === 'keys' ? <div className="document-card"><span>{t(activeClue.title).toUpperCase()}</span><b>{t('ЖУРНАЛ ДОСТУПА')}</b><small>{t(activeClue.summary)}</small></div> : activeClue.id === 'case' ? <div className="glass-box glass-box-large"><span>✦</span></div> : activeClue.id === 'corridor' ? <div className="wheel-tracks tracks-large"><i /><i /></div> : <div className={`bag-shape bag-large bag-shape-${difficulty}`}><span>01</span></div>}</div>
       <div className="modal-evidence-copy"><span className="section-kicker">{t(activeClue.type).toUpperCase()} · {t(activeClue.time)}</span><h2 id="evidence-title">{t(activeClue.title)}</h2><p>{t(activeClue.details)}</p><div className={`clue-insight${difficulty === 'easy' ? ' insight-visible' : ''}`}><span>{t('НАБЛЮДЕНИЕ')}</span><p>{t(activeClue.conclusion)}</p></div>{difficulty === 'easy' && <span className="easy-assist">{t('ДЕТАЛЬ ВЫДЕЛЕНА ДЛЯ ЛЁГКОГО УРОВНЯ')}</span>}</div><div className="modal-footer"><span>{t(studied.includes(activeClue.id) ? 'Улика изучена' : 'Открой наблюдение, чтобы отметить улику изученной')}</span><button className="button button-dark" onClick={() => closeEvidence(true)}>{t(studied.includes(activeClue.id) ? 'Закрыть' : 'Записать в материалы')} <span>→</span></button></div></section></div>;
     return null;
   };
@@ -638,17 +680,18 @@ function App() {
   const savedDifficulty = savedRun && difficulties.find((item) => item.id === savedRun.saved.difficulty);
 
   let content;
-  if (screen === 'home') content = <HomePage header={header} savedRun={savedRun} savedCase={savedCase} savedDifficulty={savedDifficulty} resumeProgress={resumeProgress} beginTeamFlow={beginTeamFlow} setScreen={setScreen} t={t} />;
+  if (screen === 'admin') content = <AdminPage header={header} builtIns={builtInCases} features={builtInFeatures} published={published} onRefresh={refreshPublished} onPreview={previewDocument} onClose={() => { window.history.replaceState(null, '', window.location.pathname); setScreen('home'); }} />;
+  else if (screen === 'home') content = <HomePage header={header} savedRun={savedRun} savedCase={savedCase} savedDifficulty={savedDifficulty} resumeProgress={resumeProgress} beginTeamFlow={beginTeamFlow} setScreen={setScreen} t={t} />;
   else if (screen === 'difficulty') content = <DifficultyPage header={header} difficulties={difficulties} difficulty={difficulty} setDifficulty={setDifficulty} setScreen={setScreen} t={t} />;
-  else if (screen === 'cases') content = <CasesPage header={header} selectedDifficulty={selectedDifficulty} cases={cases} selectCase={selectCase} caseStars={caseStars} difficulty={difficulty} setScreen={setScreen} t={t} />;
-  else if (screen === 'briefing') content = <BriefingPage header={header} selectedCase={selectedCase} selectedDifficulty={selectedDifficulty} setScreen={setScreen} startSoloAttempt={startSoloAttempt} setPlayMode={setPlayMode} beginTeamFlow={beginTeamFlow} t={t} />;
+  else if (screen === 'cases') content = <CasesPage header={header} selectedDifficulty={selectedDifficulty} cases={cases.filter((item) => !item.availableDifficulties || item.availableDifficulties.includes(difficulty))} selectCase={selectCase} caseStars={caseStars} difficulty={difficulty} setScreen={setScreen} t={t} />;
+  else if (screen === 'briefing') content = <BriefingPage header={header} selectedCase={selectedCase} selectedDifficulty={selectedDifficulty} setScreen={setScreen} startSoloAttempt={startSoloAttempt} setPlayMode={setPlayMode} beginTeamFlow={beginTeamFlow} preview={Boolean(preview)} t={t} />;
   else if (screen === 'team') content = <TeamSetupPage header={header} setScreen={setScreen} teamIntent={teamIntent} selectedCase={selectedCase} selectedDifficulty={selectedDifficulty} teamNickname={teamNickname} setTeamNickname={setTeamNickname} teamBusy={teamBusy} createRoom={createRoom} teamCodeInput={teamCodeInput} setTeamCodeInput={setTeamCodeInput} joinRoom={joinRoom} teamBackendConfigured={teamBackendConfigured} teamError={teamError} t={t} />;
   else if (screen === 'lobby') content = <TeamLobbyPage header={header} teamRoom={teamRoom} cases={cases} selectedCase={selectedCase} difficulties={difficulties} teamMembers={teamMembers} teamIsLeader={teamIsLeader} teamBusy={teamBusy} startRoomGame={startRoomGame} teamError={teamError} leaveRoom={leaveRoom} t={t} />;
   else if (screen === 'scene') content = <ScenePage header={header} progress={progress} selectedCase={selectedCase} branches={branches} branchChoice={branchChoice} playMode={playMode} launchVote={launchVote} setBranchChoice={setBranchChoice} caseVariant={caseVariant} people={people} acknowledgeBranch={acknowledgeBranch} t={t} />;
   else if (screen === 'interviews') content = <InterviewsPage header={header} progress={progress} interviewNote={selectedCase.interviewNote} caseVariant={caseVariant} branchChoice={branchChoice} activePerson={activePerson} revealedTopics={revealedTopics} selectedTopics={selectedTopics} savedStatementIds={savedStatements.map((entry) => entry.id)} activePeopleTab={activePeopleTab} witnesses={witnesses} suspects={suspects} interviewedWitnesses={interviewedWitnesses} personCard={personCard} setActivePeopleTab={setActivePeopleTab} setSelectedPerson={setSelectedPerson} setShowNotebook={setShowNotebook} playMode={playMode} launchVote={launchVote} revealTopic={revealTopic} selectTopic={selectTopic} saveStatement={saveStatement} setScreen={setScreen} allWitnessesInterviewed={allWitnessesInterviewed} t={t} />;
   else if (screen === 'evidence') content = <EvidencePage header={header} progress={progress} studied={studied} evidence={evidence} selectedDifficulty={selectedDifficulty} currentEvidence={currentEvidence} difficulty={difficulty} setActiveEvidence={setActiveEvidence} setShowEvidence={setShowEvidence} setScreen={setScreen} setShowNotebook={setShowNotebook} allEvidenceStudied={allEvidenceStudied} t={t} />;
   else if (screen === 'accusation') content = <AccusationPage header={header} progress={progress} selectedCase={selectedCase} selectedDifficulty={selectedDifficulty} attempts={attempts} suspects={suspects} accused={accused} setAccused={setAccused} setReason={setReason} setAccusationError={setAccusationError} reasons={reasons} reason={reason} accusationError={accusationError} setScreen={setScreen} playMode={playMode} submitAccusation={submitAccusation} t={t} />;
-  else content = <ResultPage header={header} caseInfo={caseInfo} selectedCase={selectedCase} difficulty={difficulty} readSavedBoard={readSavedBoard} selectedCaseId={selectedCaseId} teamRoom={teamRoom} currentEvidence={currentEvidence} studied={studied} people={people} reasons={reasons} caseVariant={caseVariant} branchChoice={branchChoice} outcome={outcome} formattedTime={formattedTime} hintCount={hintCount} awardedNow={awardedNow} stars={stars} showSolution={showSolution} clearProgress={clearProgress} setScreen={setScreen} setPaused={setPaused} restartAttempt={restartAttempt} retryEasier={retryEasier} setShowSolution={setShowSolution} t={t} />;
+  else content = <ResultPage preview={Boolean(preview)} header={header} caseInfo={caseInfo} selectedCase={selectedCase} difficulty={difficulty} readSavedBoard={readSavedBoard} selectedCaseId={selectedCaseId} teamRoom={teamRoom} currentEvidence={currentEvidence} studied={studied} people={people} reasons={reasons} caseVariant={caseVariant} branchChoice={branchChoice} outcome={outcome} formattedTime={formattedTime} hintCount={hintCount} awardedNow={awardedNow} stars={stars} showSolution={showSolution} clearProgress={clearProgress} setScreen={setScreen} setPaused={setPaused} restartAttempt={restartAttempt} retryEasier={retryEasier} setShowSolution={setShowSolution} t={t} />;
 
   return <div className="app-root" data-theme={theme} data-text-size={largeText ? 'large' : 'normal'}><CursorEffect />{content}<UpdatesInbox open={showUpdates} onClose={() => setShowUpdates(false)} t={t} />{renderModal()}{renderTeamVote()}{paused && <div className="pause-overlay"><div className="pause-card"><span className="pause-symbol">Ⅱ</span><span className="section-kicker">{t('РАССЛЕДОВАНИЕ ПРИОСТАНОВЛЕНО')}</span><h2>{t('Можно перевести дух.')}</h2><p>{t('Таймер остановлен. Материалы дела временно недоступны.')}</p>{playMode === 'team' && <p className="pause-leader-note">{t('Команда сможет продолжить, когда лидер снимет паузу.')}</p>}{(playMode !== 'team' || teamIsLeader) && <button className="button button-primary button-large" onClick={() => changeTeamPause(false)}>{t('Продолжить расследование')} <span>→</span></button>}</div></div>}{lastHint && !showNotebook && !showEvidence && !showBoard && !paused && <div className="hint-toast"><div><span>{t('ПОДСКАЗКА ')}{hintCount} / 3</span><p>{t(lastHint)}</p></div><button onClick={() => setLastHint('')} aria-label={t('Закрыть подсказку')}>×</button></div>}{['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && !paused && <button className="floating-hint" onClick={playMode === 'team' ? takeTeamHint : giveHint} disabled={hintCount >= 3 || (playMode === 'team' && !teamIsLeader)}><span>✦</span><b>{t(hintCount >= 3 ? 'Подсказки закончились' : 'Подсказка')}</b><small>{3 - hintCount} {t('осталось')} · −1 ★</small></button>}</div>;
 }

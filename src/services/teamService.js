@@ -5,7 +5,7 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 export const teamBackendConfigured = Boolean(supabaseUrl && supabaseKey);
 
 let client;
-function getClient() {
+export function getClient() {
   if (!teamBackendConfigured) throw new Error('Командный режим ещё не подключён. Добавь ключи Supabase в .env.local и запусти SQL-схему.');
   if (!client) client = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: true, autoRefreshToken: true } });
   return client;
