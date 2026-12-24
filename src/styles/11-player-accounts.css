@@ -1,0 +1,42 @@
+.account-header-button {
+  border: 1px solid var(--line, #80735c);
+  background: transparent;
+  color: inherit;
+  padding: 9px 13px;
+  cursor: pointer;
+  max-width: 160px;
+  overflow-wrap: anywhere;
+}
+
+.player-account-modal {
+  width: min(100%, 460px);
+}
+
+.player-account-form,
+.ranking-filters {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.player-account-form label,
+.ranking-filters label {
+  display: grid;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.player-account-form input,
+.ranking-filters select {
+  min-width: 0;
+  width: 100%;
+  padding: 10px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #88795f;
+}
+
+.ranking-filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+}

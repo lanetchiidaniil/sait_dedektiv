@@ -23,6 +23,14 @@ import Avatar from './components/Avatar.jsx';
 import AdminEntry from './components/AdminEntry.jsx';
 import CursorEffect from './components/CursorEffect.jsx';
 import UpdatesInbox from './components/UpdatesInbox.jsx';
+import PlayerAccount, { usePlayerAccount } from './components/PlayerAccount.jsx';
+import PlayerRanking from './components/PlayerRanking.jsx';
+import {
+  finishPlayerAttempt,
+  getPlayerResults,
+  pausePlayerAttempt,
+  startPlayerAttempt,
+} from './services/playerService.js';
 import {
   castTeamVote,
   createTeamRoom,
@@ -42,6 +50,65 @@ import { useLanguage } from './lib/i18n.js';
 
 function App() {
   const { language, setLanguage, t: baseTranslate } = useLanguage();
+  const account = usePlayerAccount();
+  const [showAccount, setShowAccount] = useState(false);
+  const [onlineResults, setOnlineResults] = useState([]);
+  const [rankingNotice, setRankingNotice] = useState('');
+  const rankedAttempt = useRef(null);
+  const rankedRoom = useRef('');
+  const attemptStorageKey = (userId, caseId, level) =>
+    `dedektiv-ranked-${userId}-${caseId}-${level}`;
+  const refreshPlayerResults = async () => {
+    const rows = await getPlayerResults();
+    setOnlineResults(
+      (rows || []).map((row) => ({
+        caseId: row.case_id,
+        difficulty: row.difficulty,
+        stars: row.stars,
+        seconds: row.seconds,
+        completedAt: row.completed_at,
+        teamSize: row.team_size,
+        mode: row.team_size > 1 ? 'team' : 'solo',
+      })),
+    );
+  };
+  useEffect(() => {
+    if (!account.user || !account.nickname) {
+      setOnlineResults([]);
+      return;
+    }
+    void refreshPlayerResults().catch((error) => setRankingNotice(error.message));
+  }, [account.user?.id, account.nickname]);
+  const beginRankedAttempt = (caseId, level, roomCode = null) => {
+    const key = `dedektiv-started-${caseId}-${level}`;
+    let started = false;
+    try {
+      started = localStorage.getItem(key) === 'true';
+    } catch {
+      /* optional storage */
+    }
+    rankedAttempt.current = null;
+    setRankingNotice('');
+    if (!started && account.user && account.nickname) {
+      const storageKey = attemptStorageKey(account.user.id, caseId, level);
+      rankedAttempt.current = startPlayerAttempt(caseId, level, roomCode)
+        .then((token) => {
+          if (token && !roomCode) {
+            try {
+              sessionStorage.setItem(storageKey, token);
+            } catch {
+              /* optional storage */
+            }
+          }
+          return token;
+        })
+        .catch((error) => {
+          setRankingNotice(error.message);
+          return null;
+        });
+    }
+    save(key, 'true');
+  };
   const [published, setPublished] = useState([]);
   const [preview, setPreview] = useState(null);
   const [theme, setTheme] = useState(() => {
@@ -251,9 +318,10 @@ function App() {
     })
     .sort((a, b) => a.time.localeCompare(b.time, 'ru'));
   const stars = Math.max(0, 3 - hintCount);
-  const totalStars = starResults.reduce((total, item) => total + item.stars, 0);
+  const visibleStars = account.user ? onlineResults : starResults;
+  const totalStars = visibleStars.reduce((total, item) => total + item.stars, 0);
   const caseStars = (caseId, level) =>
-    starResults.find((item) => item.caseId === caseId && item.difficulty === level)?.stars;
+    visibleStars.find((item) => item.caseId === caseId && item.difficulty === level)?.stars;
   const timerActive = ['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && !paused;
   const progressScreens = ['scene', 'interviews', 'evidence', 'accusation', 'result'];
   const progressKey = (caseId, level) => `dedektiv-progress-${caseId}-${level}`;
@@ -363,6 +431,16 @@ function App() {
     const entry = findLatestProgress();
     if (!entry) return;
     const saved = entry.saved;
+    if (account.user) {
+      try {
+        const token = sessionStorage.getItem(
+          attemptStorageKey(account.user.id, saved.caseId, saved.difficulty),
+        );
+        rankedAttempt.current = token ? Promise.resolve(token) : null;
+      } catch {
+        rankedAttempt.current = null;
+      }
+    }
     setSelectedCaseId(saved.caseId);
     setDifficulty(saved.difficulty);
     setPlayMode('solo');
@@ -405,6 +483,26 @@ function App() {
     if (preview) {
       setAwardedNow(false);
       return;
+    }
+    const attempt = rankedAttempt.current;
+    rankedAttempt.current = null;
+    if (attempt) {
+      void attempt
+        .then(async (token) => {
+          if (!token) return;
+          await finishPlayerAttempt(token, hintCount);
+          if (account.user) {
+            try {
+              sessionStorage.removeItem(
+                attemptStorageKey(account.user.id, selectedCaseId, difficulty),
+              );
+            } catch {
+              /* optional storage */
+            }
+          }
+          await refreshPlayerResults();
+        })
+        .catch((error) => setRankingNotice(error.message));
     }
     const entry = {
       caseId: selectedCaseId,
@@ -479,13 +577,13 @@ function App() {
       setShowFirstRunNotice(true);
       return;
     }
-    save(levelKey, 'true');
+    beginRankedAttempt(selectedCaseId, difficulty);
     clearProgress();
     beginAttempt();
   };
 
   const confirmFirstRun = () => {
-    save(`dedektiv-started-${selectedCaseId}-${difficulty}`, 'true');
+    beginRankedAttempt(selectedCaseId, difficulty);
     if (hideFirstRunNotice) save('dedektiv-hide-first-run-notice', 'true');
     setShowFirstRunNotice(false);
     clearProgress();
@@ -588,6 +686,11 @@ function App() {
   const changeTeamPause = async (nextPaused) => {
     if (playMode !== 'team' || !teamRoom?.room?.code) {
       setPaused(nextPaused);
+      const attempt = rankedAttempt.current;
+      if (attempt)
+        void attempt
+          .then((token) => token && pausePlayerAttempt(token, nextPaused))
+          .catch((error) => setRankingNotice(error.message));
       return;
     }
     if (!teamIsLeader) return;
@@ -649,6 +752,10 @@ function App() {
       setLastHint(room.shared_state.last_hint || '');
     }
     if (room.status === 'playing' && screen === 'lobby') {
+      if (rankedRoom.current !== room.id) {
+        rankedRoom.current = room.id;
+        beginRankedAttempt(room.case_id, room.difficulty, room.code);
+      }
       setPlayMode('team');
       beginAttempt();
     }
@@ -855,6 +962,14 @@ function App() {
   };
 
   const restartAttempt = () => {
+    rankedAttempt.current = null;
+    if (account.user) {
+      try {
+        sessionStorage.removeItem(attemptStorageKey(account.user.id, selectedCaseId, difficulty));
+      } catch {
+        /* optional storage */
+      }
+    }
     clearProgress();
     beginAttempt();
   };
@@ -911,6 +1026,14 @@ function App() {
           >
             <span>★</span>
             <b>{totalStars}</b>
+          </button>
+        )}
+        {screen === 'home' && (
+          <button
+            className="account-header-button"
+            onClick={() => setShowAccount(true)}
+          >
+            {account.nickname || t('Аккаунт')}
           </button>
         )}
         {screen === 'home' && (
@@ -1297,8 +1420,7 @@ function App() {
             <h2 id="first-run-title">{t('Перед началом расследования')}</h2>
             <p>
               {t(
-                'Это первая попытка на выбранной сложности. Таймер и прогресс сохранятся в этом браузере. Для ' +
-                  'сохранения результата в аккаунте и общего рейтинга регистрация пока не подключена.',
+                'Для участия в рейтинге войди в аккаунт до начала первой попытки. Без аккаунта можно играть и сохранять прогресс в этом браузере.',
               )}
             </p>
             <label className="first-run-dismiss">
@@ -1310,6 +1432,17 @@ function App() {
               <span>{t('Больше не показывать это предупреждение')}</span>
             </label>
             <div className="first-run-actions">
+              {!account.user && (
+                <button
+                  className="button button-quiet"
+                  onClick={() => {
+                    setShowFirstRunNotice(false);
+                    setShowAccount(true);
+                  }}
+                >
+                  {t('Войти или зарегистрироваться')}
+                </button>
+              )}
               <button
                 className="button button-quiet"
                 onClick={() => setShowFirstRunNotice(false)}
@@ -1320,7 +1453,8 @@ function App() {
                 className="button button-dark"
                 onClick={confirmFirstRun}
               >
-                {t('Продолжить без онлайн-рейтинга')} <span>→</span>
+                {t(account.user ? 'Начать расследование' : 'Продолжить без онлайн-рейтинга')}{' '}
+                <span>→</span>
               </button>
             </div>
           </section>
@@ -1384,13 +1518,13 @@ function App() {
                 <div className="stars-history-heading">
                   <h3>{t('Награды за дела')}</h3>
                   <span>
-                    {starResults.length}{' '}
-                    {t(starResults.length === 1 ? 'прохождение' : 'прохождений')}
+                    {visibleStars.length}{' '}
+                    {t(visibleStars.length === 1 ? 'прохождение' : 'прохождений')}
                   </span>
                 </div>
-                {starResults.length ? (
+                {visibleStars.length ? (
                   <div className="stars-history-list">
-                    {[...starResults]
+                    {[...visibleStars]
                       .sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt))
                       .map((entry) => {
                         const item = cases.find((candidate) => candidate.id === entry.caseId);
@@ -1426,28 +1560,18 @@ function App() {
                   </div>
                 )}
                 <div className="stars-modal-footer">
-                  <span>{t('Сохраняется в этом браузере')}</span>
+                  <span>
+                    {t(account.user ? 'Сохранено в аккаунте' : 'Сохраняется в этом браузере')}
+                  </span>
                 </div>
               </>
             ) : (
               <>
-                <div className="rating-empty">
-                  <div className="rating-chart-icon">
-                    <svg
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path d="M3 17l6-6 4 3 7-9M14 5h6v6" />
-                    </svg>
-                  </div>
-                  <h3>{t('Рейтинг игроков')}</h3>
-                  <p>
-                    {t(
-                      'Общий рейтинг появится после подключения регистрации и общей базы результатов. Сейчас звёзды ' +
-                        'сохраняются только в этом браузере и не видны другим игрокам.',
-                    )}
-                  </p>
-                </div>
+                <PlayerRanking
+                  cases={cases}
+                  difficulties={difficulties}
+                  t={t}
+                />
                 <div className="stars-modal-footer">
                   <span>{t('Рейтинг зарегистрированных игроков')}</span>
                 </div>
@@ -1926,8 +2050,31 @@ function App() {
         onClose={() => setShowUpdates(false)}
         t={t}
       />
+      {showAccount && (
+        <PlayerAccount
+          account={account}
+          onClose={() => setShowAccount(false)}
+          t={t}
+        />
+      )}
       {renderModal()}
       {renderTeamVote()}
+      {rankingNotice && (
+        <div
+          className="hint-toast"
+          role="status"
+        >
+          <p>
+            {t('Не удалось сохранить результат в рейтинге.')} {rankingNotice}
+          </p>
+          <button
+            onClick={() => setRankingNotice('')}
+            aria-label={t('Закрыть')}
+          >
+            ×
+          </button>
+        </div>
+      )}
       {paused && (
         <div className="pause-overlay">
           <div className="pause-card">

@@ -2,6 +2,54 @@ import { useEffect, useState } from 'react';
 
 const dictionary = {
   en: {
+    АККАУНТЫ: 'ACCOUNTS',
+    'Аккаунты и онлайн-рейтинг': 'Player accounts and online ranking',
+    'Создай профиль игрока, чтобы сохранять награды в аккаунте и участвовать в рейтинге. Учитывается первая попытка дела на каждой сложности. Играть без аккаунта по-прежнему можно.':
+      'Create a player profile to save rewards to your account and enter the ranking. The first attempt at each case and difficulty counts. Guest play remains available.',
+    'ПРОФИЛЬ ИГРОКА': 'PLAYER PROFILE',
+    'Мой аккаунт': 'My account',
+    Регистрация: 'Sign up',
+    Вход: 'Sign in',
+    Аккаунт: 'Account',
+    'Игровое имя': 'Player name',
+    Пароль: 'Password',
+    'Создать аккаунт': 'Create account',
+    'Уже есть аккаунт? Войти': 'Already have an account? Sign in',
+    Войти: 'Sign in',
+    Выйти: 'Sign out',
+    'Сохранить профиль': 'Save profile',
+    'Профиль сохранён.': 'Profile saved.',
+    'Аккаунт создан.': 'Account created.',
+    'Проверь почту и подтверди адрес по ссылке.':
+      'Check your email and confirm your address using the link.',
+    'Вход выполнен.': 'Signed in.',
+    'Не удалось выполнить запрос.': 'The request failed.',
+    'Для аккаунтов нужно подключение Supabase.': 'Accounts require a Supabase connection.',
+    'Войти или зарегистрироваться': 'Sign in or register',
+    'Для участия в рейтинге войди в аккаунт до начала первой попытки. Без аккаунта можно играть и сохранять прогресс в этом браузере.':
+      'Sign in before your first attempt to enter the ranking. You can also play and save progress in this browser without an account.',
+    'Сохранено в аккаунте': 'Saved to your account',
+    'Все дела': 'All cases',
+    'Все сложности': 'All difficulties',
+    Дело: 'Case',
+    Сложность: 'Difficulty',
+    'Загрузка…': 'Loading…',
+    'Рейтинг пока недоступен.': 'Ranking is currently unavailable.',
+    'В рейтинге пока нет результатов.': 'No ranking results yet.',
+    'сек.': 'sec.',
+    дел: 'cases',
+    'Не удалось сохранить результат в рейтинге.': 'Could not save the ranking result.',
+    'Для онлайн-рейтинга войди в аккаунт до начала первой попытки. Без аккаунта тоже можно играть.':
+      'Sign in before your first attempt to enter the online ranking. You can also play without an account.',
+    'Дело можно пройти без аккаунта. Личные заметки хранятся в этом браузере. Для рейтинга войди до первой попытки.':
+      'You can play without an account. Personal notes stay in this browser. Sign in before your first attempt for ranking.',
+    ОНЛАЙН: 'ONLINE',
+    'Supabase подключён к сайту': 'Supabase connected to the site',
+    'Командные комнаты и редактор дел работают через Supabase на GitHub Pages. Вход администратора подтверждается по почте, а гости могут присоединяться к команде без регистрации.':
+      'Team rooms and the case editor use Supabase on GitHub Pages. Administrators verify their email to sign in, and guests can join a team without registering.',
+    'В каталоге 12 дел': '12 cases in the catalog',
+    'Добавлены восемь новых историй. Каждое дело имеет версии для трёх уровней сложности со своими уликами и разгадкой.':
+      'Eight new stories have been added. Each case has three difficulty versions with their own evidence and solution.',
     РЕДАКТОР: 'EDITOR',
     'Защищённый редактор дел': 'Protected case editor',
     'Редактор получил золотую кнопку. При подключённом Supabase вход подтверждается ссылкой на почте, а администратор может изменять существующие дела и создавать новые.':
