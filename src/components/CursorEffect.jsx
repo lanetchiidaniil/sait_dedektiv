@@ -31,8 +31,12 @@ export default function CursorEffect() {
       window.clearTimeout(rippleTimer);
       rippleTimer = window.setTimeout(() => cursor.classList.remove('cursor-clicked'), 760);
     };
-    const up = (event) => { if (event.pointerType !== 'touch') cursor.classList.remove('cursor-pressed'); };
-    const leave = () => { cursor.classList.remove('cursor-visible', 'cursor-pressed'); };
+    const up = (event) => {
+      if (event.pointerType !== 'touch') cursor.classList.remove('cursor-pressed');
+    };
+    const leave = () => {
+      cursor.classList.remove('cursor-visible', 'cursor-pressed');
+    };
 
     window.addEventListener('pointermove', move, { passive: true });
     // Native HTML drag suppresses pointermove in many browsers; follow drag events too.
@@ -59,5 +63,14 @@ export default function CursorEffect() {
     };
   }, []);
 
-  return <div className="cursor-effect" ref={cursorRef} aria-hidden="true"><span className="cursor-halo" /><span className="cursor-core" /></div>;
+  return (
+    <div
+      className="cursor-effect"
+      ref={cursorRef}
+      aria-hidden="true"
+    >
+      <span className="cursor-halo" />
+      <span className="cursor-core" />
+    </div>
+  );
 }

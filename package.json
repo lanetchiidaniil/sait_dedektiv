@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test",
-    "check:cases": "node scripts/check-cases.js"
+    "check:cases": "node scripts/check-cases.js",
+    "format": "prettier --write src scripts tests vite.config.js",
+    "format:check": "prettier --check src scripts tests vite.config.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -17,6 +19,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "latest",
+    "prettier": "^3.10.3",
     "vite": "latest"
   }
 }

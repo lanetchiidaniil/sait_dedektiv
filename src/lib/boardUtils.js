@@ -4,5 +4,7 @@ export function sameConnectionPair(a, b, from, to) {
 }
 
 export function hasDuplicateConnection(threads, from, to, excludeId = null) {
-  return threads.some((thread) => thread.id !== excludeId && sameConnectionPair(thread.from, thread.to, from, to));
+  return threads.some(
+    (thread) => thread.id !== excludeId && sameConnectionPair(thread.from, thread.to, from, to),
+  );
 }

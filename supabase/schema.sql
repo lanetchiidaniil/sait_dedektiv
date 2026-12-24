@@ -31,40 +31,82 @@ alter table public.room_members enable row level security;
 drop policy if exists "Members can read their room" on public.game_rooms;
 create policy "Members can read their room" on public.game_rooms for select to authenticated using (public.is_team_room_member(id));
 drop policy if exists "Members can read their roster" on public.room_members;
-create policy "Members can read their roster" on public.room_members for select to authenticated using (public.is_team_room_member(room_id));
+create policy "Members can read their roster"
+  on public.room_members for select to authenticated
+  using (public.is_team_room_member(room_id));
 
 revoke all on public.game_rooms, public.room_members from anon, authenticated;
 grant select on public.game_rooms, public.room_members to authenticated;
 revoke all on function public.is_team_room_member(uuid) from public, anon;
-grant execute on function public.is_team_room_member(uuid) to authenticated;
+grant execute on function
+  public.is_team_room_member(uuid)
+to authenticated;
 
 create or replace function public.get_team_room(p_code text)
 returns jsonb language plpgsql stable security definer set search_path = ''
 as $$
-declare v_room public.game_rooms%rowtype; v_members jsonb;
+declare
+  v_room public.game_rooms%rowtype;
+  v_members jsonb;
 begin
   select * into v_room from public.game_rooms r where r.code = upper(p_code);
-  if not found or not public.is_team_room_member(v_room.id) then raise exception 'Комната не найдена или уже закрыта'; end if;
-  select coalesce(jsonb_agg(jsonb_build_object('user_id',m.user_id,'nickname',m.nickname,'is_leader',m.user_id=v_room.leader_user_id,'joined_at',m.joined_at) order by m.joined_at),'[]'::jsonb)
+  if not found or not public.is_team_room_member(v_room.id) then
+    raise exception 'Комната не найдена или уже закрыта';
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'user_id',
+    m.user_id,
+    'nickname',
+    m.nickname,
+    'is_leader',
+    m.user_id=v_room.leader_user_id,
+    'joined_at',
+    m.joined_at) order by m.joined_at),'[]'::jsonb
+  )
     into v_members from public.room_members m where m.room_id = v_room.id;
-  return jsonb_build_object('room',to_jsonb(v_room),'members',v_members,'self_user_id',(select auth.uid()),'is_leader',v_room.leader_user_id=(select auth.uid()));
+  return jsonb_build_object(
+    'room',
+    to_jsonb(v_room),
+    'members',
+    v_members,
+    'self_user_id',
+    (select auth.uid()),
+    'is_leader',
+    v_room.leader_user_id=(select auth.uid())
+  );
 end;
 $$;
 
 create or replace function public.create_team_room(p_nickname text,p_difficulty text,p_case_id text)
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
-declare v_code text; v_room public.game_rooms%rowtype; v_attempt integer := 0;
+declare
+  v_code text;
+  v_room public.game_rooms%rowtype;
+  v_attempt integer := 0;
 begin
-  if (select auth.uid()) is null then raise exception 'Для комнаты нужна гостевая сессия'; end if;
-  if char_length(trim(p_nickname)) not between 1 and 24 then raise exception 'Имя должно быть от 1 до 24 символов'; end if;
-  if p_difficulty not in ('easy','normal','hard') then raise exception 'Неизвестная сложность'; end if;
+  if (select auth.uid()) is null then
+    raise exception 'Для комнаты нужна гостевая сессия';
+  end if;
+  if char_length(trim(p_nickname)) not between 1 and 24 then
+    raise exception 'Имя должно быть от 1 до 24 символов';
+  end if;
+  if p_difficulty not in ('easy','normal','hard') then
+    raise exception 'Неизвестная сложность';
+  end if;
   loop
     v_attempt := v_attempt + 1;
-    if v_attempt > 100 then raise exception 'Не удалось подобрать свободный код. Попробуй ещё раз'; end if;
-    v_code := pg_catalog.chr(65+pg_catalog.floor(pg_catalog.random()*26)::integer) || pg_catalog.chr(65+pg_catalog.floor(pg_catalog.random()*26)::integer) || pg_catalog.chr(65+pg_catalog.floor(pg_catalog.random()*26)::integer) || pg_catalog.lpad(pg_catalog.floor(pg_catalog.random()*1000)::integer::text,3,'0');
+    if v_attempt > 100 then
+      raise exception 'Не удалось подобрать свободный код. Попробуй ещё раз';
+    end if;
+    v_code := pg_catalog.chr(65+pg_catalog.floor(pg_catalog.random()*26)::integer) ||
+      pg_catalog.chr(65+pg_catalog.floor(pg_catalog.random()*26)::integer) ||
+      pg_catalog.chr(65+pg_catalog.floor(pg_catalog.random()*26)::integer) ||
+      pg_catalog.lpad(pg_catalog.floor(pg_catalog.random()*1000)::integer::text,3,'0');
     begin
-      insert into public.game_rooms(code,case_id,difficulty,leader_user_id) values(v_code,p_case_id,p_difficulty,(select auth.uid())) returning * into v_room;
+      insert into public.game_rooms(code,case_id,difficulty,leader_user_id)
+        values(v_code,p_case_id,p_difficulty,(select auth.uid()))
+        returning * into v_room;
       exit;
     exception when unique_violation then null;
     end;
@@ -77,15 +119,27 @@ $$;
 create or replace function public.join_team_room(p_code text,p_nickname text)
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
-declare v_room public.game_rooms%rowtype; v_count integer;
+declare
+  v_room public.game_rooms%rowtype;
+  v_count integer;
 begin
-  if (select auth.uid()) is null then raise exception 'Для вступления нужна гостевая сессия'; end if;
-  if char_length(trim(p_nickname)) not between 1 and 24 then raise exception 'Имя должно быть от 1 до 24 символов'; end if;
-  if upper(p_code) !~ '^[A-Z]{3}[0-9]{3}$' then raise exception 'Код должен состоять из трёх букв и трёх цифр'; end if;
+  if (select auth.uid()) is null then
+    raise exception 'Для вступления нужна гостевая сессия';
+  end if;
+  if char_length(trim(p_nickname)) not between 1 and 24 then
+    raise exception 'Имя должно быть от 1 до 24 символов';
+  end if;
+  if upper(p_code) !~ '^[A-Z]{3}[0-9]{3}$' then
+    raise exception 'Код должен состоять из трёх букв и трёх цифр';
+  end if;
   select * into v_room from public.game_rooms r where r.code=upper(p_code) for update;
-  if not found or v_room.status <> 'waiting' or v_room.created_at < now()-interval '2 hours' then raise exception 'Комната не найдена, закрыта или уже началась'; end if;
+  if not found or v_room.status <> 'waiting' or v_room.created_at < now()-interval '2 hours' then
+    raise exception 'Комната не найдена, закрыта или уже началась';
+  end if;
   select count(*) into v_count from public.room_members m where m.room_id=v_room.id;
-  if v_count >= 8 then raise exception 'В команде уже 8 участников'; end if;
+  if v_count >= 8 then
+    raise exception 'В команде уже 8 участников';
+  end if;
   insert into public.room_members(room_id,user_id,nickname) values(v_room.id,(select auth.uid()),trim(p_nickname))
   on conflict(room_id,user_id) do update set nickname=excluded.nickname;
   return public.get_team_room(v_room.code);
@@ -95,27 +149,70 @@ $$;
 create or replace function public.start_team_game(p_code text)
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
-declare v_room public.game_rooms%rowtype;
+declare
+  v_room public.game_rooms%rowtype;
 begin
   select * into v_room from public.game_rooms r where r.code=upper(p_code) for update;
-  if not found or v_room.leader_user_id <> (select auth.uid()) then raise exception 'Начать дело может только лидер команды'; end if;
-  if v_room.status <> 'waiting' then raise exception 'Дело уже началось или комната закрыта'; end if;
-  if (select count(*) from public.room_members m where m.room_id=v_room.id) < 2 then raise exception 'Для командной игры нужен хотя бы один приглашённый участник'; end if;
+  if not found or v_room.leader_user_id <> (select auth.uid()) then
+    raise exception 'Начать дело может только лидер команды';
+  end if;
+  if v_room.status <> 'waiting' then
+    raise exception 'Дело уже началось или комната закрыта';
+  end if;
+  if (select count(*) from public.room_members m where m.room_id=v_room.id) < 2 then
+    raise exception 'Для командной игры нужен хотя бы один приглашённый участник';
+  end if;
   update public.game_rooms set status='playing',shared_state='{"paused":false,"vote":null,"decisions":[]}'::jsonb where id=v_room.id;
   return public.get_team_room(v_room.code);
 end;
 $$;
 
-create or replace function public.open_team_vote(p_code text,p_vote_id text,p_kind text,p_prompt text,p_options jsonb,p_metadata jsonb default '{}'::jsonb)
+create or replace function public.open_team_vote(
+  p_code text,
+  p_vote_id text,
+  p_kind text,
+  p_prompt text,
+  p_options jsonb,
+  p_metadata jsonb default '{}'::jsonb
+)
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
-declare v_room public.game_rooms%rowtype; v_vote jsonb;
+declare
+  v_room public.game_rooms%rowtype;
+  v_vote jsonb;
 begin
   select * into v_room from public.game_rooms r where r.code=upper(p_code) for update;
-  if not found or v_room.status <> 'playing' or not public.is_team_room_member(v_room.id) then raise exception 'Нет доступа к голосованию'; end if;
-  if jsonb_typeof(p_options) <> 'array' or jsonb_array_length(p_options) < 2 then raise exception 'Для голосования нужно не меньше двух вариантов'; end if;
-  if coalesce(v_room.shared_state->'vote'->>'status','') in ('voting','leader_decision') then raise exception 'Сначала завершите текущее голосование'; end if;
-  v_vote := jsonb_build_object('id',p_vote_id,'kind',p_kind,'prompt',p_prompt,'options',p_options,'metadata',coalesce(p_metadata,'{}'::jsonb),'round',1,'status','voting','opened_at',now(),'deadline_at',now()+interval '1 minute','votes','{}'::jsonb);
+  if not found or v_room.status <> 'playing' or not public.is_team_room_member(v_room.id) then
+    raise exception 'Нет доступа к голосованию';
+  end if;
+  if jsonb_typeof(p_options) <> 'array' or jsonb_array_length(p_options) < 2 then
+    raise exception 'Для голосования нужно не меньше двух вариантов';
+  end if;
+  if coalesce(v_room.shared_state->'vote'->>'status','') in ('voting','leader_decision') then
+    raise exception 'Сначала завершите текущее голосование';
+  end if;
+  v_vote := jsonb_build_object(
+    'id',
+    p_vote_id,
+    'kind',
+    p_kind,
+    'prompt',
+    p_prompt,
+    'options',
+    p_options,
+    'metadata',
+    coalesce(p_metadata,'{}'::jsonb),
+    'round',
+    1,
+    'status',
+    'voting',
+    'opened_at',
+    now(),
+    'deadline_at',
+    now()+interval '1 minute',
+    'votes',
+    '{}'::jsonb
+  );
   update public.game_rooms set shared_state=jsonb_set(shared_state,'{vote}',v_vote,true) where id=v_room.id;
   return public.get_team_room(v_room.code);
 end;
@@ -124,14 +221,25 @@ $$;
 create or replace function public.cast_team_vote(p_code text,p_vote_id text,p_round integer,p_option_id text)
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
-declare v_room public.game_rooms%rowtype; v_vote jsonb; v_votes jsonb;
+declare
+  v_room public.game_rooms%rowtype;
+  v_vote jsonb;
+  v_votes jsonb;
 begin
   select * into v_room from public.game_rooms r where r.code=upper(p_code) for update;
-  if not found or not public.is_team_room_member(v_room.id) then raise exception 'Нет доступа к этой комнате'; end if;
+  if not found or not public.is_team_room_member(v_room.id) then
+    raise exception 'Нет доступа к этой комнате';
+  end if;
   v_vote := v_room.shared_state->'vote';
-  if v_vote->>'id' <> p_vote_id or v_vote->>'status' <> 'voting' or (v_vote->>'round')::integer <> p_round then raise exception 'Это голосование уже завершено'; end if;
-  if (v_vote->>'deadline_at')::timestamptz < now() then raise exception 'Время голосования закончилось'; end if;
-  if not exists(select 1 from jsonb_array_elements(v_vote->'options') item where item->>'id'=p_option_id) then raise exception 'Такого варианта нет'; end if;
+  if v_vote->>'id' <> p_vote_id or v_vote->>'status' <> 'voting' or (v_vote->>'round')::integer <> p_round then
+    raise exception 'Это голосование уже завершено';
+  end if;
+  if (v_vote->>'deadline_at')::timestamptz < now() then
+    raise exception 'Время голосования закончилось';
+  end if;
+  if not exists(select 1 from jsonb_array_elements(v_vote->'options') item where item->>'id'=p_option_id) then
+    raise exception 'Такого варианта нет';
+  end if;
   v_votes := coalesce(v_vote->'votes','{}'::jsonb) || jsonb_build_object((select auth.uid())::text,p_option_id);
   v_vote := jsonb_set(v_vote,'{votes}',v_votes,true);
   update public.game_rooms set shared_state=jsonb_set(shared_state,'{vote}',v_vote,true) where id=v_room.id;
@@ -139,7 +247,11 @@ begin
 end;
 $$;
 
-create or replace function public.resolve_team_vote(p_code text,p_vote_id text,p_leader_choice text default null)
+create or replace function public.resolve_team_vote(
+  p_code text,
+  p_vote_id text,
+  p_leader_choice text default null
+)
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
 declare
@@ -148,18 +260,30 @@ declare
   v_choice text; v_decision jsonb;
 begin
   select * into v_room from public.game_rooms r where r.code=upper(p_code) for update;
-  if not found or not public.is_team_room_member(v_room.id) then raise exception 'Нет доступа к этой комнате'; end if;
+  if not found or not public.is_team_room_member(v_room.id) then
+    raise exception 'Нет доступа к этой комнате';
+  end if;
   v_vote := v_room.shared_state->'vote';
-  if v_vote->>'id' <> p_vote_id then raise exception 'Голосование уже заменено'; end if;
-  if v_vote->>'status' not in ('voting','leader_decision') then return public.get_team_room(v_room.code); end if;
+  if v_vote->>'id' <> p_vote_id then
+    raise exception 'Голосование уже заменено';
+  end if;
+  if v_vote->>'status' not in ('voting','leader_decision') then
+    return public.get_team_room(v_room.code);
+  end if;
   select count(*) into v_members from public.room_members m where m.room_id=v_room.id;
   select count(*) into v_voted from jsonb_each_text(coalesce(v_vote->'votes','{}'::jsonb));
   if v_vote->>'status'='leader_decision' then
-    if v_room.leader_user_id <> (select auth.uid()) then raise exception 'Решение после повторной ничьей принимает лидер'; end if;
-    if not exists(select 1 from jsonb_array_elements_text(v_vote->'tied_options') item where item=p_leader_choice) then raise exception 'Лидер может выбрать только один из лидирующих ответов'; end if;
+    if v_room.leader_user_id <> (select auth.uid()) then
+      raise exception 'Решение после повторной ничьей принимает лидер';
+    end if;
+    if not exists(select 1 from jsonb_array_elements_text(v_vote->'tied_options') item where item=p_leader_choice) then
+      raise exception 'Лидер может выбрать только один из лидирующих ответов';
+    end if;
     v_choice := p_leader_choice;
   else
-    if now() < (v_vote->>'deadline_at')::timestamptz and v_voted < v_members then return public.get_team_room(v_room.code); end if;
+    if now() < (v_vote->>'deadline_at')::timestamptz and v_voted < v_members then
+      return public.get_team_room(v_room.code);
+    end if;
     if v_voted=0 then
       v_vote := jsonb_set(v_vote,'{status}','"no_votes"'::jsonb,true);
       update public.game_rooms set shared_state=jsonb_set(shared_state,'{vote}',v_vote,true) where id=v_room.id;
@@ -187,8 +311,26 @@ begin
   end if;
   v_vote:=jsonb_set(v_vote,'{status}','"complete"'::jsonb,true);
   v_vote:=jsonb_set(v_vote,'{choice}',to_jsonb(v_choice),true);
-  v_decision:=jsonb_build_object('id',p_vote_id,'kind',v_vote->>'kind','choice',v_choice,'metadata',v_vote->'metadata','decided_at',now());
-  update public.game_rooms set shared_state=jsonb_set(jsonb_set(shared_state,'{vote}',v_vote,true),'{decisions}',coalesce(shared_state->'decisions','[]'::jsonb)||jsonb_build_array(v_decision),true) where id=v_room.id;
+  v_decision:=jsonb_build_object(
+    'id',
+    p_vote_id,
+    'kind',
+    v_vote->>'kind',
+    'choice',
+    v_choice,
+    'metadata',
+    v_vote->'metadata',
+    'decided_at',
+    now()
+  );
+  update public.game_rooms
+    set shared_state=jsonb_set(
+      jsonb_set(shared_state,'{vote}',v_vote,true),
+      '{decisions}',
+      coalesce(shared_state->'decisions','[]'::jsonb)||jsonb_build_array(v_decision),
+      true
+    )
+    where id=v_room.id;
   return public.get_team_room(v_room.code);
 end;
 $$;
@@ -196,10 +338,16 @@ $$;
 create or replace function public.set_team_pause(p_code text,p_paused boolean)
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
-declare v_room public.game_rooms%rowtype; v_state jsonb; v_vote jsonb; v_pause_started timestamptz;
+declare
+  v_room public.game_rooms%rowtype;
+  v_state jsonb;
+  v_vote jsonb;
+  v_pause_started timestamptz;
 begin
   select * into v_room from public.game_rooms r where r.code=upper(p_code) for update;
-  if not found or v_room.leader_user_id <> (select auth.uid()) then raise exception 'Поставить игру на паузу может только лидер'; end if;
+  if not found or v_room.leader_user_id <> (select auth.uid()) then
+    raise exception 'Поставить игру на паузу может только лидер';
+  end if;
   v_state:=v_room.shared_state;
   if p_paused then
     v_state:=jsonb_set(v_state,'{pause_started_at}',to_jsonb(now()),true);
@@ -221,13 +369,26 @@ $$;
 create or replace function public.use_team_hint(p_code text,p_hint text)
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
-declare v_room public.game_rooms%rowtype; v_count integer;
+declare
+  v_room public.game_rooms%rowtype;
+  v_count integer;
 begin
   select * into v_room from public.game_rooms r where r.code=upper(p_code) for update;
-  if not found or v_room.leader_user_id <> (select auth.uid()) then raise exception 'Подсказку может взять лидер команды'; end if;
+  if not found or v_room.leader_user_id <> (select auth.uid()) then
+    raise exception 'Подсказку может взять лидер команды';
+  end if;
   v_count:=coalesce((v_room.shared_state->>'hint_count')::integer,0);
-  if v_count>=3 then raise exception 'Подсказки закончились'; end if;
-  update public.game_rooms set shared_state=jsonb_set(jsonb_set(shared_state,'{hint_count}',to_jsonb(v_count+1),true),'{last_hint}',to_jsonb(p_hint),true) where id=v_room.id;
+  if v_count>=3 then
+    raise exception 'Подсказки закончились';
+  end if;
+  update public.game_rooms
+    set shared_state=jsonb_set(
+      jsonb_set(shared_state,'{hint_count}',to_jsonb(v_count+1),true),
+      '{last_hint}',
+      to_jsonb(p_hint),
+      true
+    )
+    where id=v_room.id;
   return public.get_team_room(v_room.code);
 end;
 $$;
@@ -242,14 +403,35 @@ declare
   v_entry jsonb;
 begin
   select * into v_room from public.game_rooms r where r.code=upper(p_code) for update;
-  if not found or not public.is_team_room_member(v_room.id) then raise exception 'Нет доступа к этой комнате'; end if;
-  if v_room.status <> 'playing' then raise exception 'Доской можно поделиться только во время расследования'; end if;
-  if jsonb_typeof(p_board) <> 'object' or jsonb_typeof(p_board->'items') <> 'array' or jsonb_typeof(p_board->'threads') <> 'array' then raise exception 'Не удалось прочитать доску'; end if;
-  if p_board->>'case_id' <> v_room.case_id then raise exception 'Доска относится к другому делу'; end if;
-  if jsonb_array_length(p_board->'items') > 80 or jsonb_array_length(p_board->'threads') > 200 then raise exception 'На доске слишком много карточек или связей'; end if;
-  if octet_length(p_board::text) > 50000 then raise exception 'Доска слишком большая для отправки'; end if;
+  if not found or not public.is_team_room_member(v_room.id) then
+    raise exception 'Нет доступа к этой комнате';
+  end if;
+  if v_room.status <> 'playing' then
+    raise exception 'Доской можно поделиться только во время расследования';
+  end if;
+  if jsonb_typeof(p_board) <> 'object' or jsonb_typeof(p_board->'items') <> 'array' or jsonb_typeof(p_board->'threads') <> 'array' then
+    raise exception 'Не удалось прочитать доску';
+  end if;
+  if p_board->>'case_id' <> v_room.case_id then
+    raise exception 'Доска относится к другому делу';
+  end if;
+  if jsonb_array_length(p_board->'items') > 80 or jsonb_array_length(p_board->'threads') > 200 then
+    raise exception 'На доске слишком много карточек или связей';
+  end if;
+  if octet_length(p_board::text) > 50000 then
+    raise exception 'Доска слишком большая для отправки';
+  end if;
   select * into v_member from public.room_members m where m.room_id=v_room.id and m.user_id=(select auth.uid());
-  v_entry:=jsonb_build_object('user_id',v_member.user_id,'nickname',v_member.nickname,'updated_at',now(),'board',p_board);
+  v_entry:=jsonb_build_object(
+    'user_id',
+    v_member.user_id,
+    'nickname',
+    v_member.nickname,
+    'updated_at',
+    now(),
+    'board',
+    p_board
+  );
   select coalesce(jsonb_agg(entry.value),'[]'::jsonb) into v_boards
     from jsonb_array_elements(coalesce(v_room.shared_state->'shared_boards','[]'::jsonb)) entry(value)
     where entry.value->>'user_id' <> (select auth.uid())::text;
@@ -262,18 +444,45 @@ $$;
 create or replace function public.leave_team_room(p_code text)
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
-declare v_room public.game_rooms%rowtype;
+declare
+  v_room public.game_rooms%rowtype;
 begin
   select * into v_room from public.game_rooms r where r.code=upper(p_code) for update;
-  if not found or not public.is_team_room_member(v_room.id) then raise exception 'Ты не состоишь в этой комнате'; end if;
+  if not found or not public.is_team_room_member(v_room.id) then
+    raise exception 'Ты не состоишь в этой комнате';
+  end if;
   if v_room.leader_user_id=(select auth.uid()) then update public.game_rooms set status='closed' where id=v_room.id; end if;
   delete from public.room_members m where m.room_id=v_room.id and m.user_id=(select auth.uid());
   return jsonb_build_object('closed',v_room.leader_user_id=(select auth.uid()));
 end;
 $$;
 
-revoke all on function public.get_team_room(text),public.create_team_room(text,text,text),public.join_team_room(text,text),public.start_team_game(text),public.open_team_vote(text,text,text,text,jsonb,jsonb),public.cast_team_vote(text,text,integer,text),public.resolve_team_vote(text,text,text),public.set_team_pause(text,boolean),public.use_team_hint(text,text),public.share_team_board(text,jsonb),public.leave_team_room(text) from public,anon;
-grant execute on function public.get_team_room(text),public.create_team_room(text,text,text),public.join_team_room(text,text),public.start_team_game(text),public.open_team_vote(text,text,text,text,jsonb,jsonb),public.cast_team_vote(text,text,integer,text),public.resolve_team_vote(text,text,text),public.set_team_pause(text,boolean),public.use_team_hint(text,text),public.share_team_board(text,jsonb),public.leave_team_room(text) to authenticated;
+revoke all on function
+  public.get_team_room(text),
+  public.create_team_room(text,text,text),
+  public.join_team_room(text,text),
+  public.start_team_game(text),
+  public.open_team_vote(text,text,text,text,jsonb,jsonb),
+  public.cast_team_vote(text,text,integer,text),
+  public.resolve_team_vote(text,text,text),
+  public.set_team_pause(text,boolean),
+  public.use_team_hint(text,text),
+  public.share_team_board(text,jsonb),
+  public.leave_team_room(text)
+from public,anon;
+grant execute on function
+  public.get_team_room(text),
+  public.create_team_room(text,text,text),
+  public.join_team_room(text,text),
+  public.start_team_game(text),
+  public.open_team_vote(text,text,text,text,jsonb,jsonb),
+  public.cast_team_vote(text,text,integer,text),
+  public.resolve_team_vote(text,text,text),
+  public.set_team_pause(text,boolean),
+  public.use_team_hint(text,text),
+  public.share_team_board(text,jsonb),
+  public.leave_team_room(text)
+to authenticated;
 
 do $$ begin alter publication supabase_realtime add table public.game_rooms; exception when duplicate_object then null; end $$;
 do $$ begin alter publication supabase_realtime add table public.room_members; exception when duplicate_object then null; end $$;

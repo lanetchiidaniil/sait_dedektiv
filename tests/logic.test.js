@@ -10,10 +10,25 @@ test('each case difficulty points to a valid culprit and correct answer', () => 
     for (const level of difficulties) {
       const variant = caseVariants[level.id];
       assert.ok(variant, `${item.id} has ${level.id}`);
-      assert.ok(people.some((person) => person.id === variant.culprit), `${item.id}/${level.id} culprit exists`);
-      assert.ok(reasons.some((reason) => reason.id === variant.reason && reason.suspect === variant.culprit), `${item.id}/${level.id} solution reason matches culprit`);
-      assert.ok(variant.motive?.trim(), `${item.id}/${level.id} has an explicit motive explanation`);
-      for (const evidenceItem of evidence) assert.ok(variant.evidence[evidenceItem.id], `${item.id}/${level.id} configures ${evidenceItem.id}`);
+      assert.ok(
+        people.some((person) => person.id === variant.culprit),
+        `${item.id}/${level.id} culprit exists`,
+      );
+      assert.ok(
+        reasons.some(
+          (reason) => reason.id === variant.reason && reason.suspect === variant.culprit,
+        ),
+        `${item.id}/${level.id} solution reason matches culprit`,
+      );
+      assert.ok(
+        variant.motive?.trim(),
+        `${item.id}/${level.id} has an explicit motive explanation`,
+      );
+      for (const evidenceItem of evidence)
+        assert.ok(
+          variant.evidence[evidenceItem.id],
+          `${item.id}/${level.id} configures ${evidenceItem.id}`,
+        );
     }
   }
 });
