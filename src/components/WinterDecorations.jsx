@@ -5,17 +5,26 @@ const lightColors = ['#f05a55', '#f1d34b', '#57d596', '#a970e8', '#55a9f5', '#ef
 export function WinterPullSwitch({ enabled, onToggle, t }) {
   const startY = useRef(null);
   const suppressClick = useRef(false);
+  const returnTimer = useRef(null);
   const [pullDistance, setPullDistance] = useState(0);
   const label = t(enabled ? 'Выключить зимнее оформление' : 'Включить зимнее оформление');
+
+  const releaseAfterBeat = () => {
+    window.clearTimeout(returnTimer.current);
+    returnTimer.current = window.setTimeout(() => setPullDistance(0), 130);
+  };
 
   const endPull = (event) => {
     if (startY.current === null) return;
     const distance = Math.max(0, event.clientY - startY.current);
     startY.current = null;
-    setPullDistance(0);
     if (distance >= 20) {
       suppressClick.current = true;
+      setPullDistance(Math.min(54, Math.max(34, distance)));
       onToggle();
+      releaseAfterBeat();
+    } else {
+      setPullDistance(0);
     }
   };
 
@@ -46,7 +55,9 @@ export function WinterPullSwitch({ enabled, onToggle, t }) {
           suppressClick.current = false;
           return;
         }
+        setPullDistance(38);
         onToggle();
+        releaseAfterBeat();
       }}
     >
       <span className="winter-pull-cord" />
@@ -69,10 +80,10 @@ export default function WinterEffects({ enabled, snowing }) {
       >
         <svg
           className="winter-light-wire"
-          viewBox="0 0 1000 40"
+          viewBox="0 0 1000 20"
           preserveAspectRatio="none"
         >
-          <path d="M0 3 Q125 34 250 18 T500 18 T750 18 T1000 3" />
+          <path d="M0 2 Q125 15 250 10 T500 12 T750 10 T1000 2" />
         </svg>
         {Array.from({ length: bulbCount }, (_, index) => (
           <span
@@ -80,7 +91,7 @@ export default function WinterEffects({ enabled, snowing }) {
             key={index}
             style={{
               left: `${((index + 0.5) / bulbCount) * 100}%`,
-              top: `${2 + 14 * (1 - Math.abs((index / (bulbCount - 1)) * 2 - 1))}px`,
+              top: `${1 + 6 * (1 - Math.abs((index / (bulbCount - 1)) * 2 - 1))}px`,
               '--bulb-color': lightColors[index % lightColors.length],
               animationDelay: `${-(index % 6) * 0.28}s`,
             }}

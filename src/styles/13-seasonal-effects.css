@@ -9,39 +9,52 @@
   position: relative;
 }
 
+.app-root[data-winter-decor='on'] .brand > span:last-child {
+  transform: translateY(4px);
+}
+
 .winter-hat {
   position: absolute;
-  z-index: 1;
-  top: -8px;
-  left: 2px;
-  width: 27px;
-  height: 16px;
-  transform: rotate(-11deg);
+  z-index: 2;
+  top: -10px;
+  left: -7px;
+  width: 29px;
+  height: 17px;
+  transform: rotate(-17deg);
 }
 
-.winter-hat::before {
+.winter-hat-crown {
   position: absolute;
   top: 0;
-  left: 2px;
-  width: 23px;
-  height: 12px;
+  left: 3px;
+  width: 24px;
+  height: 13px;
   border-radius: 12px 12px 2px 2px;
   background: #a82e36;
-  clip-path: polygon(0 100%, 18% 38%, 44% 0, 76% 14%, 100% 50%, 91% 100%);
-  content: '';
+  clip-path: polygon(0 100%, 14% 48%, 40% 8%, 68% 0, 100% 51%, 92% 100%);
 }
 
-.winter-hat::after {
+.winter-hat-band {
   position: absolute;
-  top: 8px;
+  z-index: 1;
+  top: 9px;
   left: 0;
-  width: 26px;
+  width: 27px;
   height: 5px;
   border: 1px solid #deded5;
   border-radius: 5px;
   background: #f3f1e9;
-  box-shadow: 17px -8px 0 -1px #f3f1e9;
-  content: '';
+}
+
+.winter-hat-pom {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #deded5;
+  border-radius: 50%;
+  background: #f3f1e9;
 }
 
 .brand-snow-trim {
@@ -141,7 +154,7 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 27px;
+  height: 16px;
   overflow: hidden;
   pointer-events: none;
   animation: winter-lights-enter 420ms ease-out both;
@@ -151,7 +164,7 @@
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 26px;
+  height: 16px;
   overflow: visible;
 }
 

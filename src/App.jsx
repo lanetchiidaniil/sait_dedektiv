@@ -1067,7 +1067,11 @@ function App() {
               <span
                 className="winter-hat"
                 aria-hidden="true"
-              />
+              >
+                <span className="winter-hat-crown" />
+                <span className="winter-hat-band" />
+                <span className="winter-hat-pom" />
+              </span>
             )}
           </span>
           <span>
