@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import Icon from './Icon.jsx';
 
 function TreeArt() {
   return (
@@ -144,10 +143,10 @@ export default function HolidayFeature({ t }) {
       </div>
       <div className="holiday-tree-scene">
         <TreeArt />
-        <div
-          className="holiday-gifts"
-          aria-hidden="true"
-        >
+        <div className="holiday-gifts">
+          <span className="holiday-gift gift-tiny gift-back-left">
+            <i />
+          </span>
           <span className="holiday-gift gift-small">
             <i />
           </span>
@@ -164,12 +163,11 @@ export default function HolidayFeature({ t }) {
             <span className="holiday-envelope-flap" />
             <span className="holiday-envelope-paper" />
             <span className="holiday-envelope-front" />
-            <Icon
-              name="mail"
-              size={17}
-            />
           </button>
           <span className="holiday-gift gift-large">
+            <i />
+          </span>
+          <span className="holiday-gift gift-tiny gift-back-right">
             <i />
           </span>
         </div>
@@ -188,7 +186,9 @@ export default function HolidayFeature({ t }) {
               className="holiday-envelope-animation"
               aria-hidden="true"
             >
-              <span className="animation-envelope-paper" />
+              <span className="animation-envelope-paper">
+                <span />
+              </span>
               <span className="animation-envelope-flap" />
               <span className="animation-envelope-front" />
             </div>
