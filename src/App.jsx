@@ -1710,8 +1710,8 @@ function App() {
                               <strong>{t(item?.title || 'Дело')}</strong>
                               <small>
                                 {t(level?.title || entry.difficulty)} ·{' '}
-                                {`${Math.floor((entry.seconds || 0) / 60)}:${String((entry.seconds || 0) % 60).padStart(2, '0')}`} ·{' '}
-                                {t(entry.mode === 'team' ? 'Команда' : 'Соло')}
+                                {`${Math.floor((entry.seconds || 0) / 60)}:${String((entry.seconds || 0) % 60).padStart(2, '0')}`}{' '}
+                                · {t(entry.mode === 'team' ? 'Команда' : 'Соло')}
                                 {entry.mode === 'team'
                                   ? ` · ${entry.teamSize} ${t('чел.')}`
                                   : ''} ·{' '}
