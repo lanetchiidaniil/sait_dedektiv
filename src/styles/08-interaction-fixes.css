@@ -1028,21 +1028,22 @@
 }
 .tutorial-staircase {
   height: auto;
-  min-height: 155px;
+  min-height: 138px;
   margin-top: 10px;
+  align-items: stretch;
 }
 .tutorial-step,
 .tutorial-step-1,
 .tutorial-step-2,
 .tutorial-step-3 {
   height: auto;
-  min-height: 86px;
-}
-.tutorial-step-2 {
-  min-height: 112px;
-}
-.tutorial-step-3 {
   min-height: 138px;
+}
+.tutorial-step:not(:last-child)::after {
+  right: -11px;
+  top: 50%;
+  width: 11px;
+  transform: translateY(-50%);
 }
 .tutorial-step h3 {
   font-size: 14px;
@@ -1175,6 +1176,7 @@
     top: 100%;
     height: 10px;
     width: 1px;
+    transform: none;
     border: 0;
     background: #c4a65e88;
   }
