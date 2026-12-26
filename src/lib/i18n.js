@@ -5,6 +5,7 @@ const dictionary = {
     'Закрыть меню': 'Close menu',
     'Открыть меню': 'Open menu',
     Язык: 'Language',
+    'На телефоне · 2': 'Phone layout · 2 columns',
     'Меню и форма аккаунта на небольших экранах': 'Mobile menu and account form',
     'На узких экранах кнопки шапки открываются через меню. Окно аккаунта стало шире, а поля регистрации и кнопки получили больше места.':
       'Header actions now open in a menu on narrow screens. The account dialog is wider, with more room for registration fields and buttons.',

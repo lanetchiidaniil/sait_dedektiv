@@ -107,6 +107,7 @@ export default function CaseLayoutSwitch({ layout, onChange, t }) {
       <span>
         <small>{t('Вид списка дел')}</small>
         <strong>{t(current.label)}</strong>
+        {layout === 'three' && <em className="case-layout-mobile-note">{t('На телефоне · 2')}</em>}
       </span>
     </button>
   );

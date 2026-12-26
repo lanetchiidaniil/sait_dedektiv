@@ -36,6 +36,9 @@
   font-size: 0.9rem;
   font-weight: 600;
 }
+.case-layout-mobile-note {
+  display: none;
+}
 .case-catalog {
   display: grid;
   gap: 14px;
@@ -143,6 +146,71 @@
   }
   .case-catalog-two,
   .case-catalog-three {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .case-catalog:is(.case-catalog-two, .case-catalog-three) .case-card-art {
+    height: 76px;
+    min-height: 76px;
+  }
+  .case-catalog:is(.case-catalog-two, .case-catalog-three) .case-card-main {
+    padding: 10px 11px 6px;
+  }
+  .case-catalog:is(.case-catalog-two, .case-catalog-three) .case-card-main h2 {
+    font-size: clamp(1rem, 4vw, 1.2rem);
+    line-height: 1.2;
+  }
+  .case-catalog:is(.case-catalog-two, .case-catalog-three) .case-card-main p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+  .case-catalog:is(.case-catalog-two, .case-catalog-three) .case-tags,
+  .case-catalog:is(.case-catalog-two, .case-catalog-three) .case-card-meta {
+    display: none;
+  }
+  .case-catalog:is(.case-catalog-two, .case-catalog-three) .case-open {
+    margin: 0 11px 10px;
+    gap: 5px;
+    font-size: 0.75rem;
+  }
+  .case-catalog-compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .case-catalog-compact .case-card {
+    gap: 7px;
+    min-height: 64px;
+    padding: 7px;
+  }
+  .case-catalog-compact .case-card-art {
+    width: 38px;
+    height: 38px;
+    min-height: 38px;
+  }
+  .case-catalog-compact .mini-compass {
+    font-size: 22px;
+  }
+  .case-catalog-compact .case-card-main h2 {
+    font-size: clamp(0.78rem, 3.1vw, 0.95rem);
+    line-height: 1.2;
+  }
+  .case-layout-switch {
+    min-width: 0;
+    max-width: 100%;
+    padding: 8px 10px;
+  }
+  .case-layout-mobile-note {
+    display: block;
+    font-size: 0.7rem;
+    font-style: normal;
+  }
+  .cases-heading-tools {
+    min-width: 0;
+    gap: 8px;
   }
 }

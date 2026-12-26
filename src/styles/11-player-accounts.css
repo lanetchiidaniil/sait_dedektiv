@@ -35,6 +35,25 @@
   color: inherit;
   background: transparent;
   border: 1px solid #88795f;
+  color-scheme: light;
+  background-color: #f3f1e9;
+  color: #293029;
+}
+
+.app-root[data-theme='dark'] .ranking-filters select {
+  color-scheme: dark;
+  background-color: #202b23;
+  color: #eee9db;
+}
+
+.ranking-filters option {
+  background-color: #f3f1e9;
+  color: #293029;
+}
+
+.app-root[data-theme='dark'] .ranking-filters option {
+  background-color: #202b23;
+  color: #eee9db;
 }
 
 .ranking-filters {
