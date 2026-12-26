@@ -135,6 +135,8 @@
   --theme-text: #242923;
   --theme-muted: #777b72;
   --theme-border: #d8d5ca;
+  --theme-control-border: #bdb8a9;
+  --theme-accent: #8c7040;
   background: var(--paper);
   color: var(--theme-text);
 }
@@ -149,6 +151,8 @@
   --theme-text: #eae8de;
   --theme-muted: #a0a69c;
   --theme-border: #38463c;
+  --theme-control-border: #465248;
+  --theme-accent: #d6b56c;
   --gold-dark: #c5a461;
   background: #101614;
   color: #eae8de;
@@ -169,8 +173,36 @@
   --theme-text: #242923;
   --theme-muted: #777b72;
   --theme-border: #d8d5ca;
+  --theme-control-border: #bdb8a9;
+  --theme-accent: #8c7040;
   background: #f1efe7;
   color: #242923;
+}
+.app-root .site-header .header-link {
+  padding: 9px 13px;
+  border: 1px solid var(--theme-control-border);
+  color: var(--theme-text);
+  opacity: 1;
+}
+.app-root .site-header .font-size-toggle,
+.app-root .site-header .language-toggle {
+  border-color: var(--theme-control-border);
+  color: var(--theme-text);
+}
+.app-root .site-header .updates-header-btn {
+  border-color: var(--theme-control-border);
+  color: var(--theme-accent);
+}
+.app-root .site-header .font-size-toggle:hover,
+.app-root .site-header .font-size-toggle.active,
+.app-root .site-header .language-toggle:hover {
+  border-color: var(--theme-accent);
+  color: var(--theme-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--theme-accent) 22%, transparent);
+}
+.app-root .site-header .admin-entry-button {
+  border-color: var(--theme-accent);
+  color: var(--theme-accent);
 }
 .app-root[data-theme='dark'] .page-paper,
 .app-root[data-theme='dark'] .page-game {
