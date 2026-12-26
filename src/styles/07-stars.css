@@ -26,6 +26,22 @@
 .app-root[data-theme='dark'] .stars-history-row b {
   color: #dcc37c;
 }
+.ranking-case-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+.ranking-case-details span {
+  border: 1px solid #d6d1c4;
+  padding: 3px 5px;
+  color: #53594f;
+  font: 9px/1.35 var(--mono);
+}
+.app-root[data-theme='dark'] .ranking-case-details span {
+  border-color: #465345;
+  color: #e8e1d1;
+}
 .app-root[data-theme='dark'] .stars-empty {
   color: #a1a596;
 }

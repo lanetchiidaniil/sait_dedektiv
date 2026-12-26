@@ -84,6 +84,22 @@ export default function PlayerRanking({ cases, difficulties, t }) {
                 <small>
                   {row.seconds} {t('сек.')} · {row.completed} {t('дел')}
                 </small>
+                {Array.isArray(row.passes) && row.passes.length > 0 && (
+                  <div className="ranking-case-details">
+                    {row.passes.map((pass) => {
+                      const completedCase = cases.find((item) => item.id === pass.case_id);
+                      const completedLevel = difficulties.find(
+                        (item) => item.id === pass.difficulty,
+                      );
+                      return (
+                        <span key={`${pass.case_id}-${pass.difficulty}`}>
+                          {t(completedCase?.title || pass.case_id)} ·{' '}
+                          {t(completedLevel?.title || pass.difficulty)}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
               <b>
                 <Icon

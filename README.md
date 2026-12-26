@@ -39,7 +39,7 @@ VITE_SUPABASE_ANON_KEY=your-supabase-publishable-key
 
 ## Supabase и публикация
 
-В новом проекте Supabase выполни по порядку `supabase/schema.sql`, `supabase/cms-schema.sql`, `supabase/cms-editor.sql` и `supabase/player-accounts.sql`. Если первые три уже выполнены, достаточно выполнить последний. Для уже настроенной базы при обновлении восстановления рейтинговых попыток выполни `supabase/player-attempt-recovery.sql`. Включи вход по почте, подтверждение почты и Anonymous Sign-Ins для гостей. Добавь подтверждённую почту администратора в `site_admin_allowlist` по инструкции редактора.
+В новом проекте Supabase выполни по порядку `supabase/schema.sql`, `supabase/cms-schema.sql`, `supabase/cms-editor.sql` и `supabase/player-accounts.sql`. Если первые три уже выполнены, достаточно выполнить последний. Для уже настроенной базы при обновлении восстановления рейтинговых попыток выполни `supabase/player-attempt-recovery.sql`, а для списка дел и сложностей в строках общего рейтинга — `supabase/player-ranking-case-details.sql`. Включи вход по почте, подтверждение почты и Anonymous Sign-Ins для гостей. Добавь подтверждённую почту администратора в `site_admin_allowlist` по инструкции редактора.
 
 В настройках Auth укажи адрес сайта как Site URL. Для писем пользователям вне команды Supabase может потребоваться собственный SMTP. Настрой доставку писем перед массовой регистрацией.
 
