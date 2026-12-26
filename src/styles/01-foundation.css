@@ -2257,7 +2257,7 @@ textarea:focus-visible {
   height: 17px;
 }
 .avatar-large .avatar-facial-hair {
-  bottom: 16px;
+  bottom: 24px;
   width: 13px;
   height: 7px;
 }
@@ -2297,7 +2297,7 @@ textarea:focus-visible {
 .avatar-facial-hair {
   position: absolute;
   z-index: 4;
-  bottom: 10px;
+  bottom: 16px;
   width: 9px;
   height: 5px;
   border-radius: 0 0 6px 6px;
