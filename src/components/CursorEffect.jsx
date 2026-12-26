@@ -71,6 +71,13 @@ export default function CursorEffect() {
     >
       <span className="cursor-halo" />
       <span className="cursor-core" />
+      <svg
+        className="cursor-pointer"
+        viewBox="0 0 24 30"
+        aria-hidden="true"
+      >
+        <path d="M1 1v25l7-7 5 10 4-2-5-10h10L1 1Z" />
+      </svg>
     </div>
   );
 }

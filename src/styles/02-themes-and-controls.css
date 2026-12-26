@@ -608,6 +608,69 @@
 .app-root[data-theme='light'] .cursor-effect:after {
   border-color: rgba(36, 87, 135, 0.85);
 }
+.app-root[data-theme='light'] .cursor-halo {
+  border-color: rgba(35, 113, 82, 0.78);
+  background: radial-gradient(
+    circle,
+    rgba(54, 142, 104, 0.2) 0,
+    rgba(54, 142, 104, 0.1) 46%,
+    rgba(54, 142, 104, 0) 78%
+  );
+  box-shadow:
+    0 0 0 2px rgba(32, 105, 76, 0.14),
+    0 0 25px rgba(43, 130, 90, 0.34),
+    inset 0 0 10px rgba(44, 129, 91, 0.12);
+}
+.app-root[data-theme='light'] .cursor-core {
+  background: #164f38;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.94),
+    0 0 11px 3px rgba(42, 128, 88, 0.62);
+}
+.app-root[data-theme='light'] .cursor-pressed .cursor-halo {
+  border-color: #1e704e;
+  background: radial-gradient(
+    circle,
+    rgba(73, 161, 119, 0.34),
+    rgba(57, 135, 97, 0.17) 58%,
+    transparent 80%
+  );
+  box-shadow:
+    0 0 0 3px rgba(43, 119, 82, 0.18),
+    0 0 28px rgba(46, 136, 94, 0.5);
+}
+.app-root[data-theme='light'] .cursor-effect:after {
+  border-color: rgba(37, 116, 82, 0.88);
+}
+@media (pointer: fine) {
+  .app-root,
+  .app-root * {
+    cursor: none !important;
+  }
+}
+.cursor-pointer {
+  position: absolute;
+  z-index: 2;
+  left: 1px;
+  top: 1px;
+  width: 20px;
+  height: 25px;
+  overflow: visible;
+  fill: #090d0c;
+  stroke: #fff;
+  stroke-width: 1.8px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #82b9e8);
+  transform-origin: 1px 1px;
+  transition: transform 0.1s ease;
+}
+.cursor-pressed .cursor-pointer {
+  transform: scale(0.88);
+}
+.app-root[data-theme='light'] .cursor-pointer {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #4c9a72);
+}
 :root .photo-silhouette i,
 :root .photo-person i {
   display: none;
