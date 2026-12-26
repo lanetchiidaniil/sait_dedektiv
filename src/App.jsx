@@ -1061,11 +1061,25 @@ function App() {
           }
           aria-label={t('На главную')}
         >
-          <span className="brand-mark">Д</span>
+          <span className="brand-mark">
+            Д
+            {winterDecor && (
+              <span
+                className="winter-hat"
+                aria-hidden="true"
+              />
+            )}
+          </span>
           <span>
             {t('ДЕДЕКТИВ')}
             <span className="brand-dot">.</span>
             <small>{t('БЮРО НЕРАСКРЫТЫХ ДЕЛ')}</small>
+            {winterDecor && (
+              <span
+                className="brand-snow-trim"
+                aria-hidden="true"
+              />
+            )}
           </span>
         </button>
         <WinterPullSwitch
@@ -2207,6 +2221,7 @@ function App() {
       className="app-root"
       data-theme={theme}
       data-text-size={largeText ? 'large' : 'normal'}
+      data-winter-decor={winterDecor ? 'on' : 'off'}
     >
       <CursorEffect />
       <WinterEffects
