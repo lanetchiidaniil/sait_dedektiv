@@ -1,4 +1,5 @@
 import Icon from '../components/Icon.jsx';
+import HolidayFeature from '../components/HolidayFeature.jsx';
 
 /** Главная страница: вход в одиночное расследование и присоединение к команде. */
 export default function HomePage({
@@ -58,59 +59,62 @@ export default function HomePage({
             <span className="tiny-lock">◈</span> {t('Сольный прогресс хранится в этом браузере')}
           </div>
         </div>
-        <section
-          className="home-tutorial"
-          aria-labelledby="tutorial-title"
-        >
-          <div className="tutorial-heading">
-            <span className="section-kicker">{t('ПОДГОТОВКА К ДЕЛУ')}</span>
-            <h2 id="tutorial-title">{t('Перед началом')}</h2>
-          </div>
-          <div className="tutorial-staircase">
-            {[
-              ['01', 'Выбери сложность', 'Лёгкий, средний или сложный уровень.'],
-              ['02', 'Выбери дело', 'У каждого дела своя история и улики.'],
-              ['03', 'Выбери режим', 'Расследуй один или собери команду.'],
-            ].map(([number, title, detail], index) => (
-              <article
-                className={`tutorial-step tutorial-step-${index + 1}`}
-                key={number}
-              >
-                <span className="tutorial-step-number">{number}</span>
-                <span className="tutorial-step-index">
-                  {t('ШАГ')} {number}
-                </span>
-                <h3>{t(title)}</h3>
-                <p>{t(detail)}</p>
-              </article>
-            ))}
-          </div>
+        <div className="home-side-stack">
           <section
-            className="tutorial-investigation"
-            aria-labelledby="tutorial-investigation-title"
+            className="home-tutorial"
+            aria-labelledby="tutorial-title"
           >
-            <h3 id="tutorial-investigation-title">{t('Затем — расследование')}</h3>
-            <ol
-              className="tutorial-flow-list"
-              start="4"
-            >
+            <div className="tutorial-heading">
+              <span className="section-kicker">{t('ПОДГОТОВКА К ДЕЛУ')}</span>
+              <h2 id="tutorial-title">{t('Перед началом')}</h2>
+            </div>
+            <div className="tutorial-staircase">
               {[
-                ['04', 'Выбери зацепку', 'Начни с одного из трёх направлений.'],
-                ['05', 'Допроси людей', 'Поговори со свидетелями и подозреваемыми.'],
-                ['06', 'Изучи улики', 'Сопоставь материалы и показания.'],
-                ['07', 'Предъяви обвинение', 'Выбери виновного и обоснуй свою версию.'],
-              ].map(([number, title, detail]) => (
-                <li key={number}>
-                  <span>{number}</span>
-                  <div>
-                    <strong>{t(title)}</strong>
-                    <small>{t(detail)}</small>
-                  </div>
-                </li>
+                ['01', 'Выбери сложность', 'Лёгкий, средний или сложный уровень.'],
+                ['02', 'Выбери дело', 'У каждого дела своя история и улики.'],
+                ['03', 'Выбери режим', 'Расследуй один или собери команду.'],
+              ].map(([number, title, detail], index) => (
+                <article
+                  className={`tutorial-step tutorial-step-${index + 1}`}
+                  key={number}
+                >
+                  <span className="tutorial-step-number">{number}</span>
+                  <span className="tutorial-step-index">
+                    {t('ШАГ')} {number}
+                  </span>
+                  <h3>{t(title)}</h3>
+                  <p>{t(detail)}</p>
+                </article>
               ))}
-            </ol>
+            </div>
+            <section
+              className="tutorial-investigation"
+              aria-labelledby="tutorial-investigation-title"
+            >
+              <h3 id="tutorial-investigation-title">{t('Затем — расследование')}</h3>
+              <ol
+                className="tutorial-flow-list"
+                start="4"
+              >
+                {[
+                  ['04', 'Выбери зацепку', 'Начни с одного из трёх направлений.'],
+                  ['05', 'Допроси людей', 'Поговори со свидетелями и подозреваемыми.'],
+                  ['06', 'Изучи улики', 'Сопоставь материалы и показания.'],
+                  ['07', 'Предъяви обвинение', 'Выбери виновного и обоснуй свою версию.'],
+                ].map(([number, title, detail]) => (
+                  <li key={number}>
+                    <span>{number}</span>
+                    <div>
+                      <strong>{t(title)}</strong>
+                      <small>{t(detail)}</small>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
           </section>
-        </section>
+          <HolidayFeature t={t} />
+        </div>
       </main>
       <section className="home-lower">
         <div className="lower-label">{t('ПЕРВОЕ ДЕЛО')}</div>

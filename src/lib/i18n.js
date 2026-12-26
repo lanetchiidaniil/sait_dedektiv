@@ -241,6 +241,17 @@ const dictionary = {
     'Лидер начнёт игру, когда команда будет готова. Дело можно будет изучать самостоятельно, а важные решения команда примет голосованием.':
       'The leader will start when the team is ready. Everyone can study the case independently, and the team will decide key choices by voting.',
     'Включить светлую': 'Switch to light',
+    'НОВОГОДНЕЕ ПОЗДРАВЛЕНИЕ': 'NEW YEAR GREETING',
+    'Тёплая весточка': 'A warm holiday note',
+    'Нажми на конверт — внутри поздравление': 'Tap the envelope to read a holiday greeting',
+    'Открыть новогоднее поздравление': 'Open the New Year greeting',
+    'ОТ ДЕТЕКТИВНОГО БЮРО': 'FROM THE DETECTIVE BUREAU',
+    'С Новым годом!': 'Happy New Year!',
+    'Пусть в новом году загадки раскрываются, хорошие новости приходят чаще, а рядом всегда будут надёжные люди.':
+      'May mysteries unfold, good news arrive often, and dependable people always be by your side in the year ahead.',
+    'Желаем тепла, здоровья, вдохновения и побольше поводов для радости. Спасибо, что расследуешь вместе с нами!':
+      'Wishing you warmth, good health, inspiration, and many reasons to be happy. Thanks for investigating with us!',
+    'С теплом, команда Дедектива': 'Warmly, the Dedektiv team',
     'Включить зимнее оформление': 'Turn on winter decorations',
     'Выключить зимнее оформление': 'Turn off winter decorations',
     тёмную: 'dark',

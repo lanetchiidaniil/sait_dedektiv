@@ -70,7 +70,7 @@ export function WinterPullSwitch({ enabled, onToggle, t }) {
 export default function WinterEffects({ enabled, snowing }) {
   if (!enabled) return null;
   const bulbCount = 22;
-  const flakesPerSide = 12;
+  const flakesPerSide = 24;
 
   return (
     <>
