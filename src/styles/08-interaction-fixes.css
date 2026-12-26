@@ -684,6 +684,73 @@
   font-size: 15px !important;
   letter-spacing: 0.02em;
 }
+.app-root[data-text-size='large'] .attempt-badges span,
+.app-root[data-text-size='large'] .accuse-card small,
+.app-root[data-text-size='large'] .accuse-select,
+.app-root[data-text-size='large'] .reason-panel-heading p,
+.app-root[data-text-size='large'] .error-note {
+  font-size: max(1em, 14px) !important;
+  line-height: 1.5 !important;
+  letter-spacing: normal;
+}
+.app-root[data-text-size='large']
+  .case-review-card
+  :is(
+    .review-heading p,
+    .review-evidence-list h3,
+    .review-connections h3,
+    .review-evidence-row strong,
+    .review-evidence-row small,
+    .review-link-row p,
+    .review-link-row small,
+    .review-red-herring span,
+    .review-red-herring p
+  ) {
+  font-size: max(1em, 15px) !important;
+  line-height: 1.55 !important;
+  letter-spacing: normal;
+}
+.app-root[data-text-size='large'] .result-lede,
+.app-root[data-text-size='large'] .solution-kicker,
+.app-root[data-text-size='large'] .solution-person span,
+.app-root[data-text-size='large'] .solution-card > p,
+.app-root[data-text-size='large'] .result-stats span,
+.app-root[data-text-size='large'] .result-footnote {
+  font-size: max(1em, 14px) !important;
+  line-height: 1.55 !important;
+  letter-spacing: normal;
+}
+.app-root[data-text-size='large'] .solution-person strong {
+  font-size: max(1em, 18px) !important;
+}
+.app-root[data-text-size='large'] .review-connections h3 span {
+  font-size: 14px !important;
+}
+.app-root[data-text-size='large'] .review-evidence-row > span,
+.app-root[data-text-size='large'] .review-link-row > span {
+  width: 27px;
+  height: 27px;
+  font-size: 14px !important;
+}
+.app-root[data-text-size='large'] .review-link-row {
+  grid-template-columns: 27px minmax(0, 1fr);
+}
+.app-root[data-text-size='large'] .floating-hint {
+  width: min(270px, calc(100vw - 38px));
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 9px;
+  padding: 12px 15px;
+  right: 19px;
+}
+.app-root[data-text-size='large'] .floating-hint b {
+  font-size: 16px !important;
+  line-height: 1.35 !important;
+}
+.app-root[data-text-size='large'] .floating-hint small {
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+  white-space: nowrap;
+}
 .app-root[data-text-size='large'] .briefing-layout {
   grid-template-columns: 1fr 1fr;
   gap: 36px;
