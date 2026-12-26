@@ -204,6 +204,15 @@
   border-color: var(--theme-accent);
   color: var(--theme-accent);
 }
+.app-root .site-header .header-right > button:hover:not(:disabled) {
+  border-color: var(--theme-accent);
+  color: var(--theme-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--theme-accent) 22%, transparent);
+  transform: translateY(-1px);
+}
+.cursor-pointer {
+  stroke: #fff !important;
+}
 .app-root[data-theme='dark'] .page-paper,
 .app-root[data-theme='dark'] .page-game {
   color: var(--theme-text);
