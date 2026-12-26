@@ -22,6 +22,7 @@ import ResultPage from './pages/ResultPage.jsx';
 import Avatar from './components/Avatar.jsx';
 import AdminEntry from './components/AdminEntry.jsx';
 import CursorEffect from './components/CursorEffect.jsx';
+import WinterEffects, { WinterPullSwitch } from './components/WinterDecorations.jsx';
 import UpdatesInbox from './components/UpdatesInbox.jsx';
 import Icon from './components/Icon.jsx';
 import PlayerAccount, { usePlayerAccount } from './components/PlayerAccount.jsx';
@@ -133,6 +134,13 @@ function App() {
   const [largeText, setLargeText] = useState(() => {
     try {
       return localStorage.getItem('dedektiv-large-text') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [winterDecor, setWinterDecor] = useState(() => {
+    try {
+      return localStorage.getItem('dedektiv-winter-decor') === 'true';
     } catch {
       return false;
     }
@@ -1025,30 +1033,47 @@ function App() {
     setPaused(false);
   };
   const toggleTheme = () => setTheme((current) => (current === 'dark' ? 'light' : 'dark'));
+  const toggleWinterDecor = () =>
+    setWinterDecor((current) => {
+      const next = !current;
+      try {
+        localStorage.setItem('dedektiv-winter-decor', String(next));
+      } catch {
+        /* Optional preference. */
+      }
+      return next;
+    });
 
   const header = (light = false) => (
     <header
       ref={headerRef}
       className={`site-header${light ? ' site-header-light' : ''}`}
     >
-      <button
-        className="brand"
-        onClick={() =>
-          preview
-            ? returnToEditor()
-            : playMode === 'team' && teamRoom
-              ? leaveRoom()
-              : setScreen('home')
-        }
-        aria-label={t('На главную')}
-      >
-        <span className="brand-mark">Д</span>
-        <span>
-          {t('ДЕДЕКТИВ')}
-          <span className="brand-dot">.</span>
-          <small>{t('БЮРО НЕРАСКРЫТЫХ ДЕЛ')}</small>
-        </span>
-      </button>
+      <div className="brand-group">
+        <button
+          className="brand"
+          onClick={() =>
+            preview
+              ? returnToEditor()
+              : playMode === 'team' && teamRoom
+                ? leaveRoom()
+                : setScreen('home')
+          }
+          aria-label={t('На главную')}
+        >
+          <span className="brand-mark">Д</span>
+          <span>
+            {t('ДЕДЕКТИВ')}
+            <span className="brand-dot">.</span>
+            <small>{t('БЮРО НЕРАСКРЫТЫХ ДЕЛ')}</small>
+          </span>
+        </button>
+        <WinterPullSwitch
+          enabled={winterDecor}
+          onToggle={toggleWinterDecor}
+          t={t}
+        />
+      </div>
       <div className="mobile-header-actions">
         {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
           <span className="mobile-clock">
@@ -2184,6 +2209,22 @@ function App() {
       data-text-size={largeText ? 'large' : 'normal'}
     >
       <CursorEffect />
+      <WinterEffects
+        enabled={winterDecor}
+        snowing={
+          winterDecor &&
+          [
+            'briefing',
+            'team',
+            'lobby',
+            'scene',
+            'interviews',
+            'evidence',
+            'accusation',
+            'result',
+          ].includes(screen)
+        }
+      />
       {content}
       <UpdatesInbox
         open={showUpdates}

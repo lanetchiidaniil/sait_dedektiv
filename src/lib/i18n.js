@@ -241,6 +241,8 @@ const dictionary = {
     'Лидер начнёт игру, когда команда будет готова. Дело можно будет изучать самостоятельно, а важные решения команда примет голосованием.':
       'The leader will start when the team is ready. Everyone can study the case independently, and the team will decide key choices by voting.',
     'Включить светлую': 'Switch to light',
+    'Включить зимнее оформление': 'Turn on winter decorations',
+    'Выключить зимнее оформление': 'Turn off winter decorations',
     тёмную: 'dark',
     тему: ' theme',
     Включить: 'Switch to',
