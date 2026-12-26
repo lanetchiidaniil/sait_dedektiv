@@ -186,6 +186,10 @@
   animation: winter-bulb-glow 2.4s ease-in-out infinite alternate;
 }
 
+.app-root[data-theme='light'] .winter-bulb {
+  border: 1px solid #171b19;
+}
+
 .winter-bulb::before {
   position: absolute;
   top: -4px;
@@ -234,6 +238,11 @@
   animation-name: winter-snow-fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
+}
+
+.app-root[data-theme='light'] .winter-flake {
+  background: #397bc1;
+  opacity: 0.9;
 }
 
 @keyframes winter-bulb-glow {
