@@ -1775,8 +1775,8 @@ textarea:focus-visible {
   display: flex;
   justify-content: space-between;
   color: #90846a;
-  font: 7px var(--mono);
-  letter-spacing: 0.08em;
+  font: 9px var(--mono);
+  letter-spacing: 0.06em;
 }
 .evidence-card h3 {
   font: 16px var(--serif);
@@ -1798,8 +1798,8 @@ textarea:focus-visible {
   justify-content: space-between;
   align-items: center;
   color: #8d8b80;
-  font: 7px var(--mono);
-  letter-spacing: 0.06em;
+  font: 9px var(--mono);
+  letter-spacing: 0.04em;
 }
 .evidence-card-bottom b {
   font-size: 13px;

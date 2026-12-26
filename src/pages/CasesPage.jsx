@@ -126,7 +126,7 @@ export default function CasesPage({
                 <span>
                   {t('Открыть дело')}{' '}
                   <Icon
-                    name="arrow-up-right"
+                    name="arrow-right"
                     size={14}
                   />
                 </span>

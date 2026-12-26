@@ -775,6 +775,16 @@
 .app-root[data-text-size='large'] .evidence-card p {
   min-height: 0;
 }
+.app-root[data-text-size='large'] .evidence-card-top,
+.app-root[data-text-size='large'] .evidence-card-bottom {
+  font-size: max(1em, 14px) !important;
+  line-height: 1.45 !important;
+  letter-spacing: normal;
+}
+.app-root[data-text-size='large'] .evidence-card h3 {
+  font-size: max(1em, 18px) !important;
+  line-height: 1.35 !important;
+}
 .app-root[data-text-size='large'] .evidence-intro {
   padding-left: 19px;
   padding-right: 19px;

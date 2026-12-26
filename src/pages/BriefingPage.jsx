@@ -39,7 +39,7 @@ export default function BriefingPage({
               className="button button-primary button-large"
               onClick={startSoloAttempt}
             >
-              {t('Играть одному')} <Icon name="arrow-up-right" />
+              {t('Играть одному')} <Icon name="arrow-right" />
             </button>
             {!preview && (
               <button

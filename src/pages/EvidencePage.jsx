@@ -120,7 +120,7 @@ export default function EvidencePage({
                 <p>{t(item.summary)}</p>
                 <div className="evidence-card-bottom">
                   <span>{t(studied.includes(item.id) ? 'ИЗУЧЕНО ✓' : 'НАЖМИ, ЧТОБЫ ИЗУЧИТЬ')}</span>
-                  <Icon name="arrow-up-right" />
+                  <Icon name="arrow-right" />
                 </div>
               </div>
             </button>

@@ -173,7 +173,7 @@ export default function InterviewsPage({
                   >
                     <span className="question-number">0{index + 1}</span>
                     <strong>{t(topic.title)}</strong>
-                    <Icon name={asked ? 'check' : 'arrow-up-right'} />
+                    <Icon name={asked ? 'check' : 'arrow-right'} />
                   </button>
                 );
               })}

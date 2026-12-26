@@ -33,7 +33,7 @@ export default function HomePage({
             className="button button-primary button-large"
             onClick={() => setScreen('difficulty')}
           >
-            {t('Начать расследование')} <Icon name="arrow-up-right" />
+            {t('Начать расследование')} <Icon name="arrow-right" />
           </button>
           {savedRun && savedCase && savedDifficulty && (
             <button

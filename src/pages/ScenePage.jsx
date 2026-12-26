@@ -81,7 +81,7 @@ export default function ScenePage({
                   <small>{t(branch.subtitle)}</small>
                 </span>
                 <span className="branch-arrow">
-                  <Icon name="arrow-up-right" />
+                  <Icon name="arrow-right" />
                 </span>
               </button>
             ))}
