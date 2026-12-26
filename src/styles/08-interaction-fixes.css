@@ -742,11 +742,19 @@
   grid-template-columns: 27px minmax(0, 1fr);
 }
 .app-root[data-text-size='large'] .floating-hint {
-  width: min(270px, calc(100vw - 38px));
+  width: min(270px, calc(100vw - 24px));
   grid-template-columns: 28px minmax(0, 1fr);
   column-gap: 9px;
   padding: 12px 15px;
-  right: 19px;
+  right: 12px;
+}
+@media (max-width: 700px) {
+  .app-root[data-text-size='large'] .floating-hint {
+    width: min(250px, calc(100vw - 24px));
+    right: 12px;
+    bottom: 12px;
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
 }
 .app-root[data-text-size='large'] .floating-hint b {
   font-size: 16px !important;
