@@ -2,6 +2,13 @@ import { useEffect, useState } from 'react';
 
 const dictionary = {
   en: {
+    'ЗИМНЕЕ ОФОРМЛЕНИЕ': 'WINTER DECOR',
+    'Праздничная зима в «Дедективе»': 'A festive winter in Dedektiv',
+    'В шапке сайта можно включить гирлянду и снег. На главной появилась ёлка с подарками и интерактивным новогодним письмом: оно раскрывается в центре экрана, а конверт после этого падает.':
+      'Turn on the garland and snow from the site header. The home page now has a tree, presents, and an interactive New Year letter that opens in the center before the envelope drops.',
+    'Детали каждого прохождения в рейтинге': 'Per-case details in the rankings',
+    'В личной истории наград показывается время прохождения. В общем рейтинге для каждого дела отображаются название, сложность и время.':
+      'Your personal rewards now show completion times. The global ranking lists the case, difficulty, and time for each run.',
     'Закрыть меню': 'Close menu',
     'Открыть меню': 'Open menu',
     Язык: 'Language',
