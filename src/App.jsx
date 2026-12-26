@@ -2230,19 +2230,7 @@ function App() {
       <CursorEffect />
       <WinterEffects
         enabled={winterDecor}
-        snowing={
-          winterDecor &&
-          [
-            'briefing',
-            'team',
-            'lobby',
-            'scene',
-            'interviews',
-            'evidence',
-            'accusation',
-            'result',
-          ].includes(screen)
-        }
+        snowing={winterDecor}
       />
       {content}
       <UpdatesInbox
