@@ -3115,6 +3115,38 @@ textarea:focus-visible {
     height: 34px;
     flex-basis: 34px;
   }
+  .person-card .avatar-head {
+    top: 7.5px;
+    width: 11.5px;
+    height: 13.5px;
+  }
+  .person-card .avatar-body {
+    width: 24px;
+    height: 20px;
+  }
+  .person-card .avatar-hair {
+    top: 4px;
+    width: 15px;
+    height: 9px;
+  }
+  .person-card .avatar-expression {
+    top: 13px;
+    width: 9px;
+    height: 8px;
+  }
+  .person-card .avatar-eye {
+    width: 2px;
+    height: 2px;
+  }
+  .person-card .avatar-mouth {
+    top: 6px;
+    width: 5px;
+  }
+  .person-card .avatar-facial-hair {
+    bottom: 11px;
+    width: 6px;
+    height: 4px;
+  }
   .person-card-copy strong {
     font-size: 11px;
   }

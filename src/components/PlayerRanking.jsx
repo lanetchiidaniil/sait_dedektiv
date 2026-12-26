@@ -94,7 +94,8 @@ export default function PlayerRanking({ cases, difficulties, t }) {
                       return (
                         <span key={`${pass.case_id}-${pass.difficulty}`}>
                           {t(completedCase?.title || pass.case_id)} ·{' '}
-                          {t(completedLevel?.title || pass.difficulty)}
+                          {t(completedLevel?.title || pass.difficulty)} ·{' '}
+                          {`${Math.floor((pass.seconds || 0) / 60)}:${String((pass.seconds || 0) % 60).padStart(2, '0')}`}
                         </span>
                       );
                     })}
