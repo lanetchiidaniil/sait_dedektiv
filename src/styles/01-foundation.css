@@ -2391,18 +2391,18 @@ textarea:focus-visible {
 .avatar-mask {
   position: absolute;
   z-index: 6;
-  top: 13px;
+  top: 15px;
   left: 50%;
-  width: 42px;
-  height: 21px;
+  width: 25px;
+  height: 13px;
   transform: translateX(-50%);
   fill: #171817;
   filter: drop-shadow(0 1px 2px #1118);
 }
 .avatar-large .avatar-mask {
-  top: 18px;
-  width: 56px;
-  height: 28px;
+  top: 21px;
+  width: 34px;
+  height: 17px;
 }
 .avatar-image {
   width: 100%;
