@@ -187,7 +187,9 @@
 }
 
 .app-root[data-theme='light'] .winter-bulb {
-  border: 1px solid #171b19;
+  box-shadow:
+    0 0 0 1px #171b19,
+    0 0 5px var(--bulb-color);
 }
 
 .winter-bulb::before {
@@ -241,8 +243,11 @@
 }
 
 .app-root[data-theme='light'] .winter-flake {
-  background: #397bc1;
-  opacity: 0.9;
+  width: calc(var(--flake-size) + 1px);
+  height: calc(var(--flake-size) + 1px);
+  background: #1769b2;
+  opacity: 1;
+  box-shadow: 0 0 4px #1769b288;
 }
 
 @keyframes winter-bulb-glow {
