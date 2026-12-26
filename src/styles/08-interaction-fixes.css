@@ -557,6 +557,38 @@
   padding-left: 18px;
   padding-right: 18px;
 }
+.app-root[data-text-size='large']
+  :is(
+    .button,
+    .text-button,
+    .team-join-link,
+    .case-open,
+    .resume-progress-button small,
+    .header-link,
+    .account-header-button,
+    .theme-toggle,
+    .language-toggle
+  ) {
+  font-size: max(1em, 16px) !important;
+  line-height: 1.4 !important;
+}
+.app-root[data-text-size='large']
+  :is(
+    .eyebrow,
+    .section-kicker,
+    .hero-note,
+    .lower-label,
+    .lower-facts,
+    .case-count,
+    .flow-footer
+  ) {
+  font-size: max(1.25em, 13px) !important;
+  line-height: 1.45 !important;
+}
+.app-root[data-text-size='large'] button {
+  font-size: max(1em, 16px) !important;
+  line-height: 1.4 !important;
+}
 .app-root[data-text-size='large'] .briefing-layout {
   grid-template-columns: 1fr 1fr;
   gap: 36px;
