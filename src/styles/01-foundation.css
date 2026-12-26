@@ -2064,9 +2064,9 @@ textarea:focus-visible {
 }
 .avatar {
   --avatar-color: #66715d;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
   position: relative;
   overflow: hidden;
   border-radius: 5px;
@@ -2076,17 +2076,17 @@ textarea:focus-visible {
 }
 .avatar-head {
   position: absolute;
-  width: 15px;
-  height: 17px;
+  width: 17px;
+  height: 20px;
   border-radius: 50%;
-  top: 9px;
+  top: 11px;
   background: #b68463;
   z-index: 2;
 }
 .avatar-body {
   position: absolute;
-  width: 30px;
-  height: 25px;
+  width: 36px;
+  height: 29px;
   border-radius: 9px 9px 0 0;
   bottom: -3px;
   background: var(--avatar-color);
@@ -2096,30 +2096,51 @@ textarea:focus-visible {
   position: absolute;
   z-index: 3;
   top: 6px;
-  width: 19px;
-  height: 10px;
-  border-radius: 10px 10px 4px 4px;
+  width: 22px;
+  height: 13px;
+  border-radius: 12px 12px 4px 4px;
   background: #40382f;
 }
 .avatar-large {
-  width: 60px;
-  height: 60px;
-  flex-basis: 60px;
+  width: 68px;
+  height: 68px;
+  flex-basis: 68px;
 }
 .avatar-large .avatar-head {
-  width: 21px;
-  height: 23px;
-  top: 13px;
+  width: 24px;
+  height: 27px;
+  top: 15px;
 }
 .avatar-large .avatar-body {
-  width: 43px;
-  height: 34px;
+  width: 49px;
+  height: 39px;
 }
 .avatar-large .avatar-hair {
-  top: 9px;
-  width: 27px;
-  height: 14px;
-  border-radius: 14px 14px 5px 5px;
+  top: 8px;
+  width: 31px;
+  height: 17px;
+  border-radius: 16px 16px 6px 6px;
+}
+.avatar-large .avatar-expression {
+  top: 25px;
+  width: 17px;
+  height: 16px;
+}
+.avatar-large .avatar-eye {
+  width: 4px;
+  height: 4px;
+}
+.avatar-large .avatar-brow {
+  width: 6px;
+  height: 1.5px;
+}
+.avatar-large .avatar-mouth {
+  top: 11px;
+  width: 10px;
+}
+.avatar-large .avatar-mouth-angry,
+.avatar-large .avatar-mouth-sad {
+  height: 5px;
 }
 .avatar-hair-tone-silver .avatar-hair {
   background: #8b8981;
@@ -2128,13 +2149,39 @@ textarea:focus-visible {
   background: #9a7950;
 }
 .avatar-hair-long .avatar-hair {
-  width: 22px;
+  width: 25px;
+  height: 13px;
+  border-radius: 13px 13px 5px 5px;
+}
+.avatar-hair-long .avatar-hair::before,
+.avatar-hair-long .avatar-hair::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  width: 5px;
   height: 20px;
-  border-radius: 12px 12px 7px 7px;
+  border-radius: 3px;
+  background: inherit;
+}
+.avatar-hair-long .avatar-hair::before {
+  left: -2px;
+}
+.avatar-hair-long .avatar-hair::after {
+  right: -2px;
+}
+.avatar-large.avatar-hair-long .avatar-hair {
+  width: 34px;
+  height: 17px;
+}
+.avatar-large.avatar-hair-long .avatar-hair::before,
+.avatar-large.avatar-hair-long .avatar-hair::after {
+  top: 9px;
+  width: 7px;
+  height: 26px;
 }
 .avatar-hair-curly .avatar-hair {
-  width: 21px;
-  height: 12px;
+  width: 25px;
+  height: 13px;
   border-radius: 50%;
   background-image:
     radial-gradient(circle at 3px 5px, #40382f 0 3px, transparent 3.5px),
@@ -2158,10 +2205,61 @@ textarea:focus-visible {
     radial-gradient(circle at 18px 5px, #9a7950 0 3px, transparent 3.5px);
 }
 .avatar-hair-covered .avatar-hair {
-  width: 20px;
-  height: 14px;
-  border-radius: 10px 10px 4px 4px;
+  width: 24px;
+  height: 16px;
+  border-radius: 12px 12px 5px 5px;
   background: #665d50;
+}
+.avatar-hair-braid .avatar-hair {
+  width: 25px;
+  height: 13px;
+  border-radius: 13px 13px 5px 5px;
+}
+.avatar-hair-braid .avatar-hair::before,
+.avatar-hair-braid .avatar-hair::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  width: 5px;
+  border-radius: 3px;
+  background: inherit;
+}
+.avatar-hair-braid .avatar-hair::before {
+  left: -2px;
+  height: 18px;
+}
+.avatar-hair-braid .avatar-hair::after {
+  right: -3px;
+  height: 23px;
+  background-image: repeating-linear-gradient(145deg, #ffffff22 0 2px, transparent 2px 5px);
+}
+.avatar-large.avatar-hair-braid .avatar-hair {
+  width: 34px;
+  height: 17px;
+}
+.avatar-large.avatar-hair-braid .avatar-hair::before,
+.avatar-large.avatar-hair-braid .avatar-hair::after {
+  top: 9px;
+  width: 7px;
+}
+.avatar-large.avatar-hair-braid .avatar-hair::before {
+  height: 24px;
+}
+.avatar-large.avatar-hair-braid .avatar-hair::after {
+  height: 31px;
+}
+.avatar-hair-ponytail .avatar-hair {
+  width: 24px;
+  height: 13px;
+}
+.avatar-large.avatar-hair-ponytail .avatar-hair {
+  width: 32px;
+  height: 17px;
+}
+.avatar-large .avatar-facial-hair {
+  bottom: 16px;
+  width: 13px;
+  height: 7px;
 }
 .avatar-hair-bun .avatar-hair {
   border-radius: 10px 10px 4px 4px;
@@ -2208,7 +2306,7 @@ textarea:focus-visible {
 .avatar-expression {
   position: absolute;
   z-index: 5;
-  top: 13px;
+  top: 19px;
   left: 50%;
   width: 13px;
   height: 12px;
@@ -2217,8 +2315,8 @@ textarea:focus-visible {
 .avatar-eye {
   position: absolute;
   top: 2px;
-  width: 2px;
-  height: 2px;
+  width: 3px;
+  height: 3px;
   border-radius: 50%;
   background: #322c27;
 }
@@ -2246,9 +2344,9 @@ textarea:focus-visible {
 }
 .avatar-mouth {
   position: absolute;
-  top: 8px;
+  top: 9px;
   left: 50%;
-  width: 7px;
+  width: 8px;
   height: 1px;
   transform: translateX(-50%);
   background: #49362c;
@@ -2293,18 +2391,18 @@ textarea:focus-visible {
 .avatar-mask {
   position: absolute;
   z-index: 6;
-  top: 11px;
+  top: 13px;
   left: 50%;
-  width: 36px;
-  height: 18px;
+  width: 42px;
+  height: 21px;
   transform: translateX(-50%);
   fill: #171817;
   filter: drop-shadow(0 1px 2px #1118);
 }
 .avatar-large .avatar-mask {
   top: 18px;
-  width: 50px;
-  height: 25px;
+  width: 56px;
+  height: 28px;
 }
 .avatar-image {
   width: 100%;
