@@ -461,6 +461,9 @@
   border-color: #d3cfc3;
   color: #686e64;
 }
+.app-root[data-theme='dark'] .case-tags span {
+  color: #e8e1d1;
+}
 .app-root[data-theme='light'] .briefing-side {
   background: #e9e6dc;
   border-color: #d4d0c5;
