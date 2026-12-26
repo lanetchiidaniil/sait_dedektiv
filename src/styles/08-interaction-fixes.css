@@ -785,6 +785,9 @@
   font-size: max(1em, 18px) !important;
   line-height: 1.35 !important;
 }
+.app-root[data-text-size='large'] .evidence-visual-index {
+  font-size: 15px !important;
+}
 .app-root[data-text-size='large'] .evidence-intro {
   padding-left: 19px;
   padding-right: 19px;

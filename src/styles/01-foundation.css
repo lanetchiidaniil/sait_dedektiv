@@ -1615,7 +1615,7 @@ textarea:focus-visible {
   position: absolute;
   left: 14px;
   top: 12px;
-  font: 8px var(--mono);
+  font: 10px var(--mono);
   color: #c7bd9f;
 }
 .evidence-visual-case {
