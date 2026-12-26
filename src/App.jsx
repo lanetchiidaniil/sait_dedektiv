@@ -99,21 +99,15 @@ function App() {
   }, [account.user?.id, account.nickname]);
   const beginRankedAttempt = (caseId, level, roomCode = null) => {
     const key = `dedektiv-started-${caseId}-${level}`;
-    let started = false;
-    try {
-      started = localStorage.getItem(key) === 'true';
-    } catch {
-      /* optional storage */
-    }
     rankedAttempt.current = null;
     setRankingNotice('');
-    if (!started && account.user && account.nickname) {
+    if (account.user && account.nickname) {
       const storageKey = attemptStorageKey(account.user.id, caseId, level);
       rankedAttempt.current = startPlayerAttempt(caseId, level, roomCode)
         .then((token) => {
           if (token && !roomCode) {
             try {
-              sessionStorage.setItem(storageKey, token);
+              localStorage.setItem(storageKey, token);
             } catch {
               /* optional storage */
             }
@@ -459,10 +453,22 @@ function App() {
     const saved = entry.saved;
     if (account.user) {
       try {
-        const token = sessionStorage.getItem(
-          attemptStorageKey(account.user.id, saved.caseId, saved.difficulty),
-        );
-        rankedAttempt.current = token ? Promise.resolve(token) : null;
+        const storageKey = attemptStorageKey(account.user.id, saved.caseId, saved.difficulty);
+        const token = localStorage.getItem(storageKey) || sessionStorage.getItem(storageKey);
+        if (token) {
+          localStorage.setItem(storageKey, token);
+          rankedAttempt.current = Promise.resolve(token);
+        } else {
+          rankedAttempt.current = startPlayerAttempt(saved.caseId, saved.difficulty)
+            .then((resumedToken) => {
+              if (resumedToken) localStorage.setItem(storageKey, resumedToken);
+              return resumedToken;
+            })
+            .catch((error) => {
+              setRankingNotice(error.message);
+              return null;
+            });
+        }
       } catch {
         rankedAttempt.current = null;
       }
@@ -515,13 +521,16 @@ function App() {
     if (attempt) {
       void attempt
         .then(async (token) => {
-          if (!token) return;
+          if (!token) {
+            await refreshPlayerResults();
+            return;
+          }
           await finishPlayerAttempt(token, hintCount);
           if (account.user) {
             try {
-              sessionStorage.removeItem(
-                attemptStorageKey(account.user.id, selectedCaseId, difficulty),
-              );
+              const storageKey = attemptStorageKey(account.user.id, selectedCaseId, difficulty);
+              localStorage.removeItem(storageKey);
+              sessionStorage.removeItem(storageKey);
             } catch {
               /* optional storage */
             }
@@ -998,7 +1007,9 @@ function App() {
     rankedAttempt.current = null;
     if (account.user) {
       try {
-        sessionStorage.removeItem(attemptStorageKey(account.user.id, selectedCaseId, difficulty));
+        const storageKey = attemptStorageKey(account.user.id, selectedCaseId, difficulty);
+        localStorage.removeItem(storageKey);
+        sessionStorage.removeItem(storageKey);
       } catch {
         /* optional storage */
       }

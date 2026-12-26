@@ -111,6 +111,12 @@ begin
   insert into public.player_attempts(user_id,case_id,difficulty,room_id,team_size,started_at,paused_at)
     values(v_id,p_case,p_difficulty,v_room.id,v_size,v_started,v_paused)
     on conflict(user_id,case_id,difficulty) do nothing returning token into v_token;
+  if v_token is null then
+    select a.token into v_token
+      from public.player_attempts a
+      where a.user_id=v_id and a.case_id=p_case and a.difficulty=p_difficulty
+        and a.completed_at is null;
+  end if;
   return v_token;
 end;
 $$;
