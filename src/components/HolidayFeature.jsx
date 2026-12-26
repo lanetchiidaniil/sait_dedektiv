@@ -107,21 +107,29 @@ export default function HolidayFeature({ t }) {
   const [letterOpen, setLetterOpen] = useState(false);
   const [envelopeOpened, setEnvelopeOpened] = useState(false);
   const [noteVisible, setNoteVisible] = useState(false);
+  const [envelopeDropped, setEnvelopeDropped] = useState(false);
 
   useEffect(() => {
     if (!letterOpen) return undefined;
     const openTimer = window.setTimeout(() => setEnvelopeOpened(true), 80);
-    const noteTimer = window.setTimeout(() => setNoteVisible(true), 650);
+    const noteTimer = window.setTimeout(() => setNoteVisible(true), 900);
+    const dropTimer = window.setTimeout(() => setEnvelopeDropped(true), 1750);
     return () => {
       window.clearTimeout(openTimer);
       window.clearTimeout(noteTimer);
+      window.clearTimeout(dropTimer);
     };
   }, [letterOpen]);
 
   useEffect(() => {
     if (!letterOpen) return undefined;
     const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setLetterOpen(false);
+      if (event.key === 'Escape') {
+        setLetterOpen(false);
+        setEnvelopeOpened(false);
+        setNoteVisible(false);
+        setEnvelopeDropped(false);
+      }
     };
     document.addEventListener('keydown', closeOnEscape);
     return () => document.removeEventListener('keydown', closeOnEscape);
@@ -131,6 +139,7 @@ export default function HolidayFeature({ t }) {
     setLetterOpen(false);
     setEnvelopeOpened(false);
     setNoteVisible(false);
+    setEnvelopeDropped(false);
   };
 
   return (
@@ -158,6 +167,7 @@ export default function HolidayFeature({ t }) {
             onClick={() => {
               setNoteVisible(false);
               setEnvelopeOpened(false);
+              setEnvelopeDropped(false);
               setLetterOpen(true);
             }}
           >
@@ -177,7 +187,7 @@ export default function HolidayFeature({ t }) {
 
       {letterOpen && (
         <div
-          className={`holiday-letter-backdrop${envelopeOpened ? ' envelope-open' : ''}${noteVisible ? ' note-visible' : ''}`}
+          className={`holiday-letter-backdrop${envelopeOpened ? ' envelope-open' : ''}${noteVisible ? ' note-visible' : ''}${envelopeDropped ? ' envelope-dropped' : ''}`}
           onClick={(event) => {
             if (event.target === event.currentTarget) closeLetter();
           }}
