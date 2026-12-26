@@ -1,3 +1,5 @@
+import Icon from '../components/Icon.jsx';
+
 /** Галерея улик и переход от изучения материалов к версии обвинения. */
 export default function EvidencePage({
   header,
@@ -42,7 +44,12 @@ export default function EvidencePage({
           </div>
         </div>
         <div className="evidence-intro">
-          <span className="evidence-intro-icon">⌑</span>
+          <span className="evidence-intro-icon">
+            <Icon
+              name="info"
+              size={19}
+            />
+          </span>
           <p>
             <strong>{t('Материалы дела')}</strong>
             <br />
@@ -113,7 +120,7 @@ export default function EvidencePage({
                 <p>{t(item.summary)}</p>
                 <div className="evidence-card-bottom">
                   <span>{t(studied.includes(item.id) ? 'ИЗУЧЕНО ✓' : 'НАЖМИ, ЧТОБЫ ИЗУЧИТЬ')}</span>
-                  <b>↗</b>
+                  <Icon name="arrow-up-right" />
                 </div>
               </div>
             </button>
@@ -124,14 +131,14 @@ export default function EvidencePage({
             className="text-button"
             onClick={() => setScreen('interviews')}
           >
-            {t('← Вернуться к показаниям')}
+            <Icon name="arrow-left" /> {t('← Вернуться к показаниям').replace(/^←\s*/, '')}
           </button>
           <div className="action-right">
             <button
               className="button button-quiet"
               onClick={() => setShowNotebook(true)}
             >
-              {t('Блокнот')} <span>▤</span>
+              <Icon name="notebook" /> {t('Блокнот')}
             </button>
             <button
               className="button button-dark"
@@ -141,7 +148,7 @@ export default function EvidencePage({
               {allEvidenceStudied
                 ? t('Собрать версию')
                 : `${t('Изучить улики · ')}${studied.length}/${evidence.length}`}{' '}
-              <span>→</span>
+              <Icon name="arrow-right" />
             </button>
           </div>
         </div>

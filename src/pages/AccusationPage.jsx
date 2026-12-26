@@ -1,4 +1,5 @@
 import Avatar from '../components/Avatar.jsx';
+import Icon from '../components/Icon.jsx';
 
 /** Финальный игровой этап: выбор подозреваемого и обоснования. */
 export default function AccusationPage({
@@ -90,14 +91,14 @@ export default function AccusationPage({
             className="text-button"
             onClick={() => setScreen('evidence')}
           >
-            {t('← Вернуться к уликам')}
+            <Icon name="arrow-left" /> {t('← Вернуться к уликам').replace(/^←\s*/, '')}
           </button>
           <button
             className="button button-dark"
             onClick={submitAccusation}
           >
             {t(playMode === 'team' ? 'Вынести на голосование' : 'Предъявить обвинение')}{' '}
-            <span>→</span>
+            <Icon name="arrow-right" />
           </button>
         </div>
       </main>

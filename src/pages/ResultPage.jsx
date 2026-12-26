@@ -1,4 +1,5 @@
 import Avatar from '../components/Avatar.jsx';
+import Icon from '../components/Icon.jsx';
 
 /** Итог расследования и разбор найденных/пропущенных связей. */
 export default function ResultPage({
@@ -75,7 +76,10 @@ export default function ResultPage({
       {header()}
       <main className="result-wrap">
         <div className={`result-seal ${outcome === 'success' ? 'seal-success' : 'seal-failure'}`}>
-          {outcome === 'success' ? '✓' : '×'}
+          <Icon
+            name={outcome === 'success' ? 'check' : 'x'}
+            size={25}
+          />
         </div>
         <span className="eyebrow result-eyebrow">
           {t('ДЕЛО')} № {selectedCase.number} · {t('ЗАКРЫТО')}
@@ -213,13 +217,13 @@ export default function ResultPage({
                   setPaused(false);
                 }}
               >
-                {t('Вернуться к делам')} <span>→</span>
+                {t('Вернуться к делам')} <Icon name="arrow-right" />
               </button>
               <button
                 className="button button-outline-light"
                 onClick={restartAttempt}
               >
-                {t('Пройти заново')} <span>↻</span>
+                {t('Пройти заново')} <Icon name="arrow-right" />
               </button>
             </>
           ) : (
@@ -232,7 +236,7 @@ export default function ResultPage({
                   setPaused(false);
                 }}
               >
-                {t('Оставить на потом')} <span>→</span>
+                {t('Оставить на потом')} <Icon name="arrow-right" />
               </button>
               {difficulty !== 'easy' && (
                 <button

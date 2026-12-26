@@ -1,3 +1,5 @@
+import Icon from '../components/Icon.jsx';
+
 /** Настройка команды: создание комнаты или вход по одноразовому коду. */
 export default function TeamSetupPage({
   header,
@@ -24,7 +26,7 @@ export default function TeamSetupPage({
           className="back-link"
           onClick={() => setScreen(teamIntent === 'create' ? 'briefing' : 'home')}
         >
-          {t('← Назад')}
+          <Icon name="arrow-left" /> {t('← Назад').replace(/^←\s*/, '')}
         </button>
         <div className="eyebrow dark-eyebrow">{t('КОМАНДНОЕ РАССЛЕДОВАНИЕ')}</div>
         <h1 className="page-heading">
@@ -62,7 +64,7 @@ export default function TeamSetupPage({
               disabled={teamBusy || !teamNickname.trim()}
               onClick={createRoom}
             >
-              {t(teamBusy ? 'Создаём комнату…' : 'Создать комнату')} <span>→</span>
+              {t(teamBusy ? 'Создаём комнату…' : 'Создать комнату')} <Icon name="arrow-right" />
             </button>
           </div>
         ) : (
@@ -91,13 +93,16 @@ export default function TeamSetupPage({
               disabled={teamBusy || !teamNickname.trim() || teamCodeInput.length !== 6}
               onClick={joinRoom}
             >
-              {t(teamBusy ? 'Ищем комнату…' : 'Присоединиться')} <span>→</span>
+              {t(teamBusy ? 'Ищем комнату…' : 'Присоединиться')} <Icon name="arrow-right" />
             </button>
           </div>
         )}
         {!teamBackendConfigured && (
           <div className="info-note team-config-note">
-            <span>i</span>
+            <Icon
+              name="info"
+              size={16}
+            />
             <p>
               Для подключения игроков с разных устройств сначала создай бесплатный проект Supabase,
               выполни <code>supabase/schema.sql</code> и добавь ключи в <code>.env.local</code>.

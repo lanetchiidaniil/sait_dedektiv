@@ -23,6 +23,7 @@ import Avatar from './components/Avatar.jsx';
 import AdminEntry from './components/AdminEntry.jsx';
 import CursorEffect from './components/CursorEffect.jsx';
 import UpdatesInbox from './components/UpdatesInbox.jsx';
+import Icon from './components/Icon.jsx';
 import PlayerAccount, { usePlayerAccount } from './components/PlayerAccount.jsx';
 import PlayerRanking from './components/PlayerRanking.jsx';
 import {
@@ -1035,7 +1036,13 @@ function App() {
       </button>
       <div className="mobile-header-actions">
         {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
-          <span className="mobile-clock">◷ {formattedTime}</span>
+          <span className="mobile-clock">
+            <Icon
+              name="clock"
+              size={14}
+            />{' '}
+            {formattedTime}
+          </span>
         )}
         <button
           className="mobile-menu-toggle"
@@ -1080,7 +1087,10 @@ function App() {
             aria-label={`${t('Мои звёзды')}: ${totalStars}`}
             title={t('Мои звёзды и рейтинг')}
           >
-            <span>★</span>
+            <Icon
+              name="star"
+              size={14}
+            />
             <b>{totalStars}</b>
           </button>
         )}
@@ -1100,13 +1110,10 @@ function App() {
             aria-label={t('Журнал обновлений')}
             title={t('Журнал обновлений')}
           >
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path d="M3 6.5h18v11H3z" />
-              <path d="m3.5 7 8.5 6.5L20.5 7" />
-            </svg>
+            <Icon
+              name="mail"
+              size={19}
+            />
           </button>
         )}
         {screen === 'home' && (
@@ -1120,7 +1127,7 @@ function App() {
             className="pause-button"
             onClick={returnToEditor}
           >
-            ← Редактор
+            <Icon name="arrow-left" /> Редактор
           </button>
         )}
         <button
@@ -1140,9 +1147,10 @@ function App() {
           aria-label={t(largeText ? 'Обычный размер текста' : 'Увеличить размер текста')}
           title={t(largeText ? 'Обычный размер текста' : 'Увеличить размер текста')}
         >
-          <span>A</span>
-          <span>A</span>
-          <span>A</span>
+          <Icon
+            name="type"
+            size={18}
+          />
         </button>
         <button
           className="language-toggle"
@@ -1159,7 +1167,10 @@ function App() {
           aria-label={`${t('Включить')} ${t(theme === 'dark' ? 'светлую' : 'тёмную')} ${t('тему')}`}
           title={`${t('Включить')} ${t(theme === 'dark' ? 'светлую' : 'тёмную')} ${t('тему')}`}
         >
-          <span aria-hidden="true">{theme === 'dark' ? '☼' : '☾'}</span>
+          <Icon
+            name={theme === 'dark' ? 'sun' : 'moon'}
+            size={15}
+          />
           <small>{t(theme === 'dark' ? 'Светлая' : 'Тёмная')}</small>
         </button>
         {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
@@ -1167,7 +1178,11 @@ function App() {
             className="notebook-header-btn"
             onClick={() => setShowNotebook(true)}
           >
-            ▤ <span>{t('Блокнот')}</span>
+            <Icon
+              name="notebook"
+              size={16}
+            />{' '}
+            <span>{t('Блокнот')}</span>
           </button>
         )}
         {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
@@ -1180,7 +1195,11 @@ function App() {
               setShowBoard(true);
             }}
           >
-            ▦ <span>{t('Доска')}</span>
+            <Icon
+              name="network"
+              size={16}
+            />{' '}
+            <span>{t('Доска')}</span>
           </button>
         )}
         {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
@@ -1193,7 +1212,11 @@ function App() {
             aria-label={`${t('Открыть хронологию')}`}
             title={t('Хронология')}
           >
-            ◷ <span>{t('Хронология')}</span>
+            <Icon
+              name="clock"
+              size={16}
+            />{' '}
+            <span>{t('Хронология')}</span>
           </button>
         )}
         {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
@@ -1228,7 +1251,11 @@ function App() {
             disabled={playMode === 'team' && !teamIsLeader}
             onClick={() => changeTeamPause(true)}
           >
-            Ⅱ <span>{t('Пауза')}</span>
+            <Icon
+              name="pause"
+              size={16}
+            />{' '}
+            <span>{t('Пауза')}</span>
           </button>
         )}
       </div>
@@ -1526,7 +1553,7 @@ function App() {
                   onClick={confirmFirstRun}
                 >
                   {t(account.user ? 'Начать расследование' : 'Продолжить без онлайн-рейтинга')}{' '}
-                  <span>→</span>
+                  <Icon name="arrow-right" />
                 </button>
               )}
             </div>
@@ -1570,7 +1597,9 @@ function App() {
                       {t('Общий рейтинг')}
                     </>
                   ) : (
-                    t('← Мои звёзды')
+                    <>
+                      <Icon name="arrow-left" /> {t('Мои звёзды')}
+                    </>
                   )}
                 </button>
                 <button
@@ -1578,7 +1607,7 @@ function App() {
                   onClick={() => setShowStars(false)}
                   aria-label={t('Закрыть')}
                 >
-                  ×
+                  <Icon name="x" />
                 </button>
               </div>
             </div>
@@ -1586,7 +1615,13 @@ function App() {
               <>
                 <div className="stars-total-card">
                   <span>{t('ВСЕГО ЗВЁЗД')}</span>
-                  <b>★ {totalStars}</b>
+                  <b>
+                    <Icon
+                      name="star"
+                      size={15}
+                    />{' '}
+                    {totalStars}
+                  </b>
                 </div>
                 <div className="stars-history-heading">
                   <h3>{t('Награды за дела')}</h3>
@@ -1622,7 +1657,13 @@ function App() {
                                 )}
                               </small>
                             </div>
-                            <b>★ {entry.stars}</b>
+                            <b>
+                              <Icon
+                                name="star"
+                                size={13}
+                              />{' '}
+                              {entry.stars}
+                            </b>
                           </div>
                         );
                       })}
@@ -1672,7 +1713,7 @@ function App() {
               onClick={() => setShowNotebook(false)}
               aria-label={t('Закрыть')}
             >
-              ×
+              <Icon name="x" />
             </button>
             <span className="section-kicker">{t('ЛИЧНЫЕ ЗАМЕТКИ')}</span>
             <h2 id="notebook-title">{t('Блокнот расследования')}</h2>
@@ -1703,7 +1744,10 @@ function App() {
                         )
                       }
                     >
-                      ×
+                      <Icon
+                        name="x"
+                        size={14}
+                      />
                     </button>
                   </article>
                 ))}
@@ -1784,7 +1828,7 @@ function App() {
               onClick={() => closeEvidence(false)}
               aria-label={t('Закрыть')}
             >
-              ×
+              <Icon name="x" />
             </button>
             <div className={`modal-evidence-art evidence-visual-${activeClue.id}`}>
               {activeClue.imageUrl ? (
@@ -1870,7 +1914,7 @@ function App() {
                 onClick={() => closeEvidence(true)}
               >
                 {t(studied.includes(activeClue.id) ? 'Закрыть' : 'Записать в материалы')}{' '}
-                <span>→</span>
+                <Icon name="arrow-right" />
               </button>
             </div>
           </section>
@@ -2144,7 +2188,7 @@ function App() {
             onClick={() => setRankingNotice('')}
             aria-label={t('Закрыть')}
           >
-            ×
+            <Icon name="x" />
           </button>
         </div>
       )}
@@ -2165,7 +2209,7 @@ function App() {
                 className="button button-primary button-large"
                 onClick={() => changeTeamPause(false)}
               >
-                {t('Продолжить расследование')} <span>→</span>
+                {t('Продолжить расследование')} <Icon name="arrow-right" />
               </button>
             )}
           </div>
@@ -2184,7 +2228,7 @@ function App() {
             onClick={() => setLastHint('')}
             aria-label={t('Закрыть подсказку')}
           >
-            ×
+            <Icon name="x" />
           </button>
         </div>
       )}
@@ -2194,7 +2238,10 @@ function App() {
           onClick={playMode === 'team' ? takeTeamHint : giveHint}
           disabled={hintCount >= 3 || (playMode === 'team' && !teamIsLeader)}
         >
-          <span>✦</span>
+          <Icon
+            name="star"
+            size={15}
+          />
           <b>{t(hintCount >= 3 ? 'Подсказки закончились' : 'Подсказка')}</b>
           <small>
             {3 - hintCount} {t('осталось')} · −1 ★

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import CaseLayoutSwitch, { readCaseLayout } from '../components/CaseLayoutSwitch.jsx';
+import Icon from '../components/Icon.jsx';
 
 /** Каталог дел текущей сложности и индикация ранее полученных наград. */
 export default function CasesPage({
@@ -28,7 +29,7 @@ export default function CasesPage({
           className="back-link"
           onClick={() => setScreen('difficulty')}
         >
-          {t('← Назад к сложности')}
+          <Icon name="arrow-left" /> {t('← Назад к сложности').replace(/^←\s*/, '')}
         </button>
         <div className="eyebrow dark-eyebrow">
           {t('ШАГ 02 · ')}
@@ -82,12 +83,25 @@ export default function CasesPage({
                 <h2>{t(item.title)}</h2>
                 <p>{t(item.summary)}</p>
                 <div className="case-card-meta">
-                  <span>◷ {t(item.duration)}</span>
                   <span>
-                    ◉ {item.peopleCount} {t('персонажей')}
+                    <Icon
+                      name="clock"
+                      size={13}
+                    />{' '}
+                    {t(item.duration)}
                   </span>
                   <span>
-                    ⌑{' '}
+                    <Icon
+                      name="users"
+                      size={13}
+                    />{' '}
+                    {item.peopleCount} {t('персонажей')}
+                  </span>
+                  <span>
+                    <Icon
+                      name="search"
+                      size={13}
+                    />{' '}
                     {
                       item.data.evidence.filter((e) => !e.levels || e.levels.includes(difficulty))
                         .length
@@ -101,10 +115,20 @@ export default function CasesPage({
                   className={`case-reward${caseStars(item.id, difficulty) !== undefined ? ' earned' : ''}`}
                   title={`${t('Звёзды за ')}${t(selectedDifficulty.title).toLowerCase()}`}
                 >
-                  <b>★</b> {caseStars(item.id, difficulty) ?? '—'}
+                  <b>
+                    <Icon
+                      name="star"
+                      size={13}
+                    />
+                  </b>{' '}
+                  {caseStars(item.id, difficulty) ?? '—'}
                 </span>
                 <span>
-                  {t('Открыть дело')} <b>↗</b>
+                  {t('Открыть дело')}{' '}
+                  <Icon
+                    name="arrow-up-right"
+                    size={14}
+                  />
                 </span>
               </span>
             </button>

@@ -27,6 +27,11 @@
 * {
   box-sizing: border-box;
 }
+.lucide-icon {
+  display: inline-block;
+  vertical-align: -0.14em;
+  flex: 0 0 auto;
+}
 body {
   margin: 0;
   min-width: 320px;

@@ -1,4 +1,5 @@
 import Avatar from '../components/Avatar.jsx';
+import Icon from '../components/Icon.jsx';
 
 /** Допросы: выбор свидетеля, изучение его профиля и раскрытие тем показаний. */
 export default function InterviewsPage({
@@ -172,7 +173,7 @@ export default function InterviewsPage({
                   >
                     <span className="question-number">0{index + 1}</span>
                     <strong>{t(topic.title)}</strong>
-                    <span>{asked ? '✓' : '↗'}</span>
+                    <Icon name={asked ? 'check' : 'arrow-up-right'} />
                   </button>
                 );
               })}
@@ -193,7 +194,7 @@ export default function InterviewsPage({
                         selectTopic(activePerson, currentRevealed[currentTopicPosition - 1])
                       }
                     >
-                      ←
+                      <Icon name="arrow-left" />
                     </button>
                     <span className="evidence-ref">{t(currentTopic.tag)}</span>
                     <button
@@ -204,7 +205,7 @@ export default function InterviewsPage({
                         selectTopic(activePerson, currentRevealed[currentTopicPosition + 1])
                       }
                     >
-                      →
+                      <Icon name="arrow-right" />
                     </button>
                   </div>
                 </div>
@@ -246,14 +247,14 @@ export default function InterviewsPage({
             className="text-button"
             onClick={() => setScreen('scene')}
           >
-            {t('← К месту происшествия')}
+            <Icon name="arrow-left" /> {t('← К месту происшествия').replace(/^←\s*/, '')}
           </button>
           <div className="action-right">
             <button
               className="button button-quiet"
               onClick={() => setShowNotebook(true)}
             >
-              {t('Блокнот')} <span>▤</span>
+              <Icon name="notebook" /> {t('Блокнот')}
             </button>
             <button
               className="button button-dark"
@@ -263,7 +264,7 @@ export default function InterviewsPage({
               {allWitnessesInterviewed
                 ? t('Перейти к уликам')
                 : `${t('Опросить свидетелей · ')}${interviewedWitnesses}/${witnesses.length}`}{' '}
-              <span>→</span>
+              <Icon name="arrow-right" />
             </button>
           </div>
         </div>

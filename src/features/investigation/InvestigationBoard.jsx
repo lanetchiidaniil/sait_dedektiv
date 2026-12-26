@@ -1,3 +1,4 @@
+import Icon from '../../components/Icon.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { hasDuplicateConnection } from '../../lib/boardUtils.js';
 
@@ -228,7 +229,7 @@ export default function InvestigationBoard({
     const body = noteDraft.trim();
     if (!title || !body) return;
     const id = `note-${Date.now()}-${getTextHash(`${title}:${body}`)}`;
-    addMaterial({ id, type: 'Заметка на доске', title, body, icon: '✎' }, null);
+    addMaterial({ id, type: 'Заметка на доске', title, body }, null);
     setNoteDraft('');
     setNoteTitleDraft('');
     setNoteOpen(false);
@@ -441,7 +442,7 @@ export default function InvestigationBoard({
             onClick={onClose}
             aria-label={t('Закрыть доску')}
           >
-            ×
+            <Icon name="x" />
           </button>
         </header>
         <div className="board-layout">
@@ -471,7 +472,14 @@ export default function InvestigationBoard({
                     disabled={added || onBoard}
                   >
                     <span className="board-material-icon">
-                      {item.icon || (item.type === 'Показание' ? '“' : '✎')}
+                      {item.type === 'Заметка на доске' ? (
+                        <Icon
+                          name="file-pen"
+                          size={15}
+                        />
+                      ) : (
+                        item.icon || (item.type === 'Показание' ? '“' : '✦')
+                      )}
                     </span>
                     <span>
                       <small>{t(item.type)}</small>
@@ -626,7 +634,12 @@ export default function InvestigationBoard({
                               setThreadNoteDraft(thread.note || '');
                             }}
                           >
-                            <span>{thread.note ? '✎' : '+'}</span>
+                            <span>
+                              <Icon
+                                name={thread.note ? 'file-pen' : 'plus'}
+                                size={14}
+                              />
+                            </span>
                           </button>
                         </foreignObject>
                       </>
@@ -678,7 +691,10 @@ export default function InvestigationBoard({
                         }));
                       }}
                     >
-                      ×
+                      <Icon
+                        name="x"
+                        size={13}
+                      />
                     </button>
                   )}
                   <strong>{t(item.title)}</strong>
@@ -824,7 +840,10 @@ export default function InvestigationBoard({
                             setThreadNoteDraft(thread.note || '');
                           }}
                         >
-                          {thread.note ? '✎' : '+'}
+                          <Icon
+                            name={thread.note ? 'file-pen' : 'plus'}
+                            size={14}
+                          />
                         </button>
                         <button
                           aria-label={t('Удалить нить')}
@@ -835,7 +854,10 @@ export default function InvestigationBoard({
                             }))
                           }
                         >
-                          ×
+                          <Icon
+                            name="x"
+                            size={13}
+                          />
                         </button>
                       </>
                     )}
@@ -876,7 +898,8 @@ export default function InvestigationBoard({
                 disabled={sharing}
                 onClick={shareSnapshot}
               >
-                {t(sharing ? 'Отправляем…' : '↗ Поделиться доской')}
+                {!sharing && <Icon name="arrow-up-right" />}{' '}
+                {t(sharing ? 'Отправляем…' : '↗ Поделиться доской').replace(/^↗\s*/, '')}
               </button>
             )}
             {shareMessage && (

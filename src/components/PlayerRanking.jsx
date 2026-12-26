@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx';
 import { useEffect, useState } from 'react';
 import { getPlayerRanking } from '../services/playerService.js';
 import { teamBackendConfigured } from '../services/teamService.js';
@@ -84,7 +85,13 @@ export default function PlayerRanking({ cases, difficulties, t }) {
                   {row.seconds} {t('сек.')} · {row.completed} {t('дел')}
                 </small>
               </div>
-              <b>★ {row.stars}</b>
+              <b>
+                <Icon
+                  name="star"
+                  size={14}
+                />{' '}
+                {row.stars}
+              </b>
             </div>
           ))}
         </div>

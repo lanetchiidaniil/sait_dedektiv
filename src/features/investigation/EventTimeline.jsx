@@ -1,3 +1,4 @@
+import Icon from '../../components/Icon.jsx';
 import { useEffect } from 'react';
 
 export default function EventTimeline({ open, onClose, title, events, t = (text) => text }) {
@@ -35,7 +36,7 @@ export default function EventTimeline({ open, onClose, title, events, t = (text)
             onClick={onClose}
             aria-label={t('Закрыть хронологию')}
           >
-            ×
+            <Icon name="x" />
           </button>
         </header>
         <div className="timeline-table-wrap">

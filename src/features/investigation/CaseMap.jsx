@@ -1,3 +1,4 @@
+import Icon from '../../components/Icon.jsx';
 import { useEffect, useState } from 'react';
 
 function TreasureMapIcon() {
@@ -97,7 +98,7 @@ export default function CaseMap({
             onClick={onClose}
             aria-label={t('Закрыть карту')}
           >
-            ×
+            <Icon name="x" />
           </button>
         </header>
         <div className="map-modal-content">

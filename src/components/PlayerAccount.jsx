@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx';
 import { useEffect, useState } from 'react';
 import { getClient, teamBackendConfigured } from '../services/teamService.js';
 import {
@@ -127,7 +128,7 @@ export default function PlayerAccount({ account, onClose, t }) {
             onClick={onClose}
             aria-label={t('Закрыть')}
           >
-            ×
+            <Icon name="x" />
           </button>
         </div>
         {!teamBackendConfigured ? (

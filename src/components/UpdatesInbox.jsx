@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx';
 import { useEffect, useState } from 'react';
 
 const UPDATES = [
@@ -158,7 +159,7 @@ export default function UpdatesInbox({ open, onClose, t = (text) => text }) {
             onClick={onClose}
             aria-label={t('Закрыть')}
           >
-            ×
+            <Icon name="x" />
           </button>
         </header>
         <div className="updates-list">

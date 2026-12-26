@@ -1,3 +1,5 @@
+import Icon from '../components/Icon.jsx';
+
 /** Первый этап расследования: выбор стартовой зацепки. */
 export default function ScenePage({
   header,
@@ -78,7 +80,9 @@ export default function ScenePage({
                   <strong>{t(branch.title)}</strong>
                   <small>{t(branch.subtitle)}</small>
                 </span>
-                <span className="branch-arrow">↗</span>
+                <span className="branch-arrow">
+                  <Icon name="arrow-up-right" />
+                </span>
               </button>
             ))}
           </div>
@@ -110,7 +114,7 @@ export default function ScenePage({
               className="button button-dark"
               onClick={acknowledgeBranch}
             >
-              {t('Записать зацепку и поговорить')} <span>→</span>
+              {t('Записать зацепку и поговорить')} <Icon name="arrow-right" />
             </button>
           </div>
         )}

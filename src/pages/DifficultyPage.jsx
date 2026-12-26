@@ -1,3 +1,5 @@
+import Icon from '../components/Icon.jsx';
+
 /** Выбор одного из трёх уровней сложности. */
 export default function DifficultyPage({
   header,
@@ -15,7 +17,7 @@ export default function DifficultyPage({
           className="back-link"
           onClick={() => setScreen('home')}
         >
-          {t('← На главную')}
+          <Icon name="arrow-left" /> {t('← На главную').replace(/^←\s*/, '')}
         </button>
         <div className="eyebrow dark-eyebrow">{t('ШАГ 01 · ПОДГОТОВКА')}</div>
         <h1 className="page-heading">
@@ -45,7 +47,10 @@ export default function DifficultyPage({
           ))}
         </div>
         <div className="info-note">
-          <span>i</span>
+          <Icon
+            name="info"
+            size={16}
+          />
           <p>
             {t(
               'Дело можно пройти без аккаунта. Личные заметки хранятся в этом браузере. Для рейтинга войди до первой попытки.',
@@ -56,7 +61,7 @@ export default function DifficultyPage({
           className="button button-dark button-large full-button"
           onClick={() => setScreen('cases')}
         >
-          {t('Продолжить')} <span>→</span>
+          {t('Продолжить')} <Icon name="arrow-right" />
         </button>
       </main>
       <footer className="flow-footer">

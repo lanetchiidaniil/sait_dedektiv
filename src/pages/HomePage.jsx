@@ -1,3 +1,5 @@
+import Icon from '../components/Icon.jsx';
+
 /** Главная страница: вход в одиночное расследование и присоединение к команде. */
 export default function HomePage({
   header,
@@ -31,14 +33,14 @@ export default function HomePage({
             className="button button-primary button-large"
             onClick={() => setScreen('difficulty')}
           >
-            {t('Начать расследование')} <span>↗</span>
+            {t('Начать расследование')} <Icon name="arrow-up-right" />
           </button>
           {savedRun && savedCase && savedDifficulty && (
             <button
               className="button button-outline-light button-large resume-progress-button"
               onClick={resumeProgress}
             >
-              {t('Продолжить расследование')} <span>→</span>
+              {t('Продолжить расследование')} <Icon name="arrow-right" />
               <small>
                 {t(savedCase.title)} · {t(savedDifficulty.title)} ·{' '}
                 {String(Math.floor((savedRun.saved.seconds || 0) / 60)).padStart(2, '0')}:
@@ -50,7 +52,7 @@ export default function HomePage({
             className="team-join-link"
             onClick={() => beginTeamFlow('join')}
           >
-            {t('Есть код команды? Присоединиться')} <span>→</span>
+            {t('Есть код команды? Присоединиться')} <Icon name="arrow-right" />
           </button>
           <div className="hero-note">
             <span className="tiny-lock">◈</span> {t('Сольный прогресс хранится в этом браузере')}
@@ -128,7 +130,7 @@ export default function HomePage({
           className="text-button"
           onClick={() => setScreen('difficulty')}
         >
-          {t('Открыть дело')} <span>→</span>
+          {t('Открыть дело')} <Icon name="arrow-right" />
         </button>
       </section>
       <footer className="site-footer">

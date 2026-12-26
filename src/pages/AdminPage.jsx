@@ -1,3 +1,4 @@
+import Icon from '../components/Icon.jsx';
 import { useEffect, useState } from 'react';
 import {
   auditItems,
@@ -487,7 +488,7 @@ export default function AdminPage({
                   }
                 }}
               >
-                ← Все дела
+                <Icon name="arrow-left" /> Все дела
               </button>
               <strong>
                 № {doc.catalog.number} · {doc.catalog.title || 'Новое дело'}

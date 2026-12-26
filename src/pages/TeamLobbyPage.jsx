@@ -1,3 +1,5 @@
+import Icon from '../components/Icon.jsx';
+
 /** Комната ожидания: приглашение, участники и старт игры лидером. */
 export default function TeamLobbyPage({
   header,
@@ -78,11 +80,14 @@ export default function TeamLobbyPage({
             onClick={startRoomGame}
           >
             {t(teamMembers.length < 2 ? 'Ждём второго участника' : 'Начать расследование')}{' '}
-            <span>→</span>
+            <Icon name="arrow-right" />
           </button>
         ) : (
           <div className="info-note">
-            <span>i</span>
+            <Icon
+              name="info"
+              size={16}
+            />
             <p>
               {t(
                 'Лидер начнёт игру, когда команда будет готова. Дело можно будет изучать самостоятельно, а важные решения команда примет голосованием.',

@@ -1,3 +1,5 @@
+import Icon from '../components/Icon.jsx';
+
 /** Краткая вводная по делу перед соло-прохождением или созданием команды. */
 export default function BriefingPage({
   header,
@@ -19,7 +21,7 @@ export default function BriefingPage({
             className="back-link back-light"
             onClick={() => setScreen('cases')}
           >
-            {t('← К списку дел')}
+            <Icon name="arrow-left" /> {t('← К списку дел').replace(/^←\s*/, '')}
           </button>
           <div className="eyebrow">
             <span className="eyebrow-line" /> ДЕЛО № {selectedCase.number} ·{' '}
@@ -37,7 +39,7 @@ export default function BriefingPage({
               className="button button-primary button-large"
               onClick={startSoloAttempt}
             >
-              {t('Играть одному')} <span>↗</span>
+              {t('Играть одному')} <Icon name="arrow-up-right" />
             </button>
             {!preview && (
               <button
@@ -47,7 +49,7 @@ export default function BriefingPage({
                   beginTeamFlow('create');
                 }}
               >
-                {t('Создать команду')} <span>♧</span>
+                {t('Создать команду')} <Icon name="users" />
               </button>
             )}
           </div>
