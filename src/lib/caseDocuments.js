@@ -252,7 +252,7 @@ export function validateCase(doc) {
       errors.push(level + ' — правильное обоснование должно принадлежать преступнику.');
     for (const key of ['motive', 'solution', 'solutionDetails'])
       requireText(v[key], level + ' · ' + key);
-    if (v.hints?.length !== 3 || v.hints.some((hint) => !hint?.trim()))
+    if (v.hints?.length !== 3 || v.hints.some((hint) => typeof hint !== 'string' || !hint.trim()))
       errors.push(level + ' — заполните три подсказки.');
     for (const e of evidence.filter((item) => !item.levels || item.levels.includes(level))) {
       requireText(v.evidence?.[e.id]?.details, level + ' · ' + e.title);

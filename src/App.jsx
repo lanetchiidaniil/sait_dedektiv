@@ -199,6 +199,12 @@ function App() {
   const [awardedNow, setAwardedNow] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
 
+  useEffect(() => {
+    if (!['scene', 'interviews', 'evidence', 'accusation'].includes(screen)) {
+      setLastHint('');
+    }
+  }, [screen]);
+
   const refreshPublished = async () => {
     const documents = await loadPublished();
     setPublished(
