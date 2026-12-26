@@ -170,7 +170,7 @@
   }
 
   .site-header .header-right > .font-size-toggle::after {
-    content: attr(aria-label);
+    content: attr(data-menu-label);
   }
 
   .site-header .header-right > .font-size-toggle.active {

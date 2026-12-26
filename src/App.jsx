@@ -1202,6 +1202,7 @@ function App() {
             })
           }
           aria-pressed={largeText}
+          data-menu-label={t('Текст')}
           aria-label={t(largeText ? 'Обычный размер текста' : 'Увеличить размер текста')}
           title={t(largeText ? 'Обычный размер текста' : 'Увеличить размер текста')}
         >

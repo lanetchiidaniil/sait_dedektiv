@@ -5,6 +5,7 @@ const dictionary = {
     'Закрыть меню': 'Close menu',
     'Открыть меню': 'Open menu',
     Язык: 'Language',
+    Текст: 'Text size',
     'На телефоне · 2': 'Phone layout · 2 columns',
     РЕЙТИНГ: 'RANKING',
     'Уточнено предупреждение перед прохождением': 'Clarified the first-run notice',
