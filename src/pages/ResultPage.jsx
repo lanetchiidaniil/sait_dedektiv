@@ -14,6 +14,7 @@ export default function ResultPage({
   currentEvidence,
   studied,
   revealedTopics,
+  lastWrongAccused,
   people,
   reasons,
   caseVariant,
@@ -67,6 +68,7 @@ export default function ResultPage({
     matched: savedLinks.has([from, to].sort().join('|')),
   }));
   const culprit = people.find((person) => person.id === caseVariant.culprit);
+  const wronglyAccused = people.find((person) => person.id === lastWrongAccused);
   const culpritMotive =
     caseVariant.motive ||
     reasons.find((item) => item.id === caseVariant.reason)?.text ||
@@ -134,7 +136,7 @@ export default function ResultPage({
             <div className="solution-person">
               <Avatar
                 person={culprit}
-                masked={culprit?.kind === 'suspect' && !revealedTopics[culprit.id]?.length}
+                expression="sad"
               />
               <div>
                 <strong>{t(culprit?.name)}</strong>
@@ -148,6 +150,18 @@ export default function ResultPage({
             <div className="solution-motive">
               <span className="solution-kicker">{t('КАК ЭТО ПРОИЗОШЛО')}</span>
               <p>{t(caseVariant.solutionDetails)}</p>
+            </div>
+          </div>
+        )}
+        {outcome === 'failure' && wronglyAccused && (
+          <div className="result-accused-person">
+            <Avatar
+              person={wronglyAccused}
+              expression="angry"
+            />
+            <div>
+              <span>{t('ОШИБОЧНОЕ ОБВИНЕНИЕ')}</span>
+              <strong>{t(wronglyAccused.name)}</strong>
             </div>
           </div>
         )}

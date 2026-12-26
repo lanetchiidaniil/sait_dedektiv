@@ -107,7 +107,7 @@ export default function InterviewsPage({
               <Avatar
                 person={activePerson}
                 large
-                masked={activePerson.kind === 'suspect' && !revealedTopics[activePerson.id]?.length}
+                masked={!revealedTopics[activePerson.id]?.length}
               />
               <div>
                 <span className={`role-tag role-${activePerson.kind}`}>

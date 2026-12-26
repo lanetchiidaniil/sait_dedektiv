@@ -10,6 +10,7 @@ export default function AccusationPage({
   attempts,
   suspects,
   revealedTopics,
+  lastWrongAccused,
   accused,
   setAccused,
   setReason,
@@ -53,7 +54,8 @@ export default function AccusationPage({
             >
               <Avatar
                 person={person}
-                masked={!revealedTopics[person.id]?.length}
+                masked={!revealedTopics[person.id]?.length && person.id !== lastWrongAccused}
+                expression={person.id === lastWrongAccused ? 'angry' : 'neutral'}
               />
               <strong>{t(person.name)}</strong>
               <small>{t(person.role)}</small>

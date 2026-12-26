@@ -193,6 +193,7 @@ function App() {
   const [paused, setPaused] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [accused, setAccused] = useState('');
+  const [lastWrongAccused, setLastWrongAccused] = useState('');
   const [reason, setReason] = useState('');
   const [attempts, setAttempts] = useState(0);
   const [accusationError, setAccusationError] = useState('');
@@ -572,6 +573,7 @@ function App() {
     setActivePeopleTab('witness');
     setAttempts(0);
     setAccused('');
+    setLastWrongAccused('');
     setReason('');
     setAccusationError('');
     setOutcome('');
@@ -971,12 +973,14 @@ function App() {
     const nextAttempts = attempts + 1;
     setAttempts(nextAttempts);
     if (accused === caseVariant.culprit && reason === caseVariant.reason) {
+      setLastWrongAccused('');
       recordSuccessfulCase();
       setOutcome('success');
       setAccusationError('');
       setScreen('result');
       return;
     }
+    setLastWrongAccused(accused === caseVariant.culprit ? '' : accused);
     if (nextAttempts >= 2) {
       setOutcome('failure');
       setAccusationError('');
@@ -1294,7 +1298,8 @@ function App() {
     >
       <Avatar
         person={person}
-        masked={person.kind === 'suspect' && !revealedTopics[person.id]?.length}
+        masked={!revealedTopics[person.id]?.length && person.id !== lastWrongAccused}
+        expression={person.id === lastWrongAccused ? 'angry' : 'neutral'}
       />
       <span className="person-card-copy">
         <strong>{t(person.name)}</strong>
@@ -2112,6 +2117,7 @@ function App() {
         attempts={attempts}
         suspects={suspects}
         revealedTopics={revealedTopics}
+        lastWrongAccused={lastWrongAccused}
         accused={accused}
         setAccused={setAccused}
         setReason={setReason}
@@ -2139,6 +2145,7 @@ function App() {
         currentEvidence={currentEvidence}
         studied={studied}
         revealedTopics={revealedTopics}
+        lastWrongAccused={lastWrongAccused}
         people={people}
         reasons={reasons}
         caseVariant={caseVariant}

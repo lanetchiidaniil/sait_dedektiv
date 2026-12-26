@@ -1989,6 +1989,31 @@ textarea:focus-visible {
   padding: 18px 20px;
   text-align: left;
 }
+.result-accused-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  padding: 12px 15px;
+  border: 1px solid #684c46;
+  background: #211d1b;
+  color: #eee7d5;
+  text-align: left;
+}
+.result-accused-person > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.result-accused-person span {
+  color: #d18b78;
+  font: 8px var(--mono);
+  letter-spacing: 0.1em;
+}
+.result-accused-person strong {
+  font: 16px var(--serif);
+  font-weight: 500;
+}
 .solution-kicker {
   font: 8px var(--mono);
   letter-spacing: 0.12em;
@@ -2107,6 +2132,37 @@ textarea:focus-visible {
   height: 20px;
   border-radius: 12px 12px 7px 7px;
 }
+.avatar-hair-curly .avatar-hair {
+  width: 21px;
+  height: 12px;
+  border-radius: 50%;
+  background-image:
+    radial-gradient(circle at 3px 5px, #40382f 0 3px, transparent 3.5px),
+    radial-gradient(circle at 8px 3px, #40382f 0 3px, transparent 3.5px),
+    radial-gradient(circle at 13px 4px, #40382f 0 3px, transparent 3.5px),
+    radial-gradient(circle at 18px 5px, #40382f 0 3px, transparent 3.5px);
+  background-color: transparent;
+}
+.avatar-hair-tone-silver.avatar-hair-curly .avatar-hair {
+  background-image:
+    radial-gradient(circle at 3px 5px, #8b8981 0 3px, transparent 3.5px),
+    radial-gradient(circle at 8px 3px, #8b8981 0 3px, transparent 3.5px),
+    radial-gradient(circle at 13px 4px, #8b8981 0 3px, transparent 3.5px),
+    radial-gradient(circle at 18px 5px, #8b8981 0 3px, transparent 3.5px);
+}
+.avatar-hair-tone-light.avatar-hair-curly .avatar-hair {
+  background-image:
+    radial-gradient(circle at 3px 5px, #9a7950 0 3px, transparent 3.5px),
+    radial-gradient(circle at 8px 3px, #9a7950 0 3px, transparent 3.5px),
+    radial-gradient(circle at 13px 4px, #9a7950 0 3px, transparent 3.5px),
+    radial-gradient(circle at 18px 5px, #9a7950 0 3px, transparent 3.5px);
+}
+.avatar-hair-covered .avatar-hair {
+  width: 20px;
+  height: 14px;
+  border-radius: 10px 10px 4px 4px;
+  background: #665d50;
+}
 .avatar-hair-bun .avatar-hair {
   border-radius: 10px 10px 4px 4px;
 }
@@ -2140,48 +2196,115 @@ textarea:focus-visible {
   border-radius: 4px;
   background: inherit;
 }
-.avatar-outfit-blue {
-  --avatar-color: #405d84;
+.avatar-facial-hair {
+  position: absolute;
+  z-index: 4;
+  bottom: 10px;
+  width: 9px;
+  height: 5px;
+  border-radius: 0 0 6px 6px;
+  background: #51463c;
 }
-.avatar-outfit-green {
-  --avatar-color: #53765e;
+.avatar-expression {
+  position: absolute;
+  z-index: 5;
+  top: 13px;
+  left: 50%;
+  width: 13px;
+  height: 12px;
+  transform: translateX(-50%);
 }
-.avatar-outfit-red {
-  --avatar-color: #814d59;
+.avatar-eye {
+  position: absolute;
+  top: 2px;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #322c27;
 }
-.avatar-outfit-light {
-  --avatar-color: #9a9885;
+.avatar-eye-left {
+  left: 2px;
+}
+.avatar-eye-right {
+  right: 2px;
+}
+.avatar-brow {
+  display: none;
+  position: absolute;
+  top: -1px;
+  width: 5px;
+  height: 1px;
+  background: #322c27;
+}
+.avatar-brow-left {
+  left: 0;
+  transform: rotate(23deg);
+}
+.avatar-brow-right {
+  right: 0;
+  transform: rotate(-23deg);
+}
+.avatar-mouth {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 7px;
+  height: 1px;
+  transform: translateX(-50%);
+  background: #49362c;
+}
+.avatar-mouth-angry,
+.avatar-mouth-sad {
+  height: 4px;
+  background: transparent;
+  border-top: 1px solid #49362c;
+  border-radius: 60% 60% 0 0;
+}
+.avatar-expression-angry .avatar-brow {
+  display: block;
+  background: #3c2926;
+}
+.avatar-anger {
+  position: absolute;
+  top: -12px;
+  right: -9px;
+  width: 12px;
+  height: 12px;
+  overflow: visible;
+  fill: none;
+  stroke: #d74236;
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.avatar-tear {
+  position: absolute;
+  top: 3px;
+  right: -2px;
+  width: 4px;
+  height: 6px;
+  border-radius: 60% 40% 60% 60%;
+  background: #459bd2;
+  transform: rotate(35deg);
+}
+.avatar-masked .avatar-expression {
+  visibility: hidden;
 }
 .avatar-mask {
   position: absolute;
-  z-index: 4;
-  top: 14px;
+  z-index: 6;
+  top: 11px;
   left: 50%;
-  width: 30px;
-  height: 10px;
+  width: 36px;
+  height: 18px;
   transform: translateX(-50%);
-  border: 1px solid #d6b56c;
-  border-radius: 3px 3px 7px 7px;
-  background: #17201d;
-  box-shadow: 0 1px 3px #1118;
-}
-.avatar-mask::after {
-  content: 'Z';
-  position: absolute;
-  inset: -1px 0 0;
-  display: grid;
-  place-items: center;
-  color: #d6b56c;
-  font: 7px/1 var(--serif);
-  font-style: italic;
+  fill: #171817;
+  filter: drop-shadow(0 1px 2px #1118);
 }
 .avatar-large .avatar-mask {
-  top: 21px;
-  width: 42px;
-  height: 14px;
-}
-.avatar-large .avatar-mask::after {
-  font-size: 9px;
+  top: 18px;
+  width: 50px;
+  height: 25px;
 }
 .avatar-image {
   width: 100%;
@@ -2214,6 +2337,30 @@ textarea:focus-visible {
 }
 .avatar-wine {
   --avatar-color: #6c3b49;
+}
+.avatar-outfit-blue {
+  --avatar-color: #405d84;
+}
+.avatar-outfit-green {
+  --avatar-color: #53765e;
+}
+.avatar-outfit-red {
+  --avatar-color: #814d59;
+}
+.avatar-outfit-light {
+  --avatar-color: #9a9885;
+}
+.avatar-outfit-teal {
+  --avatar-color: #438278;
+}
+.avatar-outfit-purple {
+  --avatar-color: #75618a;
+}
+.avatar-outfit-earth {
+  --avatar-color: #96714d;
+}
+.avatar-outfit-ochre {
+  --avatar-color: #a98b3c;
 }
 .modal-backdrop,
 .pause-overlay {
