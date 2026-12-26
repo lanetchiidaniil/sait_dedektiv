@@ -581,6 +581,10 @@ function App() {
       beginAttempt();
       return;
     }
+    if (account.user && !account.nickname.trim()) {
+      setShowAccount(true);
+      return;
+    }
     const levelKey = `dedektiv-started-${selectedCaseId}-${difficulty}`;
     let alreadyStarted = false;
     let noticeHidden = false;
@@ -1468,7 +1472,9 @@ function App() {
             <h2 id="first-run-title">{t('Перед началом расследования')}</h2>
             <p>
               {t(
-                'Для участия в рейтинге войди в аккаунт до начала первой попытки. Без аккаунта можно играть и сохранять прогресс в этом браузере.',
+                account.user
+                  ? 'Ты вошёл в аккаунт, поэтому успешный результат первой попытки сохранится в рейтинге вместе со временем и звёздами. Повторные прохождения этого дела на этой сложности не меняют результат.'
+                  : 'Это первое прохождение на выбранной сложности. Без аккаунта игра сохранит время и прогресс только в этом браузере. Чтобы попасть в рейтинг, войди или зарегистрируйся до начала.',
               )}
             </p>
             <label className="first-run-dismiss">
@@ -1480,6 +1486,17 @@ function App() {
               <span>{t('Больше не показывать это предупреждение')}</span>
             </label>
             <div className="first-run-actions">
+              {account.user && !account.nickname.trim() && (
+                <button
+                  className="button button-quiet"
+                  onClick={() => {
+                    setShowFirstRunNotice(false);
+                    setShowAccount(true);
+                  }}
+                >
+                  {t('Добавить игровое имя')}
+                </button>
+              )}
               {!account.user && (
                 <button
                   className="button button-quiet"
@@ -1497,13 +1514,15 @@ function App() {
               >
                 {t('Вернуться к делу')}
               </button>
-              <button
-                className="button button-dark"
-                onClick={confirmFirstRun}
-              >
-                {t(account.user ? 'Начать расследование' : 'Продолжить без онлайн-рейтинга')}{' '}
-                <span>→</span>
-              </button>
+              {(!account.user || account.nickname.trim()) && (
+                <button
+                  className="button button-dark"
+                  onClick={confirmFirstRun}
+                >
+                  {t(account.user ? 'Начать расследование' : 'Продолжить без онлайн-рейтинга')}{' '}
+                  <span>→</span>
+                </button>
+              )}
             </div>
           </section>
         </div>

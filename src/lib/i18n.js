@@ -6,6 +6,10 @@ const dictionary = {
     'Открыть меню': 'Open menu',
     Язык: 'Language',
     'На телефоне · 2': 'Phone layout · 2 columns',
+    РЕЙТИНГ: 'RANKING',
+    'Уточнено предупреждение перед прохождением': 'Clarified the first-run notice',
+    'Вошедшим игрокам объясняется, что первая успешная попытка попадёт в рейтинг. Игровое имя нужно заполнить перед началом. Гостям показано отдельное пояснение.':
+      'Signed-in players are told that a successful first attempt enters the ranking. A player name is required before starting. Guests see a separate explanation.',
     'Меню и форма аккаунта на небольших экранах': 'Mobile menu and account form',
     'На узких экранах кнопки шапки открываются через меню. Окно аккаунта стало шире, а поля регистрации и кнопки получили больше места.':
       'Header actions now open in a menu on narrow screens. The account dialog is wider, with more room for registration fields and buttons.',
@@ -33,6 +37,11 @@ const dictionary = {
     'Не удалось выполнить запрос.': 'The request failed.',
     'Для аккаунтов нужно подключение Supabase.': 'Accounts require a Supabase connection.',
     'Войти или зарегистрироваться': 'Sign in or register',
+    'Добавить игровое имя': 'Add a player name',
+    'Ты вошёл в аккаунт, поэтому успешный результат первой попытки сохранится в рейтинге вместе со временем и звёздами. Повторные прохождения этого дела на этой сложности не меняют результат.':
+      'You are signed in, so a successful first attempt will be saved to the ranking with your time and stars. Later attempts at this case and difficulty will not change the result.',
+    'Это первое прохождение на выбранной сложности. Без аккаунта игра сохранит время и прогресс только в этом браузере. Чтобы попасть в рейтинг, войди или зарегистрируйся до начала.':
+      'This is your first attempt at this difficulty. Without an account, your time and progress are saved only in this browser. Sign in or register before starting to enter the ranking.',
     'Для участия в рейтинге войди в аккаунт до начала первой попытки. Без аккаунта можно играть и сохранять прогресс в этом браузере.':
       'Sign in before your first attempt to enter the ranking. You can also play and save progress in this browser without an account.',
     'Сохранено в аккаунте': 'Saved to your account',
