@@ -589,6 +589,101 @@
   font-size: max(1em, 16px) !important;
   line-height: 1.4 !important;
 }
+.app-root[data-text-size='large'] .difficulty-copy small {
+  font-size: max(1em, 15px) !important;
+  line-height: 1.45 !important;
+}
+.app-root[data-text-size='large'] .progress-track {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+.app-root[data-text-size='large'] .progress-step {
+  font-size: max(1em, 14px) !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.04em;
+  margin-right: 30px;
+}
+.app-root[data-text-size='large'] .progress-number {
+  width: 27px;
+  height: 27px;
+  font-size: 13px !important;
+  flex: 0 0 27px;
+}
+.app-root[data-text-size='large'] .notebook-modal > p,
+.app-root[data-text-size='large'] .notebook-free-notes > span,
+.app-root[data-text-size='large'] .notebook-statements h3,
+.app-root[data-text-size='large'] .notebook-statements strong,
+.app-root[data-text-size='large'] .notebook-statements p,
+.app-root[data-text-size='large'] .notebook-statements button,
+.app-root[data-text-size='large'] .notebook-modal .modal-footer span {
+  font-size: max(1em, 16px) !important;
+  line-height: 1.5 !important;
+  letter-spacing: normal;
+}
+.app-root[data-text-size='large'] .notebook-free-notes textarea {
+  font-size: max(1em, 17px) !important;
+  line-height: 1.55 !important;
+}
+.app-root[data-text-size='large'] .board-tools {
+  min-width: 0;
+}
+.app-root[data-text-size='large'] .board-side-heading > span,
+.app-root[data-text-size='large'] .board-side-heading small,
+.app-root[data-text-size='large'] .board-empty-tray,
+.app-root[data-text-size='large'] .board-add-note,
+.app-root[data-text-size='large'] .board-note-form textarea,
+.app-root[data-text-size='large'] .board-note-form input,
+.app-root[data-text-size='large'] .thread-instruction,
+.app-root[data-text-size='large'] .thread-note-editor > b,
+.app-root[data-text-size='large'] .thread-note-editor textarea,
+.app-root[data-text-size='large'] .board-history-actions button,
+.app-root[data-text-size='large'] .thread-mode-button {
+  font-size: max(1em, 15px) !important;
+  line-height: 1.45 !important;
+  letter-spacing: normal;
+}
+.app-root[data-text-size='large'] .board-history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.app-root[data-text-size='large'] .board-history-actions button {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 8px 9px;
+}
+.app-root[data-text-size='large'] .thread-colors {
+  gap: 10px;
+}
+.app-root[data-text-size='large'] .thread-color {
+  width: 27px;
+  height: 27px;
+}
+.app-root[data-text-size='large'] .map-room b,
+.app-root[data-text-size='large'] .map-room small,
+.app-root[data-text-size='large'] .map-scale,
+.app-root[data-text-size='large'] .map-detail-section > b,
+.app-root[data-text-size='large'] .map-detail-section > small,
+.app-root[data-text-size='large'] .map-detail-section li strong,
+.app-root[data-text-size='large'] .map-detail-section li small,
+.app-root[data-text-size='large'] .map-room-details > .section-kicker {
+  font-size: max(1em, 14px) !important;
+  line-height: 1.5 !important;
+  letter-spacing: normal;
+}
+.app-root[data-text-size='large'] .map-room-title,
+.app-root[data-text-size='large'] .floorplan-room-title {
+  font-size: 25px !important;
+}
+.app-root[data-text-size='large'] .floorplan-clue-count text,
+.app-root[data-text-size='large'] .floorplan-north,
+.app-root[data-text-size='large'] .floorplan-caption,
+.app-root[data-text-size='large'] .floorplan-corridor-note {
+  font-size: 15px !important;
+  letter-spacing: 0.02em;
+}
 .app-root[data-text-size='large'] .briefing-layout {
   grid-template-columns: 1fr 1fr;
   gap: 36px;
