@@ -13,6 +13,7 @@ export default function ResultPage({
   teamRoom,
   currentEvidence,
   studied,
+  revealedTopics,
   people,
   reasons,
   caseVariant,
@@ -131,7 +132,10 @@ export default function ResultPage({
           <div className="solution-card">
             <div className="solution-kicker">{t('ПРЕСТУПНИК')}</div>
             <div className="solution-person">
-              <Avatar person={culprit} />
+              <Avatar
+                person={culprit}
+                masked={culprit?.kind === 'suspect' && !revealedTopics[culprit.id]?.length}
+              />
               <div>
                 <strong>{t(culprit?.name)}</strong>
                 <span>{t(culprit?.role)}</span>

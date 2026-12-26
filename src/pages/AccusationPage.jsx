@@ -9,6 +9,7 @@ export default function AccusationPage({
   selectedDifficulty,
   attempts,
   suspects,
+  revealedTopics,
   accused,
   setAccused,
   setReason,
@@ -50,7 +51,10 @@ export default function AccusationPage({
                 setAccusationError('');
               }}
             >
-              <Avatar person={person} />
+              <Avatar
+                person={person}
+                masked={!revealedTopics[person.id]?.length}
+              />
               <strong>{t(person.name)}</strong>
               <small>{t(person.role)}</small>
               <span className="accuse-select">

@@ -1292,7 +1292,10 @@ function App() {
       key={person.id}
       onClick={() => choosePerson(person)}
     >
-      <Avatar person={person} />
+      <Avatar
+        person={person}
+        masked={person.kind === 'suspect' && !revealedTopics[person.id]?.length}
+      />
       <span className="person-card-copy">
         <strong>{t(person.name)}</strong>
         <small>{t(person.role)}</small>
@@ -2108,6 +2111,7 @@ function App() {
         selectedDifficulty={selectedDifficulty}
         attempts={attempts}
         suspects={suspects}
+        revealedTopics={revealedTopics}
         accused={accused}
         setAccused={setAccused}
         setReason={setReason}
@@ -2134,6 +2138,7 @@ function App() {
         teamRoom={teamRoom}
         currentEvidence={currentEvidence}
         studied={studied}
+        revealedTopics={revealedTopics}
         people={people}
         reasons={reasons}
         caseVariant={caseVariant}
