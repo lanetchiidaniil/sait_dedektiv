@@ -20,7 +20,7 @@ export default function ScenePage({
       {header(true)}
       <main className="game-page">
         {progress('scene')}
-        <div className="game-title-row">
+        <div className="game-title-row scene-title-row">
           <div>
             <div className="eyebrow dark-eyebrow">
               {t('МЕСТО ПРОИСШЕСТВИЯ')} · {selectedCase.incidentTime}

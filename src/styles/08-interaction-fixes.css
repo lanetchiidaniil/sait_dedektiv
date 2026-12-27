@@ -817,6 +817,27 @@
 }
 
 @media (max-width: 700px) {
+  .scene-title-row {
+    position: relative;
+    display: block;
+    padding-top: 40px;
+  }
+
+  .scene-title-row > div:first-child {
+    width: 100%;
+    text-align: center;
+  }
+
+  .scene-title-row > div:first-child .eyebrow {
+    justify-content: center;
+  }
+
+  .scene-title-row .case-file-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
   .interviews-title-row > div:first-child,
   .evidence-title-row > div:first-child {
     width: 100%;
