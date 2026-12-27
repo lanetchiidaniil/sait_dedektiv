@@ -44,6 +44,7 @@ export default function InvestigationBoard({
   const [board, setBoard] = useState(() => readBoard(storageKey));
   const [loadedKey, setLoadedKey] = useState(storageKey);
   const [selectedColor, setSelectedColor] = useState(COLORS[0].id);
+  const [mobileToolsView, setMobileToolsView] = useState('tools');
   const [threadMode, setThreadMode] = useState(false);
   const [threadStart, setThreadStart] = useState(null);
   const [noteDraft, setNoteDraft] = useState('');
@@ -704,10 +705,21 @@ export default function InvestigationBoard({
             })}
           </div>
 
-          <aside className="board-tools">
+          <aside
+            className={`board-tools${mobileToolsView === 'links' ? ' mobile-links-view' : ''}`}
+          >
             <div className="board-side-heading">
-              <span>{t('НИТКИ')}</span>
-              <small>{t('Выбери цвет')}</small>
+              <div className="board-tools-heading-copy">
+                <span>{t(mobileToolsView === 'links' ? 'СВЯЗИ НА ДОСКЕ' : 'НИТКИ')}</span>
+                <small>{t(mobileToolsView === 'links' ? 'Созданные связи' : 'Выбери цвет')}</small>
+              </div>
+              <button
+                type="button"
+                className="board-mobile-links-toggle"
+                onClick={() => setMobileToolsView((view) => (view === 'links' ? 'tools' : 'links'))}
+              >
+                {t(mobileToolsView === 'links' ? 'К нитям' : 'Связи')} ({displayed.threads.length})
+              </button>
             </div>
             <div
               className="thread-colors"
@@ -813,6 +825,9 @@ export default function InvestigationBoard({
               </div>
             )}
             <div className="thread-list">
+              {displayed.threads.length === 0 && (
+                <p className="board-empty-threads">{t('Пока нет созданных связей.')}</p>
+              )}
               {displayed.threads.map((thread) => {
                 const from = itemMap.get(thread.from);
                 const to = itemMap.get(thread.to);

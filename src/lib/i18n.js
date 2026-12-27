@@ -2,6 +2,11 @@ import { useEffect, useState } from 'react';
 
 const dictionary = {
   en: {
+    'СВЯЗИ НА ДОСКЕ': 'BOARD CONNECTIONS',
+    'Созданные связи': 'Created connections',
+    Связи: 'Connections',
+    'К нитям': 'Back to threads',
+    'Пока нет созданных связей.': 'No connections yet.',
     'ЗИМНЕЕ ОФОРМЛЕНИЕ': 'WINTER DECOR',
     'Праздничная зима в «Дедективе»': 'A festive winter in Dedektiv',
     'В шапке сайта можно включить гирлянду и снег. На главной появилась ёлка с подарками и интерактивным новогодним письмом: оно раскрывается в центре экрана, а конверт после этого падает.':

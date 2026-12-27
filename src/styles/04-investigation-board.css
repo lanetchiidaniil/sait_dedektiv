@@ -104,7 +104,11 @@
   gap: 4px;
   margin: 1px 0 12px;
 }
-.board-side-heading > span {
+.board-mobile-links-toggle {
+  display: none;
+}
+.board-side-heading > span,
+.board-tools-heading-copy > span {
   font: 8px var(--mono);
   letter-spacing: 0.12em;
   color: #7e7f74;
@@ -592,13 +596,16 @@
   .board-materials > .board-side-heading {
     position: sticky;
     left: 0;
-    z-index: 2;
-    min-width: 68px;
+    z-index: 8;
+    flex: 0 0 88px;
+    min-width: 88px;
     height: 100%;
     justify-content: center;
+    align-items: flex-start;
     margin: 0;
     padding: 0 4px;
     background: #f5f2e9;
+    box-shadow: 7px 0 10px -8px #34372f99;
   }
   .board-material-tile {
     width: 160px;
@@ -651,7 +658,45 @@
   }
   .board-tools > .board-side-heading {
     grid-column: 1/-1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     margin: 0;
+  }
+  .board-tools-heading-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .board-mobile-links-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    min-height: 30px;
+    padding: 5px 8px;
+    border: 1px solid #c9c2b2;
+    background: #eeeadf;
+    color: #5b5d51;
+    font-size: 10px;
+  }
+  .board-tools.mobile-links-view {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+  }
+  .board-tools.mobile-links-view > :not(.board-side-heading):not(.thread-list) {
+    display: none;
+  }
+  .board-tools.mobile-links-view > .thread-list {
+    grid-column: 1;
+    max-height: none;
+    min-height: 0;
+    margin: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
   }
   .board-tools .thread-colors {
     margin: 3px 0;
@@ -672,9 +717,15 @@
     grid-column: 1/-1;
   }
   .thread-list {
-    max-height: 48px;
+    max-height: 64px;
     overflow: auto;
     margin-top: 2px;
+    overscroll-behavior: contain;
+  }
+  .board-empty-threads {
+    margin: 4px 0;
+    color: #77766b;
+    font-size: 11px;
   }
   .shared-boards-section {
     display: flex;
