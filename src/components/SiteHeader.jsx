@@ -1,7 +1,7 @@
 import Icon from './Icon.jsx';
 import AdminEntry from './AdminEntry.jsx';
 import { WinterPullSwitch } from './WinterDecorations.jsx';
-import { TreasureMapIcon } from '../features/investigation/CaseMap.jsx';
+import TreasureMapIcon from './TreasureMapIcon.jsx';
 
 export default function SiteHeader({
   light,

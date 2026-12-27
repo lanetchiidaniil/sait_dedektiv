@@ -1,13 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { cases as builtInCases, difficulties } from './data/caseCatalog.js';
 import { extraTranslations } from './data/cases/extraCases.js';
 import { caseFeatures as builtInFeatures } from './data/caseFeatures.js';
-import AdminPage from './pages/AdminPage.jsx';
 import { playableCase } from './lib/caseDocuments.js';
 import { loadPublished } from './services/caseService.js';
-import EventTimeline from './features/investigation/EventTimeline.jsx';
-import CaseMap from './features/investigation/CaseMap.jsx';
-import InvestigationBoard from './features/investigation/InvestigationBoard.jsx';
 import HomePage from './pages/HomePage.jsx';
 import DifficultyPage from './pages/DifficultyPage.jsx';
 import CasesPage from './pages/CasesPage.jsx';
@@ -28,8 +24,6 @@ import SiteHeader from './components/SiteHeader.jsx';
 import ProgressTrack from './components/ProgressTrack.jsx';
 import PlayerAccount, { usePlayerAccount } from './components/PlayerAccount.jsx';
 import PlayerRanking from './components/PlayerRanking.jsx';
-import NotebookModal from './components/NotebookModal.jsx';
-import EvidenceModal from './components/EvidenceModal.jsx';
 import {
   finishPlayerAttempt,
   getPlayerResults,
@@ -52,6 +46,13 @@ import {
 } from './services/teamService.js';
 import { getStringHash, readSavedBoard, readStarResults, save } from './lib/storage.js';
 import { useLanguage } from './lib/i18n.js';
+
+const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
+const EventTimeline = lazy(() => import('./features/investigation/EventTimeline.jsx'));
+const CaseMap = lazy(() => import('./features/investigation/CaseMap.jsx'));
+const InvestigationBoard = lazy(() => import('./features/investigation/InvestigationBoard.jsx'));
+const NotebookModal = lazy(() => import('./components/NotebookModal.jsx'));
+const EvidenceModal = lazy(() => import('./components/EvidenceModal.jsx'));
 
 function App() {
   const { language, setLanguage, t: baseTranslate } = useLanguage();
@@ -1584,18 +1585,29 @@ function App() {
   let content;
   if (screen === 'admin')
     content = (
-      <AdminPage
-        header={header}
-        builtIns={builtInCases}
-        features={builtInFeatures}
-        published={published}
-        onRefresh={refreshPublished}
-        onPreview={previewDocument}
-        onClose={() => {
-          window.history.replaceState(null, '', window.location.pathname);
-          setScreen('home');
-        }}
-      />
+      <Suspense
+        fallback={
+          <main
+            className="admin-page"
+            aria-busy="true"
+          >
+            <p role="status">Загружаю редактор дел…</p>
+          </main>
+        }
+      >
+        <AdminPage
+          header={header}
+          builtIns={builtInCases}
+          features={builtInFeatures}
+          published={published}
+          onRefresh={refreshPublished}
+          onPreview={previewDocument}
+          onClose={() => {
+            window.history.replaceState(null, '', window.location.pathname);
+            setScreen('home');
+          }}
+        />
+      </Suspense>
     );
   else if (screen === 'home')
     content = (
@@ -1836,7 +1848,20 @@ function App() {
           t={t}
         />
       )}
-      {renderModal()}
+      <Suspense
+        fallback={
+          <div className="modal-backdrop">
+            <div
+              className="modal-card"
+              role="status"
+            >
+              {t('Загрузка…')}
+            </div>
+          </div>
+        }
+      >
+        {renderModal()}
+      </Suspense>
       {renderTeamVote()}
       {rankingNotice && (
         <div
