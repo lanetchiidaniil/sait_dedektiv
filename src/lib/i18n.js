@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 const dictionary = {
   en: {
+    'Никита Ларин': 'Nikita Larin',
     'СВЯЗИ НА ДОСКЕ': 'BOARD CONNECTIONS',
     'Созданные связи': 'Created connections',
     Связи: 'Connections',

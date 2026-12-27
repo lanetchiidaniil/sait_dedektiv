@@ -1711,7 +1711,7 @@ textarea:focus-visible {
   top: 21px;
 }
 .evidence-visual-corridor {
-  background: linear-gradient(115deg, #17211d, #3a463b);
+  background: #26362e;
 }
 .wheel-tracks {
   width: 82%;
@@ -3038,13 +3038,16 @@ textarea:focus-visible {
     padding: 18px 15px 50px;
   }
   .progress-track {
-    justify-content: space-between;
-    gap: 3px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: initial;
+    gap: 10px 8px;
     margin-bottom: 23px;
     padding-bottom: 13px;
   }
   .progress-step {
     margin-right: 0;
+    min-width: 0;
     gap: 5px;
     font-size: 7px;
   }
@@ -3062,6 +3065,26 @@ textarea:focus-visible {
   .game-title-row > div:first-child {
     flex: 1 1 0;
     min-width: 0;
+  }
+  .interviews-title-row {
+    flex-wrap: wrap;
+  }
+  .interviews-title-row > div:first-child {
+    flex-basis: 100%;
+  }
+  .interviews-title-row .page-lede {
+    text-align: center;
+  }
+  .interviews-title-row .interview-counter {
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--paper-line);
+  }
+  .interviews-title-row .interview-counter > span br {
+    display: none;
   }
   .game-title-row .interview-counter {
     flex: 0 0 auto;
@@ -3173,7 +3196,25 @@ textarea:focus-visible {
     padding: 10px;
   }
   .profile-panel {
+    min-width: 0;
     padding: 18px 15px;
+  }
+  .profile-header,
+  .profile-header > div,
+  .question-list,
+  .question-button,
+  .testimony-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .question-button {
+    width: 100%;
+  }
+  .question-button strong,
+  .profile-detail p,
+  .testimony-card blockquote {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .profile-header h2 {
     font-size: 21px;

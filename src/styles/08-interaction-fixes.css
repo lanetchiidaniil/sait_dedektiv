@@ -607,7 +607,7 @@
   font-size: max(1em, 14px) !important;
   line-height: 1.4 !important;
   letter-spacing: 0.04em;
-  margin-right: 30px;
+  margin-right: 0;
 }
 .app-root[data-text-size='large'] .progress-number {
   width: 27px;

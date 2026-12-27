@@ -53,7 +53,7 @@ export default function InterviewsPage({
       {header(true)}
       <main className="game-page">
         {progress('interviews')}
-        <div className="game-title-row">
+        <div className="game-title-row interviews-title-row">
           <div>
             <div className="eyebrow dark-eyebrow">{t('ЭТАП 02 · ПОКАЗАНИЯ')}</div>
             <h1 className="game-heading">{t('Сначала — люди.')}</h1>

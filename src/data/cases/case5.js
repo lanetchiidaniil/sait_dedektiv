@@ -25,8 +25,8 @@ export default makeStory({
   rooms:
     'Выставочные стойла~Show stalls|Манеж~Arena|Кабинет судей~Judges’ office|Служебный проход~Service passage|Отдыховые стойла~Rest stalls',
   witnesses: `
-    Нина Ларина
-      ~Nina Larina
+    Никита Ларин
+      ~Nikita Larin
       |Конюх
       ~Groom
       |Зелёная куртка, серые брюки и резиновые сапоги.
