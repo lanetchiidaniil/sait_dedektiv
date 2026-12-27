@@ -769,6 +769,45 @@
     overflow-wrap: anywhere;
   }
 }
+@media (max-width: 700px) {
+  .app-root[data-text-size='large'] .interview-layout,
+  .app-root[data-text-size='large'] .people-panel,
+  .app-root[data-text-size='large'] .people-list,
+  .app-root[data-text-size='large'] .profile-panel,
+  .app-root[data-text-size='large'] .profile-header,
+  .app-root[data-text-size='large'] .question-list,
+  .app-root[data-text-size='large'] .testimony-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .app-root[data-text-size='large'] .people-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app-root[data-text-size='large'] .question-button {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: 28px minmax(0, 1fr) 22px;
+    align-items: center;
+    gap: 7px;
+  }
+  .app-root[data-text-size='large'] .question-button strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .app-root[data-text-size='large'] .question-button > span:last-child {
+    margin-left: 0;
+    justify-self: end;
+  }
+  .app-root[data-text-size='large'] .profile-detail p,
+  .app-root[data-text-size='large'] .testimony-card blockquote,
+  .app-root[data-text-size='large'] .save-note-link {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
 .app-root[data-text-size='large'] .floating-hint b {
   font-size: 16px !important;
   line-height: 1.35 !important;

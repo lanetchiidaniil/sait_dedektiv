@@ -1714,11 +1714,14 @@ textarea:focus-visible {
   background: #26362e;
 }
 .wheel-tracks {
+  position: absolute;
+  left: 9%;
+  top: 50%;
   width: 82%;
   height: 38px;
   border-top: 1px dashed #d1c18b;
   border-bottom: 1px dashed #d1c18b;
-  transform: skewY(-10deg);
+  transform: translateY(-50%) skewY(-10deg);
   opacity: 0.8;
 }
 .wheel-tracks i {
