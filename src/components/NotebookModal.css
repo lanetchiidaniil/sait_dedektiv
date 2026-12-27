@@ -81,6 +81,14 @@
 .app-root[data-theme='dark'] .notebook-statements {
   border-color: #3b463c;
 }
+.app-root[data-theme='dark'] .notebook-modal > p {
+  color: #a4aa9d;
+}
+.app-root[data-theme='dark'] .notebook-modal textarea {
+  background: #101614;
+  border-color: #465248;
+  color: #eae8de;
+}
 .app-root[data-theme='dark'] .notebook-statements h3,
 .app-root[data-theme='dark'] .notebook-statements strong {
   color: #e4e2d9;

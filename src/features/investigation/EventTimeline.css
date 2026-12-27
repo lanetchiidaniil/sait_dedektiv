@@ -1,0 +1,216 @@
+.feature-header-btn {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border: 1px solid #c9c5b9;
+  background: transparent;
+  color: inherit;
+  font-size: 10px;
+}
+.feature-header-btn:hover {
+  border-color: #a38a54;
+  color: #8a7042;
+}
+.feature-header-btn.map-header-btn {
+  gap: 5px;
+}
+.app-root[data-theme='dark'] .feature-header-btn {
+  border-color: #465248;
+  color: #eae8de;
+}
+.app-root[data-theme='dark'] .feature-header-btn:hover {
+  border-color: #a38a54;
+  color: #e2c77f;
+}
+.timeline-backdrop {
+  position: fixed;
+  z-index: 72;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(9, 13, 10, 0.8);
+  backdrop-filter: blur(6px);
+}
+.timeline-modal {
+  width: min(100%, 900px);
+  max-height: min(92vh, 900px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #f3f0e7;
+  color: #343a32;
+  border: 1px solid #d4cdbd;
+  box-shadow: 0 26px 90px #0009;
+}
+.feature-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 26px 17px;
+  border-bottom: 1px solid #ddd8cb;
+}
+.feature-modal-header h2 {
+  margin: 7px 0 4px;
+  font: 27px var(--serif);
+  font-weight: 500;
+  color: #353a32;
+}
+.feature-modal-header p {
+  margin: 0;
+  color: #7b7e73;
+  font-size: 10px;
+}
+.feature-modal-header .section-kicker {
+  font-size: 8px;
+  color: #91866d;
+  letter-spacing: 0.13em;
+}
+.feature-modal-header .modal-close {
+  position: static;
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.timeline-table-wrap {
+  overflow: auto;
+  min-height: 180px;
+}
+.timeline-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.timeline-table th {
+  padding: 12px 24px;
+  text-align: left;
+  background: #eae6da;
+  color: #7e7867;
+  font: 8px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.timeline-table th:first-child {
+  width: 150px;
+}
+.timeline-table td {
+  padding: 14px 24px;
+  vertical-align: top;
+  border-bottom: 1px solid #e4dfd3;
+}
+.timeline-table tr:last-child td {
+  border-bottom: 0;
+}
+.timeline-time {
+  white-space: nowrap;
+  color: #947b4d;
+  font: 13px var(--mono);
+}
+.timeline-table td strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #353a32;
+  font: 16px var(--serif);
+  font-weight: 500;
+}
+.timeline-table td p {
+  margin: 0;
+  color: #656a60;
+  font-size: 10px;
+  line-height: 1.65;
+}
+.timeline-table td small {
+  display: block;
+  margin-top: 7px;
+  color: #9a968a;
+  font: 7px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.timeline-empty {
+  padding: 42px 24px !important;
+  text-align: center;
+  color: #858276;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.feature-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 24px;
+  border-top: 1px solid #ddd8cb;
+  color: #8b897f;
+  font-size: 9px;
+}
+.feature-modal-footer .button {
+  font-size: 9px;
+  padding: 10px 14px;
+}
+@media (max-width: 700px) {
+  .feature-header-btn {
+    width: 32px;
+    height: 32px;
+    justify-content: center;
+    padding: 4px;
+    gap: 0;
+  }
+  .feature-header-btn > span {
+    display: none;
+  }
+  .timeline-backdrop {
+    padding: 0;
+  }
+  .timeline-modal {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+  }
+  .feature-modal-header {
+    padding: 18px 16px 13px;
+  }
+  .feature-modal-header h2 {
+    font-size: 22px;
+  }
+  .feature-modal-footer {
+    padding: 11px 14px;
+  }
+  .timeline-table th {
+    padding: 10px 13px;
+  }
+  .timeline-table th:first-child {
+    width: 80px;
+  }
+  .timeline-table td {
+    padding: 12px 13px;
+  }
+  .timeline-table td strong {
+    font-size: 14px;
+  }
+  .timeline-table td p {
+    font-size: 9px;
+  }
+  .timeline-time {
+    font-size: 11px;
+  }
+}
+@media (max-width: 700px) {
+  .feature-header-btn {
+    width: 29px;
+    min-width: 29px;
+    height: 30px;
+    justify-content: center;
+    padding: 3px;
+  }
+}
+@media (max-width: 370px) {
+  .feature-header-btn {
+    width: 27px;
+    min-width: 27px;
+    height: 28px;
+  }
+}

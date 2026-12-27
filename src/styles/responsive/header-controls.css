@@ -1,0 +1,75 @@
+/* Shared header controls at tablet and mobile widths. */
+@media (max-width: 700px) {
+  .site-header {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .header-right {
+    gap: 3px;
+  }
+  .brand {
+    gap: 6px;
+    font-size: 11px;
+  }
+  .brand-mark {
+    width: 27px;
+    height: 29px;
+    font-size: 16px;
+  }
+  .timer-pill {
+    gap: 4px;
+    padding: 6px 5px;
+    font-size: 9px;
+  }
+  .theme-toggle {
+    width: 29px;
+    height: 30px;
+    justify-content: center;
+    padding: 4px;
+  }
+  .notebook-header-btn,
+  .board-header-btn {
+    width: 29px;
+    min-width: 29px;
+    height: 30px;
+    justify-content: center;
+    padding: 3px;
+  }
+  .pause-button {
+    width: 29px;
+    height: 30px;
+    justify-content: center;
+    padding: 3px;
+  }
+  .pause-button span,
+  .team-status-pill {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .brand small {
+    display: none;
+  }
+  .brand {
+    font-size: 10px;
+  }
+  .header-right {
+    gap: 2px;
+  }
+  .timer-pill {
+    padding: 5px 3px;
+  }
+  .brand-mark {
+    width: 25px;
+  }
+  .theme-toggle,
+  .notebook-header-btn,
+  .board-header-btn,
+  .pause-button {
+    width: 27px;
+    min-width: 27px;
+    height: 28px;
+  }
+}
+
+/* The location view is a legible top-down floor plan, with rooms, partitions and door openings. */

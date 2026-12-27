@@ -1,5 +1,4 @@
 /* Основа: токены, оболочка, стартовые экраны и базовая сетка. */
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Montserrat:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Open+Sans:wght@400;500;600;700&display=swap');
 
 :root {
   font-family: 'Open Sans', Arial, sans-serif;
@@ -2510,65 +2509,6 @@ textarea:focus-visible {
   font-size: 22px;
   line-height: 1;
 }
-.evidence-modal {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  grid-template-rows: auto auto;
-}
-.modal-evidence-art {
-  min-height: 275px;
-  background: #24332b;
-  display: grid;
-  place-items: center;
-  position: relative;
-  overflow: hidden;
-}
-.modal-evidence-art:after {
-  content: '';
-  position: absolute;
-  inset: 12px;
-  border: 1px solid #d6b56c33;
-}
-.modal-evidence-copy {
-  padding: 37px 32px 22px;
-}
-.modal-evidence-copy h2 {
-  font: 29px var(--serif);
-  font-weight: 500;
-  margin: 8px 0 12px;
-}
-.modal-evidence-copy > p {
-  font-size: 11px;
-  line-height: 1.7;
-  color: #676c62;
-}
-.clue-insight {
-  margin-top: 18px;
-  padding: 13px;
-  background: #e7e4da;
-  border-left: 2px solid #8e7950;
-}
-.clue-insight > span {
-  font: 8px var(--mono);
-  letter-spacing: 0.1em;
-  color: #8a7955;
-}
-.clue-insight p {
-  font-size: 10px;
-  line-height: 1.6;
-  color: #50584e;
-  margin: 7px 0 0;
-}
-.insight-visible {
-  background: #e9e4d4;
-}
-.easy-assist {
-  display: block;
-  font: 7px var(--mono);
-  letter-spacing: 0.08em;
-  color: #8c774c;
-  margin-top: 9px;
-}
 .modal-footer {
   grid-column: 1/-1;
   border-top: 1px solid #d9d5ca;
@@ -2579,144 +2519,6 @@ textarea:focus-visible {
   padding: 13px 18px;
   color: #85867d;
   font-size: 9px;
-}
-.photo-large {
-  width: 100%;
-  height: 100%;
-  min-height: 275px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 15px;
-  padding: 22px;
-}
-.photo-darkroom {
-  width: 45%;
-  height: 190px;
-  background: radial-gradient(ellipse at 52% 45%, #667367, #213029 68%);
-  position: relative;
-  border: 1px solid #b6a77755;
-}
-.photo-darkroom:before {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border: 1px solid #c5ba8c33;
-}
-.photo-case {
-  position: absolute;
-  left: 16%;
-  top: 43%;
-  color: #d2ba78;
-  font-size: 30px;
-}
-.photo-person {
-  position: absolute;
-  right: 25%;
-  bottom: 14px;
-  width: 29px;
-  height: 92px;
-  background: #111915;
-  border-radius: 16px 16px 0 0;
-}
-.photo-person:before {
-  content: '';
-  position: absolute;
-  left: 6px;
-  top: -18px;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: #111915;
-}
-.photo-person b {
-  position: absolute;
-  width: 29px;
-  height: 3px;
-  background: #e1c780;
-  left: 0;
-}
-.photo-person b:first-of-type {
-  top: 21px;
-}
-.photo-person b:last-of-type {
-  top: 29px;
-}
-.photo-magnifier {
-  width: 42%;
-  height: 110px;
-  border: 1px solid #dfc778;
-  background: #1a241e;
-  position: relative;
-  transform: rotate(-7deg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-.photo-magnifier span {
-  position: absolute;
-  left: 6px;
-  top: 7px;
-  font: 6px var(--mono);
-  color: #bbb18c;
-}
-.photo-magnifier i {
-  display: block;
-  width: 57%;
-  height: 5px;
-  background: #d9c37e;
-}
-.schedule-card,
-.document-card {
-  background: #ebe7da;
-  padding: 19px 17px;
-  color: #586154;
-  width: 78%;
-  font: 9px var(--mono);
-  line-height: 1.7;
-}
-.schedule-card > span,
-.document-card > span {
-  font-size: 7px;
-  letter-spacing: 0.09em;
-  color: #8e805e;
-}
-.schedule-card > div {
-  height: 2px;
-  background: #9aa18d;
-  margin: 30px 0 8px;
-  display: flex;
-  justify-content: space-between;
-}
-.schedule-card i,
-.schedule-card b {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #73836c;
-  margin-top: -4px;
-}
-.schedule-card b {
-  background: #af7059;
-}
-.schedule-card small {
-  color: #ad684e;
-}
-.document-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.document-card b {
-  font-size: 9px;
-  color: #3f4b40;
-}
-.document-card small {
-  font-size: 8px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid #d0ccbe;
 }
 .pause-card {
   width: min(100%, 440px);
@@ -3288,18 +3090,6 @@ textarea:focus-visible {
   }
   .attempt-badges {
     flex-wrap: wrap;
-  }
-  .evidence-modal {
-    grid-template-columns: 1fr;
-  }
-  .modal-evidence-art {
-    min-height: 195px;
-  }
-  .photo-large {
-    min-height: 195px;
-  }
-  .modal-evidence-copy {
-    padding: 22px;
   }
   .modal-footer {
     padding: 11px;

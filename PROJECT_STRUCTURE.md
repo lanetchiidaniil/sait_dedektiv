@@ -23,20 +23,43 @@
 
 - `src/components/Avatar.jsx` — портрет персонажа.
 - `src/components/CursorEffect.jsx` — эффект курсора и нажатия.
+- `src/components/SiteHeader.jsx` — шапка, мобильное меню и его действия.
+- `src/components/ProgressTrack.jsx` — навигация по этапам прохождения.
+- `src/components/AdminEntry.jsx` — вход в редактор дел.
+- `src/components/PlayerAccount.jsx`, `PlayerRanking.jsx` — аккаунт и рейтинги.
+- `src/components/WinterDecorations.jsx` — сезонные эффекты, гирлянды и снег.
+- `src/components/UpdatesInbox.jsx` — журнал обновлений.
 - `src/services/teamService.js` — комнаты, голосование и синхронизация через Supabase.
+- `src/services/playerService.js` — попытки прохождения и результаты аккаунта.
+- `src/services/caseService.js` — публикация и загрузка пользовательских дел.
 - `src/lib/storage.js` — безопасная работа с локальным хранилищем, доской и наградами.
 - `src/features/investigation/InvestigationBoard.jsx` — доска расследования.
 - `src/features/investigation/EventTimeline.jsx` — хронология дела.
 - `src/features/investigation/CaseMap.jsx` — схема места происшествия.
 - `src/components/NotebookModal.jsx` — блокнот и сохранённые показания.
+- `src/components/EvidenceModal.jsx` — просмотр изучаемой улики.
+- `src/lib/boardUtils.js` — преобразования материалов и связей доски.
+- `src/lib/caseDocuments.js` — сборка игровых дел из встроенных и опубликованных данных.
 
-Компоненты хранят свою разметку рядом с логикой. Состояние расследования и связи между экранами остаются в `App.jsx`, а конкретные экраны и панели получают нужные данные через props.
+Компоненты хранят свою разметку рядом с логикой. Состояние расследования и переходы между этапами остаются в `App.jsx`: это общий игровой контекст, поэтому его копирование в отдельные мобильную и компьютерную ветки привело бы к расхождению прогресса. Шапка, этапная навигация, модальные окна и панели вынесены отдельно. Экраны получают нужные данные и обработчики через props.
 
 ## Содержание дел
 
 - `src/data/caseCatalog.js` — названия и краткие карточки дел.
 - `src/data/cases/case1.js` … `case4.js` — персонажи, показания, улики и варианты каждой истории.
-- `src/data/caseFeatures.js` — хронология, карта и материалы для разбора после дела.
+- `src/data/cases/case5.js` … `case12.js` — данные следующих дел, включая их каталог и игровые материалы.
+- `src/data/cases/features/case01Features.js` … `case04Features.js` — хронология, карта и материалы для разбора первых четырёх дел.
+- `src/data/caseFeatures.js` — только объединяет данные особенностей дел для общего экрана.
+
+## Переводы
+
+- `src/lib/i18n.js` — сохранение выбранного языка и функция перевода.
+- `src/lib/translations/interface.js` — основной интерфейс.
+- `src/lib/translations/caseContent.js` — переводы материалов дел.
+- `src/lib/translations/sharedInterface.js` — общие подписи, добавленные для экранов и инструментов.
+- `src/lib/translations/projectUpdates.js` — записи журнала проекта.
+
+Порядок объединения словарей сохраняет порядок исходных ключей: он используется при переводе строк с совпадающими префиксами.
 
 ## Стили и адаптивность
 
@@ -45,12 +68,17 @@
 - `01-foundation.css` — базовые стили и каркас страниц.
 - `02-themes-and-controls.css` — темы, шапка и общие элементы управления.
 - `03-case-materials-and-team.css` — улики и командный режим.
-- `04-investigation-board.css` — доска расследования.
-- `05-timeline-and-map.css` — хронология и карта.
 - `06-dialogs-and-branches.css` — диалоги и ветки расследования.
 - `07-stars.css` — звёзды и история наград.
 - `src/features/investigation/InvestigationBoard.css` — базовая раскладка доски и её мобильные правила.
+- `src/components/EvidenceModal.css` — стили просмотра улики и варианты иллюстраций.
+- `src/features/investigation/EventTimeline.css` — хронология.
+- `src/features/investigation/CaseMap.css` — карта и план помещений.
+- `src/pages/ResultPage.css` — разбор прохождения.
+- `src/styles/responsive/header-controls.css` — мобильные и планшетные правила шапки и общих кнопок.
 - `src/components/NotebookModal.css` — стили блокнота, его мобильная раскладка и крупный текст.
+
+Стили вынесены по владельцу интерфейса, где это можно сделать без изменения каскада. `01-foundation.css`, `02-themes-and-controls.css` и `08-interaction-fixes.css` пока содержат общие базовые правила и исправления нескольких экранов; это следующие кандидаты на более мелкое разделение по компонентам.
 
 У стилей компонентов базовая раскладка описывает компьютерную версию. Мобильные изменения размещаются ниже, в отдельном `@media` блоке того же файла. Так при поиске проблемы сначала можно открыть файл нужной функции, а потом проверить его секцию `Mobile`. Не дублируем игровую логику для телефона: отдельно живут только разметка и стили там, где интерфейсы действительно отличаются.
 

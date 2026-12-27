@@ -1,6 +1,5 @@
 /* Визуальные элементы улик, командные комнаты и голосование. */
-.photo-silhouette-easy i,
-.photo-person-easy i {
+.photo-silhouette-easy i {
   display: block !important;
   position: absolute;
   z-index: 1;
@@ -11,12 +10,10 @@
   top: 9px;
   transform: rotate(13deg);
 }
-.photo-silhouette-easy b,
-.photo-person-easy b {
+.photo-silhouette-easy b {
   display: none;
 }
-.photo-silhouette-normal i,
-.photo-person-normal i {
+.photo-silhouette-normal i {
   display: block !important;
   position: absolute;
   z-index: 1;
@@ -28,35 +25,11 @@
   transform: rotate(-38deg);
   transform-origin: left center;
 }
-.photo-silhouette-normal b:last-of-type,
-.photo-person-normal b:last-of-type {
+.photo-silhouette-normal b:last-of-type {
   display: none;
 }
-.photo-silhouette-hard b,
-.photo-person-hard b,
-.photo-magnifier-hard i {
+.photo-silhouette-hard b {
   background: #d4dcda;
-}
-.photo-magnifier-easy i:first-of-type {
-  background: #e7dfc9;
-  height: 7px;
-}
-.photo-magnifier-easy i:last-of-type {
-  background: #c94f4b;
-  width: 4px;
-  height: 22px;
-}
-.photo-magnifier-normal {
-  gap: 0;
-}
-.photo-magnifier-normal i:first-of-type {
-  background: #e3bd3e;
-  width: 28%;
-  height: 4px;
-  transform: rotate(-38deg);
-}
-.photo-magnifier-normal i:last-of-type {
-  display: none;
 }
 .bag-shape {
   position: relative;
@@ -668,26 +641,4 @@
   .team-no-vote-actions .button {
     justify-content: space-between;
   }
-}
-
-.generic-clue-art {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 0.65rem;
-  width: min(80%, 19rem);
-  min-height: 8rem;
-  padding: 1rem;
-  border: 1px solid #a68b55;
-  background: repeating-linear-gradient(0deg, transparent 0 19px, #b8a67a24 20px 21px), #27352e;
-  color: #e2c783;
-  text-align: center;
-}
-.generic-clue-art span {
-  font-size: 2rem;
-  line-height: 1;
-}
-.generic-clue-art small {
-  font-size: 0.95rem;
-  overflow-wrap: anywhere;
 }

@@ -1,0 +1,38 @@
+export const sharedInterfaceTranslations = {
+  'БЮРО НЕРАСКРЫТЫХ ДЕЛ': 'UNSOLVED CASES BUREAU',
+  'ФРАГМЕНТ ОДЕЖДЫ': 'CLOTHING DETAIL',
+  'ЖУРНАЛ ДОСТУПА': 'ACCESS LOG',
+  'Гости и сотрудники находились в разных частях радиостанции; не все могли видеть архив и служебный коридор.':
+    'Guests and staff were spread across the radio station; not everyone could see the archive or service corridor.',
+  'Гости распределились по залам галереи; не каждый мог видеть картину, коридоры и служебные комнаты.':
+    'Visitors were spread across the gallery; not everyone could see the painting, corridors, or staff rooms.',
+  'На станции находилась небольшая экспедиция; каждый работал в своей части комплекса и видел только отдельные участки.':
+    'A small expedition was stationed here. Everyone worked in a different part of the facility and could see only certain areas.',
+  'Увеличить размер текста': 'Increase text size',
+  'Обычный размер текста': 'Regular text size',
+  'ТРИ ШАГА ДО РАССЛЕДОВАНИЯ': 'THREE STEPS TO START',
+  'Как начать игру': 'How to play',
+  ШАГ: 'STEP',
+  'Выбери сложность': 'Choose a difficulty',
+  'Лёгкий, средний или сложный уровень.': 'Choose an easy, medium, or hard case.',
+  'Выбери дело': 'Choose a case',
+  'У каждого дела своя история и улики.': 'Every case has its own story and evidence.',
+  'Выбери режим': 'Choose a mode',
+  'Расследуй один или собери команду.': 'Investigate solo or bring a team.',
+  'ПОДГОТОВКА К ДЕЛУ': 'CASE SETUP',
+  'Перед началом': 'Before you start',
+  'Затем — расследование': 'Then investigate',
+  'Выбери зацепку': 'Choose a lead',
+  'Начни с одного из трёх направлений.': 'Start with one of three leads.',
+  'Допроси людей': 'Interview people',
+  'Поговори со свидетелями и подозреваемыми.': 'Talk to witnesses and suspects.',
+  'Изучи улики': 'Examine the evidence',
+  'Сопоставь материалы и показания.': 'Compare the evidence with testimony.',
+  'Предъяви обвинение': 'Make an accusation',
+  'Выбери виновного и обоснуй свою версию.': 'Choose the culprit and explain your theory.',
+  'Журнал обновлений': 'Updates',
+  'ЖУРНАЛ ПРОЕКТА': 'PROJECT UPDATES',
+  'Что нового?': 'What’s new?',
+  'Изменения, добавленные по ходу создания игры.':
+    'A record of changes made while building the game.',
+};

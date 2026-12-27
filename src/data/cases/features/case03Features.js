@@ -1,0 +1,118 @@
+// Map, timeline, and review data for case-03.
+export const case03Features = {
+  timeline: [
+    { id: 'setup', time: '19:30', source: 'testimony', personId: 'nina', topicIndex: 1 },
+    { id: 'lights', time: '19:41', source: 'evidence', evidenceId: 'schedule' },
+    { id: 'photo', time: '19:42', source: 'evidence', evidenceId: 'photo' },
+    { id: 'route', time: '19:43', source: 'evidence', evidenceId: 'corridor' },
+    { id: 'frame', time: '19:44', source: 'evidence', evidenceId: 'case' },
+    { id: 'access', time: '19:44', source: 'evidence', evidenceId: 'keys' },
+    { id: 'found', time: 'После вечера', source: 'evidence', evidenceId: 'bag' },
+  ],
+  map: {
+    title: 'Городская галерея',
+    rooms: [
+      {
+        id: 'restoration',
+        name: 'Реставрационная',
+        x: 18,
+        y: 20,
+        plan: { x: 55, y: 70, w: 255, h: 215 },
+        description: 'Мастерская для осмотра и упаковки картин.',
+        personIds: ['eva'],
+        evidenceIds: ['bag', 'keys'],
+      },
+      {
+        id: 'hall',
+        name: 'Выставочный зал',
+        x: 50,
+        y: 20,
+        plan: { x: 310, y: 70, w: 400, h: 215 },
+        description: 'Основной зал, где висела картина «Синий сад».',
+        personIds: ['nina', 'roman', 'polina', 'vlad'],
+        evidenceIds: ['case', 'photo', 'schedule'],
+      },
+      {
+        id: 'office',
+        name: 'Кабинет куратора',
+        x: 82,
+        y: 20,
+        plan: { x: 710, y: 70, w: 235, h: 215 },
+        description: 'Кабинет рядом с восточной стеной зала.',
+        personIds: ['lev'],
+        evidenceIds: ['bag', 'keys'],
+      },
+      {
+        id: 'corridor',
+        name: 'Служебный коридор',
+        x: 50,
+        y: 48,
+        plan: { x: 55, y: 285, w: 890, h: 100 },
+        description: 'Соединяет зал, мастерскую и комнаты персонала.',
+        personIds: ['tamara'],
+        evidenceIds: ['corridor'],
+        planType: 'corridor',
+      },
+      {
+        id: 'power',
+        name: 'Электрощитовая',
+        x: 25,
+        y: 78,
+        plan: { x: 55, y: 385, w: 405, h: 235 },
+        description: 'Пульт управления освещением галереи.',
+        personIds: ['igor'],
+        evidenceIds: ['schedule'],
+      },
+      {
+        id: 'security',
+        name: 'Пост охраны',
+        x: 75,
+        y: 78,
+        plan: { x: 460, y: 385, w: 485, h: 235 },
+        description: 'Пост видеонаблюдения и хранения тележки.',
+        personIds: ['denis'],
+        evidenceIds: ['schedule', 'bag'],
+      },
+    ],
+    paths: [
+      ['restoration', 'corridor'],
+      ['hall', 'corridor'],
+      ['office', 'corridor'],
+      ['power', 'corridor'],
+      ['security', 'corridor'],
+    ],
+  },
+  review: {
+    easy: {
+      keyEvidence: ['case', 'schedule', 'photo', 'corridor', 'bag'],
+      falseLeads: ['Коллекционер делал предложение о покупке, но на снимке он оставался в зале.'],
+      connections: [
+        ['evidence-schedule', 'testimony-igor-0'],
+        ['evidence-photo', 'testimony-polina-0'],
+        ['evidence-bag', 'evidence-corridor'],
+      ],
+    },
+    normal: {
+      keyEvidence: ['schedule', 'keys', 'photo', 'corridor', 'bag'],
+      falseLeads: [
+        'Ева осматривала раму, но доступ к плану света и тайник указывают на кабинет куратора.',
+      ],
+      connections: [
+        ['evidence-schedule', 'testimony-lev-1'],
+        ['evidence-photo', 'testimony-polina-0'],
+        ['evidence-bag', 'evidence-corridor'],
+      ],
+    },
+    hard: {
+      keyEvidence: ['case', 'schedule', 'keys', 'photo', 'bag'],
+      falseLeads: [
+        'Куратор мог менять план мероприятия, но следы смазки и журнал камер ведут к охране.',
+      ],
+      connections: [
+        ['evidence-schedule', 'testimony-denis-0'],
+        ['evidence-photo', 'testimony-polina-0'],
+        ['evidence-case', 'evidence-bag'],
+      ],
+    },
+  },
+};

@@ -389,21 +389,8 @@
   background: #26342c;
   color: #eee9da;
 }
-.app-root[data-theme='dark'] .modal-evidence-copy > p,
-.app-root[data-theme='dark'] .notebook-modal > p,
 .app-root[data-theme='dark'] .modal-footer {
   color: #a4aa9d;
-}
-.app-root[data-theme='dark'] .clue-insight {
-  background: #26342c;
-}
-.app-root[data-theme='dark'] .clue-insight p {
-  color: #d0d2c8;
-}
-.app-root[data-theme='dark'] .notebook-modal textarea {
-  background: #101614;
-  border-color: #465248;
-  color: #eae8de;
 }
 .app-root[data-theme='dark'] .modal-footer {
   border-color: var(--theme-border);

@@ -6,7 +6,7 @@ import AdminPage from './pages/AdminPage.jsx';
 import { playableCase } from './lib/caseDocuments.js';
 import { loadPublished } from './services/caseService.js';
 import EventTimeline from './features/investigation/EventTimeline.jsx';
-import CaseMap, { TreasureMapIcon } from './features/investigation/CaseMap.jsx';
+import CaseMap from './features/investigation/CaseMap.jsx';
 import InvestigationBoard from './features/investigation/InvestigationBoard.jsx';
 import HomePage from './pages/HomePage.jsx';
 import DifficultyPage from './pages/DifficultyPage.jsx';
@@ -20,14 +20,16 @@ import InterviewsPage from './pages/InterviewsPage.jsx';
 import EvidencePage from './pages/EvidencePage.jsx';
 import ResultPage from './pages/ResultPage.jsx';
 import Avatar from './components/Avatar.jsx';
-import AdminEntry from './components/AdminEntry.jsx';
 import CursorEffect from './components/CursorEffect.jsx';
-import WinterEffects, { WinterPullSwitch } from './components/WinterDecorations.jsx';
+import WinterEffects from './components/WinterDecorations.jsx';
 import UpdatesInbox from './components/UpdatesInbox.jsx';
 import Icon from './components/Icon.jsx';
+import SiteHeader from './components/SiteHeader.jsx';
+import ProgressTrack from './components/ProgressTrack.jsx';
 import PlayerAccount, { usePlayerAccount } from './components/PlayerAccount.jsx';
 import PlayerRanking from './components/PlayerRanking.jsx';
 import NotebookModal from './components/NotebookModal.jsx';
+import EvidenceModal from './components/EvidenceModal.jsx';
 import {
   finishPlayerAttempt,
   getPlayerResults,
@@ -1046,304 +1048,51 @@ function App() {
     });
 
   const header = (light = false) => (
-    <header
-      ref={headerRef}
-      className={`site-header${light ? ' site-header-light' : ''}`}
-    >
-      <div className="brand-group">
-        <button
-          className="brand"
-          onClick={() =>
-            preview
-              ? returnToEditor()
-              : playMode === 'team' && teamRoom
-                ? leaveRoom()
-                : setScreen('home')
-          }
-          aria-label={t('На главную')}
-        >
-          <span className="brand-mark">
-            Д
-            {winterDecor && (
-              <span
-                className="winter-hat"
-                aria-hidden="true"
-              >
-                <span className="winter-hat-crown" />
-                <span className="winter-hat-band" />
-                <span className="winter-hat-pom" />
-              </span>
-            )}
-          </span>
-          <span>
-            {t('ДЕДЕКТИВ')}
-            <span className="brand-dot">.</span>
-            <small>{t('БЮРО НЕРАСКРЫТЫХ ДЕЛ')}</small>
-            {winterDecor && (
-              <span
-                className="brand-snow-trim"
-                aria-hidden="true"
-              />
-            )}
-          </span>
-        </button>
-        <WinterPullSwitch
-          enabled={winterDecor}
-          onToggle={toggleWinterDecor}
-          t={t}
-        />
-      </div>
-      <div className="mobile-header-actions">
-        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
-          <span className="mobile-clock">
-            <Icon
-              name="clock"
-              size={14}
-            />{' '}
-            {formattedTime}
-          </span>
-        )}
-        <button
-          className="mobile-menu-toggle"
-          aria-label={t(mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню')}
-          aria-expanded={mobileMenuOpen}
-          aria-controls="header-actions"
-          onClick={() => setMobileMenuOpen((open) => !open)}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path d="M3 6h18M3 12h18M3 18h18" />
-          </svg>
-        </button>
-      </div>
-      <div
-        id="header-actions"
-        className={`header-right${mobileMenuOpen ? ' mobile-menu-open' : ''}`}
-        onClick={(event) => {
-          if (event.target.closest('button')) setMobileMenuOpen(false);
-        }}
-      >
-        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
-          <div className="timer-pill">
-            <span className="pulse-dot" /> {formattedTime}{' '}
-            <span className="timer-label">{t('ВРЕМЯ ДЕЛА')}</span>
-          </div>
-        )}
-        {playMode === 'team' && teamRoom?.room?.status === 'playing' && (
-          <div className="team-status-pill">
-            {t('КОМАНДА')} · {teamMembers.length}
-          </div>
-        )}
-        {['home', 'cases'].includes(screen) && (
-          <button
-            className="star-total-button"
-            onClick={() => {
-              setStarsView('personal');
-              setShowStars(true);
-            }}
-            aria-label={`${t('Мои звёзды')}: ${totalStars}`}
-            title={t('Мои звёзды и рейтинг')}
-          >
-            <Icon
-              name="star"
-              size={14}
-            />
-            <b>{totalStars}</b>
-          </button>
-        )}
-        {screen === 'home' && (
-          <button
-            className="account-header-button"
-            onClick={() => setShowAccount(true)}
-          >
-            {account.nickname || t('Аккаунт')}
-          </button>
-        )}
-        {screen === 'home' && (
-          <button
-            className="updates-header-btn"
-            data-menu-label={t('Журнал обновлений')}
-            onClick={() => setShowUpdates(true)}
-            aria-label={t('Журнал обновлений')}
-            title={t('Журнал обновлений')}
-          >
-            <Icon
-              name="mail"
-              size={19}
-            />
-          </button>
-        )}
-        {screen === 'home' && (
-          <AdminEntry
-            onClick={() => setScreen('admin')}
-            label={t('Редактор дел')}
-          />
-        )}
-        {preview && (
-          <button
-            className="pause-button"
-            onClick={returnToEditor}
-          >
-            <Icon name="arrow-left" /> Редактор
-          </button>
-        )}
-        <button
-          className={`font-size-toggle${largeText ? ' active' : ''}`}
-          onClick={() =>
-            setLargeText((value) => {
-              const next = !value;
-              try {
-                localStorage.setItem('dedektiv-large-text', String(next));
-              } catch {
-                /* Optional preference. */
-              }
-              return next;
-            })
-          }
-          aria-pressed={largeText}
-          data-menu-label={t('Текст')}
-          aria-label={t(largeText ? 'Обычный размер текста' : 'Увеличить размер текста')}
-          title={t(largeText ? 'Обычный размер текста' : 'Увеличить размер текста')}
-        >
-          <Icon
-            name="type"
-            size={18}
-          />
-        </button>
-        <button
-          className="language-toggle"
-          data-menu-label={t('Язык')}
-          onClick={() => setLanguage(language === 'ru' ? 'en' : 'ru')}
-          aria-label="Change language"
-          title="RU / EN"
-        >
-          {language.toUpperCase()}
-        </button>
-        <button
-          className="theme-toggle"
-          onClick={toggleTheme}
-          aria-label={`${t('Включить')} ${t(theme === 'dark' ? 'светлую' : 'тёмную')} ${t('тему')}`}
-          title={`${t('Включить')} ${t(theme === 'dark' ? 'светлую' : 'тёмную')} ${t('тему')}`}
-        >
-          <Icon
-            name={theme === 'dark' ? 'sun' : 'moon'}
-            size={15}
-          />
-          <small>{t(theme === 'dark' ? 'Светлая' : 'Тёмная')}</small>
-        </button>
-        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
-          <button
-            className="notebook-header-btn"
-            onClick={() => setShowNotebook(true)}
-          >
-            <Icon
-              name="notebook"
-              size={16}
-            />{' '}
-            <span>{t('Блокнот')}</span>
-          </button>
-        )}
-        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
-          <button
-            className="board-header-btn"
-            onClick={() => {
-              setShowNotebook(false);
-              setShowEvidence(false);
-              setBoardShareMessage('');
-              setShowBoard(true);
-            }}
-          >
-            <Icon
-              name="network"
-              size={16}
-            />{' '}
-            <span>{t('Доска')}</span>
-          </button>
-        )}
-        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
-          <button
-            className="feature-header-btn"
-            onClick={() => {
-              setShowTimeline(true);
-              setShowMap(false);
-            }}
-            aria-label={`${t('Открыть хронологию')}`}
-            title={t('Хронология')}
-          >
-            <Icon
-              name="clock"
-              size={16}
-            />{' '}
-            <span>{t('Хронология')}</span>
-          </button>
-        )}
-        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
-          <button
-            className="feature-header-btn map-header-btn"
-            onClick={() => {
-              setShowMap(true);
-              setShowTimeline(false);
-            }}
-            aria-label={t('Открыть карту места происшествия')}
-            title={t('Карта места')}
-          >
-            <TreasureMapIcon />
-            <span>{t('Карта')}</span>
-          </button>
-        )}
-        <button
-          className="header-link"
-          onClick={() =>
-            preview
-              ? returnToEditor()
-              : playMode === 'team' && teamRoom
-                ? leaveRoom()
-                : setScreen('home')
-          }
-        >
-          {t('Главная')}
-        </button>
-        {['scene', 'interviews', 'evidence', 'accusation'].includes(screen) && (
-          <button
-            className="pause-button"
-            disabled={playMode === 'team' && !teamIsLeader}
-            onClick={() => changeTeamPause(true)}
-          >
-            <Icon
-              name="pause"
-              size={16}
-            />{' '}
-            <span>{t('Пауза')}</span>
-          </button>
-        )}
-      </div>
-    </header>
+    <SiteHeader
+      light={light}
+      headerRef={headerRef}
+      preview={preview}
+      returnToEditor={returnToEditor}
+      playMode={playMode}
+      teamRoom={teamRoom}
+      leaveRoom={leaveRoom}
+      setScreen={setScreen}
+      t={t}
+      winterDecor={winterDecor}
+      toggleWinterDecor={toggleWinterDecor}
+      screen={screen}
+      formattedTime={formattedTime}
+      mobileMenuOpen={mobileMenuOpen}
+      setMobileMenuOpen={setMobileMenuOpen}
+      teamMembers={teamMembers}
+      setStarsView={setStarsView}
+      setShowStars={setShowStars}
+      totalStars={totalStars}
+      account={account}
+      setShowAccount={setShowAccount}
+      setShowUpdates={setShowUpdates}
+      setLargeText={setLargeText}
+      setLanguage={setLanguage}
+      language={language}
+      largeText={largeText}
+      toggleTheme={toggleTheme}
+      theme={theme}
+      setShowNotebook={setShowNotebook}
+      setShowEvidence={setShowEvidence}
+      setBoardShareMessage={setBoardShareMessage}
+      setShowBoard={setShowBoard}
+      setShowTimeline={setShowTimeline}
+      setShowMap={setShowMap}
+      teamIsLeader={teamIsLeader}
+      changeTeamPause={changeTeamPause}
+    />
   );
 
   const progress = (active) => (
-    <div className="progress-track">
-      {[
-        ['scene', t('Осмотр')],
-        ['interviews', t('Допросы')],
-        ['evidence', t('Улики')],
-        ['accusation', t('Обвинение')],
-      ].map(([id, label], index) => {
-        const reached =
-          ['scene', 'interviews', 'evidence', 'accusation', 'result'].indexOf(active) >=
-          ['scene', 'interviews', 'evidence', 'accusation', 'result'].indexOf(id);
-        return (
-          <div
-            className={`progress-step${active === id ? ' current' : ''}${reached ? ' reached' : ''}`}
-            key={id}
-          >
-            <span className="progress-number">{index + 1}</span>
-            <span>{label}</span>
-          </div>
-        );
-      })}
-    </div>
+    <ProgressTrack
+      active={active}
+      t={t}
+    />
   );
 
   const personCard = (person) => (
@@ -1816,114 +1565,13 @@ function App() {
       );
     if (showEvidence && activeClue)
       return (
-        <div
-          className="modal-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeEvidence(false);
-          }}
-        >
-          <section
-            className="modal-card evidence-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="evidence-title"
-          >
-            <button
-              className="modal-close"
-              onClick={() => closeEvidence(false)}
-              aria-label={t('Закрыть')}
-            >
-              <Icon name="x" />
-            </button>
-            <div className={`modal-evidence-art evidence-visual-${activeClue.id}`}>
-              {activeClue.imageUrl ? (
-                <img
-                  className="clue-image"
-                  src={activeClue.imageUrl}
-                  alt={activeClue.title}
-                />
-              ) : activeClue.id.startsWith('clue') ? (
-                <div className="generic-clue-art">
-                  <span>{activeClue.icon}</span>
-                  <small>{t(activeClue.title)}</small>
-                </div>
-              ) : activeClue.id === 'photo' ? (
-                <div className="photo-large">
-                  <div className="photo-darkroom">
-                    <span className="photo-case">✦</span>
-                    <span className={`photo-person photo-person-${difficulty}`}>
-                      <i />
-                      <b />
-                      <b />
-                    </span>
-                  </div>
-                  <div className={`photo-magnifier photo-magnifier-${difficulty}`}>
-                    <span>{t('ФРАГМЕНТ ОДЕЖДЫ')}</span>
-                    <i />
-                    <i />
-                  </div>
-                </div>
-              ) : activeClue.id === 'schedule' ? (
-                <div className="schedule-card">
-                  <span>{t(activeClue.title).toUpperCase()}</span>
-                  <div>
-                    <i />
-                    <b />
-                    <i />
-                  </div>
-                  <small>{t(activeClue.time)}</small>
-                </div>
-              ) : activeClue.id === 'keys' ? (
-                <div className="document-card">
-                  <span>{t(activeClue.title).toUpperCase()}</span>
-                  <b>{t('ЖУРНАЛ ДОСТУПА')}</b>
-                  <small>{t(activeClue.summary)}</small>
-                </div>
-              ) : activeClue.id === 'case' ? (
-                <div className="glass-box glass-box-large">
-                  <span>✦</span>
-                </div>
-              ) : activeClue.id === 'corridor' ? (
-                <div className="wheel-tracks tracks-large">
-                  <i />
-                  <i />
-                </div>
-              ) : (
-                <div className={`bag-shape bag-large bag-shape-${difficulty}`}>
-                  <span>01</span>
-                </div>
-              )}
-            </div>
-            <div className="modal-evidence-copy">
-              <span className="section-kicker">
-                {t(activeClue.type).toUpperCase()} · {t(activeClue.time)}
-              </span>
-              <h2 id="evidence-title">{t(activeClue.title)}</h2>
-              <p>{t(activeClue.details)}</p>
-              {difficulty === 'easy' && (
-                <div className="clue-insight insight-visible">
-                  <span>{t('НАБЛЮДЕНИЕ')}</span>
-                  <p>{t(activeClue.conclusion)}</p>
-                </div>
-              )}
-              {difficulty === 'easy' && (
-                <span className="easy-assist">{t('ДЕТАЛЬ ВЫДЕЛЕНА ДЛЯ ЛЁГКОГО УРОВНЯ')}</span>
-              )}
-            </div>
-            <div className="modal-footer">
-              <span>
-                {t(studied.includes(activeClue.id) ? 'Улика изучена' : 'Запиши улику в материалы')}
-              </span>
-              <button
-                className="button button-dark"
-                onClick={() => closeEvidence(true)}
-              >
-                {t(studied.includes(activeClue.id) ? 'Закрыть' : 'Записать в материалы')}{' '}
-                <Icon name="arrow-right" />
-              </button>
-            </div>
-          </section>
-        </div>
+        <EvidenceModal
+          activeClue={activeClue}
+          difficulty={difficulty}
+          studied={studied}
+          onClose={closeEvidence}
+          t={t}
+        />
       );
     return null;
   };
