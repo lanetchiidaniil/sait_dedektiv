@@ -131,7 +131,7 @@
   .site-header .header-right > button {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
     gap: 8px;
     width: 100%;
     max-width: none;
@@ -144,7 +144,7 @@
     color: inherit;
     font-size: 14px;
     letter-spacing: normal;
-    text-align: left;
+    text-align: center;
     opacity: 1;
     overflow-wrap: anywhere;
   }
