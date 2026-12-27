@@ -448,80 +448,83 @@ export default function InvestigationBoard({
         </header>
         <div className="board-layout">
           <aside className="board-materials">
-            <div className="board-side-heading">
-              <span>{t('МАТЕРИАЛЫ')}</span>
-              <small>{t('Открытые')}</small>
+            <div className="board-side-heading board-materials-heading">
+              <span>{t('ОТКРЫТЫЕ МАТЕРИАЛЫ')}</span>
             </div>
-            {shelfItems.length === 0 ? (
-              <p className="board-empty-tray">
-                {t(
-                  onBoard
-                    ? 'Участник пока не разместил карточки на доске.'
-                    : 'Изучи улику или открой показание — они появятся здесь.',
-                )}
-              </p>
-            ) : (
-              shelfItems.map((item) => {
-                const added = onBoard || currentMaterialIds.has(item.id);
-                return (
-                  <button
-                    key={item.id}
-                    className={`board-material-tile${added ? ' added' : ''}`}
-                    draggable={!added && !onBoard}
-                    onDragStart={(event) => event.dataTransfer.setData('text/material-id', item.id)}
-                    onClick={() => addMaterial(item)}
-                    disabled={added || onBoard}
-                  >
-                    <span className="board-material-icon">
-                      {item.type === 'Заметка на доске' ? (
-                        <Icon
-                          name="file-pen"
-                          size={15}
-                        />
-                      ) : (
-                        item.icon || (item.type === 'Показание' ? '“' : '✦')
-                      )}
-                    </span>
-                    <span>
-                      <small>{t(item.type)}</small>
-                      <b>{t(item.title)}</b>
-                    </span>
-                    <span className="board-add-mark">{added ? '✓' : '+'}</span>
-                  </button>
-                );
-              })
-            )}
-            {!onBoard && (
-              <button
-                className="board-add-note"
-                onClick={() => setNoteOpen((value) => !value)}
-              >
-                ＋ {t('Добавить заметку')}
-              </button>
-            )}
-            {noteOpen && (
-              <div className="board-note-form">
-                <input
-                  value={noteTitleDraft}
-                  onChange={(event) => setNoteTitleDraft(event.target.value)}
-                  placeholder={t('Название заметки')}
-                  aria-label={t('Название заметки')}
-                  autoFocus
-                />
-                <textarea
-                  value={noteDraft}
-                  onChange={(event) => setNoteDraft(event.target.value)}
-                  placeholder={t('Содержание заметки…')}
-                  aria-label={t('Содержание заметки')}
-                />
+            <div className="board-materials-scroll">
+              {shelfItems.length === 0 ? (
+                <p className="board-empty-tray">
+                  {t(
+                    onBoard
+                      ? 'Участник пока не разместил карточки на доске.'
+                      : 'Изучи улику или открой показание — они появятся здесь.',
+                  )}
+                </p>
+              ) : (
+                shelfItems.map((item) => {
+                  const added = onBoard || currentMaterialIds.has(item.id);
+                  return (
+                    <button
+                      key={item.id}
+                      className={`board-material-tile${added ? ' added' : ''}`}
+                      draggable={!added && !onBoard}
+                      onDragStart={(event) =>
+                        event.dataTransfer.setData('text/material-id', item.id)
+                      }
+                      onClick={() => addMaterial(item)}
+                      disabled={added || onBoard}
+                    >
+                      <span className="board-material-icon">
+                        {item.type === 'Заметка на доске' ? (
+                          <Icon
+                            name="file-pen"
+                            size={15}
+                          />
+                        ) : (
+                          item.icon || (item.type === 'Показание' ? '“' : '✦')
+                        )}
+                      </span>
+                      <span>
+                        <small>{t(item.type)}</small>
+                        <b>{t(item.title)}</b>
+                      </span>
+                      <span className="board-add-mark">{added ? '✓' : '+'}</span>
+                    </button>
+                  );
+                })
+              )}
+              {!onBoard && (
                 <button
-                  onClick={addNote}
-                  disabled={!noteTitleDraft.trim() || !noteDraft.trim()}
+                  className="board-add-note"
+                  onClick={() => setNoteOpen((value) => !value)}
                 >
-                  {t('Прикрепить к доске')}
+                  ＋ {t('Добавить заметку')}
                 </button>
-              </div>
-            )}
+              )}
+              {noteOpen && (
+                <div className="board-note-form">
+                  <input
+                    value={noteTitleDraft}
+                    onChange={(event) => setNoteTitleDraft(event.target.value)}
+                    placeholder={t('Название заметки')}
+                    aria-label={t('Название заметки')}
+                    autoFocus
+                  />
+                  <textarea
+                    value={noteDraft}
+                    onChange={(event) => setNoteDraft(event.target.value)}
+                    placeholder={t('Содержание заметки…')}
+                    aria-label={t('Содержание заметки')}
+                  />
+                  <button
+                    onClick={addNote}
+                    disabled={!noteTitleDraft.trim() || !noteDraft.trim()}
+                  >
+                    {t('Прикрепить к доске')}
+                  </button>
+                </div>
+              )}
+            </div>
           </aside>
 
           <div
@@ -711,7 +714,9 @@ export default function InvestigationBoard({
             <div className="board-side-heading">
               <div className="board-tools-heading-copy">
                 <span>{t(mobileToolsView === 'links' ? 'СВЯЗИ НА ДОСКЕ' : 'НИТКИ')}</span>
-                <small>{t(mobileToolsView === 'links' ? 'Созданные связи' : 'Выбери цвет')}</small>
+                <small>
+                  {t(mobileToolsView === 'links' ? 'Созданные связи' : 'Выбери цвет нитки')}
+                </small>
               </div>
               <button
                 type="button"

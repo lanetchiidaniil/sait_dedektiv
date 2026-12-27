@@ -98,6 +98,10 @@
   background: #f5f2e9;
   border: 1px solid #d8d2c4;
 }
+.board-materials {
+  display: flex;
+  flex-direction: column;
+}
 .board-side-heading {
   display: flex;
   flex-direction: column;
@@ -116,6 +120,11 @@
 .board-side-heading small {
   font-size: 10px;
   color: #999587;
+}
+.board-materials-scroll {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 .board-material-tile {
   width: 100%;
@@ -587,27 +596,39 @@
   .board-materials {
     order: 0;
     display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 6px;
-    overflow: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    overflow: hidden;
     padding: 8px;
   }
   .board-materials > .board-side-heading {
-    position: sticky;
-    left: 0;
-    z-index: 8;
-    flex: 0 0 88px;
-    min-width: 88px;
-    height: 100%;
-    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 0;
+    width: 100%;
+    justify-content: flex-start;
     align-items: flex-start;
-    margin: 0;
-    padding: 0 4px;
+    margin: 0 0 5px;
+    padding: 0 2px;
     background: #f5f2e9;
-    box-shadow: 7px 0 10px -8px #34372f99;
+  }
+  .board-materials-heading > span {
+    white-space: nowrap;
+  }
+  .board-materials-scroll {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
   }
   .board-material-tile {
+    flex: 0 0 160px;
     width: 160px;
     min-width: 160px;
     min-height: 62px;
@@ -616,13 +637,13 @@
     grid-template-columns: 25px minmax(0, 1fr) 10px;
   }
   .board-add-note {
+    flex: 0 0 120px;
     min-width: 120px;
     width: 120px;
     margin: 4px 0;
   }
   .board-note-form {
-    position: sticky;
-    right: 0;
+    flex: 0 0 190px;
     min-width: 190px;
     margin: 0;
     background: #f5f2e9;
@@ -670,6 +691,26 @@
     min-width: 0;
     flex-direction: column;
     gap: 3px;
+  }
+  .board-tools-heading-copy > span,
+  .board-tools-heading-copy > small {
+    display: block;
+    line-height: 1.3;
+  }
+  .board-history-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+    margin: 2px 0 4px;
+  }
+  .board-history-actions button {
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 4px;
+    white-space: nowrap;
+    overflow-wrap: normal;
   }
   .board-mobile-links-toggle {
     display: inline-flex;

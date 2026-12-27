@@ -1598,8 +1598,7 @@ textarea:focus-visible {
   background: #24322b;
   position: relative;
   overflow: hidden;
-  display: grid;
-  place-items: center;
+  display: block;
   color: #d7bf7d;
 }
 .evidence-visual:after {
@@ -1610,6 +1609,10 @@ textarea:focus-visible {
   pointer-events: none;
 }
 .evidence-visual-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   font: 35px var(--serif);
   opacity: 0.7;
 }
@@ -1624,6 +1627,10 @@ textarea:focus-visible {
   background: radial-gradient(ellipse at center, #596958, #28382f 65%, #1b2520);
 }
 .glass-box {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   width: 66px;
   height: 54px;
   border: 1px solid #d9c88e;
@@ -1632,7 +1639,6 @@ textarea:focus-visible {
   color: #ddc678;
   font-size: 25px;
   box-shadow: 0 0 22px #d6b56c3d;
-  position: relative;
 }
 .glass-box:before {
   content: '';
@@ -1671,9 +1677,12 @@ textarea:focus-visible {
   background: #34352d;
 }
 .key-shape {
+  position: absolute;
+  left: 50%;
+  top: 50%;
   font-size: 44px;
   color: #d4bc7f;
-  transform: rotate(-25deg);
+  transform: translate(-50%, -50%) rotate(-25deg);
 }
 .evidence-visual-photo {
   background: linear-gradient(135deg, #334438, #17211d);
@@ -1749,11 +1758,14 @@ textarea:focus-visible {
   background: linear-gradient(145deg, #30392d, #17211d);
 }
 .bag-shape {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) skewY(-7deg);
   width: 82px;
   height: 68px;
   border: 1px solid #b1a070;
   background: #25342a;
-  transform: skewY(-7deg);
   display: grid;
   place-items: center;
   color: #c7b37c;
@@ -3145,8 +3157,9 @@ textarea:focus-visible {
   }
   .people-list {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    max-height: 250px;
+    grid-template-columns: minmax(0, 1fr);
+    max-height: min(34vh, 280px);
+    overflow-x: hidden;
   }
   .person-card {
     gap: 7px;
@@ -3194,6 +3207,7 @@ textarea:focus-visible {
   }
   .person-card-copy small {
     font-size: 8px;
+    overflow-wrap: anywhere;
   }
   .people-panel-note {
     padding: 10px;
@@ -3266,7 +3280,7 @@ textarea:focus-visible {
     min-width: 0;
   }
   .evidence-visual {
-    display: grid;
+    display: block;
     height: 96px;
     min-height: 96px;
     margin: 0;

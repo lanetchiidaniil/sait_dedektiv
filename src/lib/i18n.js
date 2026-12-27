@@ -527,6 +527,7 @@ const dictionary = {
     'ТОЛЬКО ПРОСМОТР': 'VIEW ONLY',
     'Закрыть доску': 'Close board',
     МАТЕРИАЛЫ: 'MATERIALS',
+    'ОТКРЫТЫЕ МАТЕРИАЛЫ': 'OPEN MATERIALS',
     Открытые: 'Unlocked',
     'Участник пока не разместил карточки на доске.':
       'This player has not placed any cards on the board yet.',
@@ -548,6 +549,7 @@ const dictionary = {
     'Убрать карточку': 'Remove card',
     НИТКИ: 'THREADS',
     'Выбери цвет': 'Choose a color',
+    'Выбери цвет нитки': 'Choose a thread color',
     'Цвет нити': 'Thread color',
     нить: 'thread',
     'Отменить (Ctrl/⌘ Z)': 'Undo (Ctrl/⌘ Z)',

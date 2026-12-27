@@ -69,9 +69,7 @@ export default function InterviewsPage({
               <small> / {witnesses.length}</small>
             </b>
             <span>
-              {t('СВИДЕТЕЛЕЙ')}
-              <br />
-              {t('ОПРОШЕНО')}
+              {t('СВИДЕТЕЛЕЙ')} {t('ОПРОШЕНО')}
             </span>
           </div>
         </div>
