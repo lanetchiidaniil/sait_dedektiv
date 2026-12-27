@@ -756,6 +756,19 @@
     grid-template-columns: 28px minmax(0, 1fr);
   }
 }
+@media (max-width: 700px) {
+  .app-root[data-text-size='large'] .evidence-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-root[data-text-size='large'] .evidence-card-copy {
+    overflow-wrap: anywhere;
+  }
+  .app-root[data-text-size='large'] .evidence-card h3,
+  .app-root[data-text-size='large'] .evidence-card p,
+  .app-root[data-text-size='large'] .evidence-card-bottom > span {
+    overflow-wrap: anywhere;
+  }
+}
 .app-root[data-text-size='large'] .floating-hint b {
   font-size: 16px !important;
   line-height: 1.35 !important;
