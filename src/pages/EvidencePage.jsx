@@ -21,7 +21,7 @@ export default function EvidencePage({
       {header(true)}
       <main className="game-page">
         {progress('evidence')}
-        <div className="game-title-row">
+        <div className="game-title-row evidence-title-row">
           <div>
             <div className="eyebrow dark-eyebrow">{t('ЭТАП 03 · АНАЛИЗ')}</div>
             <h1 className="game-heading">{t('Улики не лгут.')}</h1>

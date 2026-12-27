@@ -580,8 +580,9 @@
     border: 0;
   }
   .board-topbar {
-    height: 64px;
-    flex-basis: 64px;
+    height: auto;
+    min-height: 64px;
+    flex-basis: auto;
     padding: 0 15px;
   }
   .board-topbar h2 {
@@ -618,6 +619,7 @@
   }
   .board-materials-scroll {
     display: flex;
+    flex-direction: row;
     flex: 1 1 auto;
     align-items: flex-start;
     gap: 6px;
@@ -636,6 +638,16 @@
     margin: 4px 0;
     padding: 7px;
     grid-template-columns: 25px minmax(0, 1fr) 10px;
+  }
+  .app-root[data-text-size='large'] .board-topbar {
+    min-height: 76px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .app-root[data-text-size='large'] .board-topbar .section-kicker {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    letter-spacing: 0.08em;
   }
   .board-add-note {
     flex: 0 0 120px;

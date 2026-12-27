@@ -301,8 +301,13 @@
 }
 .app-root[data-theme='dark'] .question-button,
 .app-root[data-theme='dark'] .evidence-card-copy {
-  background: #19231e;
   color: #eae8de;
+}
+.app-root[data-theme='dark'] .question-button {
+  background: #19231e;
+}
+.app-root[data-theme='dark'] .evidence-card-copy {
+  background: transparent;
 }
 .app-root[data-theme='dark'] .question-button:hover,
 .app-root[data-theme='dark'] .question-button.asked {

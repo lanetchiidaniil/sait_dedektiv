@@ -72,6 +72,16 @@ export default function InvestigationBoard({
   const toastTimerRef = useRef(null);
   const [historyTick, setHistoryTick] = useState(0);
   const saveTimerRef = useRef(null);
+  const closeBoard = () => {
+    if (!viewingBoard) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(boardRef.current));
+      } catch {
+        /* Local saving is optional. */
+      }
+    }
+    onClose();
+  };
 
   useEffect(() => {
     const nextBoard = readBoard(storageKey);
@@ -117,7 +127,7 @@ export default function InvestigationBoard({
         else if (threadNoteId) setThreadNoteId(null);
         else if (viewingBoard) setViewingBoard(null);
         else if (threadStart) setThreadStart(null);
-        else onClose();
+        else closeBoard();
         return;
       }
       if (viewingBoard || !(event.ctrlKey || event.metaKey)) return;
@@ -134,7 +144,7 @@ export default function InvestigationBoard({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose, threadStart, viewingBoard, confirmClear, threadNoteId]);
+  }, [open, onClose, threadStart, viewingBoard, confirmClear, threadNoteId, storageKey]);
 
   useEffect(() => () => window.clearTimeout(toastTimerRef.current), []);
 
@@ -412,7 +422,7 @@ export default function InvestigationBoard({
     <div
       className="board-backdrop"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) closeBoard();
       }}
     >
       <section
@@ -440,7 +450,7 @@ export default function InvestigationBoard({
           {viewingBoard && <span className="board-readonly-label">{t('ТОЛЬКО ПРОСМОТР')}</span>}
           <button
             className="modal-close board-close"
-            onClick={onClose}
+            onClick={closeBoard}
             aria-label={t('Закрыть доску')}
           >
             <Icon name="x" />

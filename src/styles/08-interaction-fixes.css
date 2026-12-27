@@ -815,6 +815,54 @@
   pointer-events: auto;
   touch-action: manipulation;
 }
+
+@media (max-width: 700px) {
+  .interviews-title-row > div:first-child,
+  .evidence-title-row > div:first-child {
+    width: 100%;
+    text-align: center;
+  }
+
+  .interviews-title-row > div:first-child .eyebrow,
+  .evidence-title-row > div:first-child .eyebrow {
+    justify-content: center;
+  }
+
+  .evidence-title-row {
+    flex-wrap: wrap;
+  }
+
+  .evidence-title-row .interview-counter {
+    width: 100%;
+    flex: 1 1 100%;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 0 0;
+    border: 0;
+    border-top: 1px solid var(--paper-line);
+  }
+
+  .evidence-title-row .interview-counter > span br {
+    display: none;
+  }
+
+  .evidence-card-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: start;
+    gap: 4px;
+  }
+
+  .evidence-card-top > span:first-child {
+    min-width: 0;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+
+  .evidence-card-top > span:last-child {
+    white-space: nowrap;
+  }
+}
 .updates-header-btn {
   position: relative;
   width: 34px;
