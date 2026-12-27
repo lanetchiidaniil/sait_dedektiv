@@ -50,11 +50,13 @@ export function WinterPullSwitch({ enabled, onToggle, t }) {
         startY.current = null;
         setPullDistance(0);
       }}
-      onClick={() => {
+      onClick={(event) => {
         if (suppressClick.current) {
           suppressClick.current = false;
           return;
         }
+        // Pointer users pull the cord; keyboard users can activate the button.
+        if (event.detail !== 0) return;
         setPullDistance(38);
         onToggle();
         releaseAfterBeat();
