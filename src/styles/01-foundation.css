@@ -2532,14 +2532,12 @@ textarea:focus-visible {
 .modal-evidence-copy {
   padding: 37px 32px 22px;
 }
-.modal-evidence-copy h2,
-.notebook-modal h2 {
+.modal-evidence-copy h2 {
   font: 29px var(--serif);
   font-weight: 500;
   margin: 8px 0 12px;
 }
-.modal-evidence-copy > p,
-.notebook-modal > p {
+.modal-evidence-copy > p {
   font-size: 11px;
   line-height: 1.7;
   color: #676c62;
@@ -2719,24 +2717,6 @@ textarea:focus-visible {
   font-size: 8px;
   padding-bottom: 5px;
   border-bottom: 1px solid #d0ccbe;
-}
-.notebook-modal {
-  width: min(100%, 560px);
-  padding: 36px;
-}
-.notebook-modal textarea {
-  width: 100%;
-  min-height: 210px;
-  resize: vertical;
-  background: #fbfaf5;
-  border: 1px solid #d5d1c5;
-  padding: 14px;
-  font: 13px/1.7 var(--serif);
-  color: #30372f;
-}
-.notebook-modal .modal-footer {
-  padding: 14px 0 0;
-  margin-top: 12px;
 }
 .pause-card {
   width: min(100%, 440px);
@@ -3329,9 +3309,6 @@ textarea:focus-visible {
   .modal-footer .button {
     width: 100%;
     justify-content: space-between;
-  }
-  .notebook-modal {
-    padding: 28px 19px;
   }
   .result-wrap {
     padding: 43px 19px;

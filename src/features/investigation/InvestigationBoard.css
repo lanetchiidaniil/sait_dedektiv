@@ -1,4 +1,4 @@
-/* Доска расследования, карточки материалов, нити и адаптивность. */
+/* Investigation board: desktop and shared layout. */
 .board-header-btn {
   border: 1px solid #c9c5b9;
   background: transparent;
@@ -534,6 +534,7 @@
   color: #57574c;
   font-size: 9px;
 }
+/* Tablet and mobile overrides. Keep these after the desktop rules above. */
 @media (max-width: 900px) {
   .board-backdrop {
     padding: 10px;
