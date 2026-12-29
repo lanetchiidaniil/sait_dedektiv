@@ -153,6 +153,14 @@ export default makeStory({
         'Кира удерживала профессора против его воли, требуя отказаться от критики. Его показание и её записка ' +
         'подтверждают связь.~Kira held the professor against his will to demand a withdrawal of criticism. ' +
         'His account and her note connect her to it.',
+      solutionDetails:
+        'После выступления Кира назначила профессору отдельную встречу и настояла, чтобы он остался, хотя он ' +
+        'просил закончить разговор. В своей записке она поставила окончание встречи в зависимость от отказа ' +
+        'от публичной критики форума. Журнал встречи, обращение со стойки и показание профессора ' +
+        'подтверждают время, условие и то, что он не соглашался оставаться.~After the talk, Kira arranged a ' +
+        'private meeting and insisted the professor stay even though he asked to end it. Her note made the ' +
+        'meeting’s end conditional on withdrawing his public criticism of the forum. The meeting log, ' +
+        'reception message, and the professor’s account establish the timing, condition, and lack of consent.',
       charge:
         'Кира удерживала профессора, добиваясь отказа от критики.~Kira held the professor to force him to withdraw criticism.',
       testimony: `
@@ -204,6 +212,14 @@ export default makeStory({
         'Роман удерживал профессора до согласия поддержать спонсора. Запись встречи и показание профессора ' +
         'подтверждают это.~Roman held the professor until he would endorse the sponsor. The meeting record ' +
         'and the professor’s account establish this.',
+      solutionDetails:
+        'Роман сам запросил встречу после выступления и записал её под своим именем. Во время разговора он ' +
+        'не позволял профессору уйти, пока тот не согласится поддержать позицию спонсора. Запись ' +
+        'присутствия подтверждает, что они были вдвоём, а записка Романа и сообщение со стойки ' +
+        'подтверждают условие и просьбу профессора закончить встречу.~Roman requested the meeting after the ' +
+        'talk and entered it in the log under his name. During the conversation, he would not let the professor ' +
+        'leave until he agreed to support the sponsor. The attendance record confirms they were together, ' +
+        'while Roman’s note and the reception message confirm the condition and the professor’s request to end it.',
       charge:
         'Роман удерживал профессора ради поддержки спонсора.~Roman held the professor to obtain support for the sponsor.',
       testimony: `
@@ -254,6 +270,14 @@ export default makeStory({
         'Ирина удерживала профессора, требуя согласия на публикацию. Записка встречи и показание профессора ' +
         'подтверждают её действия.~Irina held the professor to demand publication consent. The meeting note ' +
         'and the professor’s account establish her actions.',
+      solutionDetails:
+        'Ирина попросила обсудить с профессором спорный текст и сама внесла встречу в журнал. Когда он ' +
+        'попытался уйти, она продолжила удерживать его и требовала согласия на публикацию. Профессор ' +
+        'передал просьбу закончить разговор через стойку; записка Ирины и запись присутствия связывают ' +
+        'условие и встречу с ней.~Irina asked the professor to discuss a disputed text and entered the ' +
+        'meeting in the log herself. When he tried to leave, she kept him there and demanded consent to ' +
+        'publish it. The professor sent a request to end the conversation through reception; Irina’s note and ' +
+        'the attendance record connect the condition and meeting to her.',
       charge:
         'Ирина удерживала профессора ради согласия на публикацию.~Irina held the professor to obtain publication consent.',
       testimony: `
@@ -262,18 +286,18 @@ export default makeStory({
         Я записала встречу по запросу Ирины.~I logged the meeting at Irina’s request.
         Профессор передал со стойки просьбу закончить встречу.
           ~The professor sent a request through reception to end the meeting.
-        Человек в фиолетовом жакете с жёлтой папкой не отпускал меня без согласия на публикацию.
-          ~The person in a purple jacket with a yellow folder would not let me leave without publication consent.`,
+        Человек, с которым я обсуждал текст, не отпускал меня без согласия на публикацию.
+          ~The person I discussed the text with would not let me leave without publication consent.`,
       alibis: `
         Я регистрировала запрос встречи.~I registered the meeting request.
         Я обсуждал программу спонсора.~I discussed the sponsor’s program.
         Я обсуждала с профессором текст.~I discussed the text with the professor.
         Я проверял комнаты.~I checked the rooms.`,
       clues: `
-        Профессор описал человека в фиолетовом жакете с жёлтой папкой, не дававшего ему уйти.
-          ~The professor described someone in a purple jacket with a yellow folder who prevented him from leaving.
-          |Описание совпадает с одеждой Ирины.
-          ~The description matches Irina’s clothing.
+        Профессор сообщил, что собеседник не отпускал его без согласия на публикацию.
+          ~The professor said his conversation partner would not let him leave without publication consent.
+          |Условие нужно сопоставить с журналом встречи и запиской.
+          ~The condition must be compared with the meeting log and note.
         Программа отмечает конец выступления до встречи.
           ~The schedule places the talk before the meeting.
           |Период совпадает с показанием.

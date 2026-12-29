@@ -32,8 +32,8 @@ export default makeStory({
       |Зелёная куртка, серые брюки и резиновые сапоги.
       ~Green jacket, grey trousers and rubber boots.
       |0
-      |Я готовлю стойла и отмечаю выдачу недоуздков.
-      ~I prepare stalls and log halter use.
+      |Я готовлю стойла и отмечаю, кому выдали щётки и поводья.
+      ~I prepare the stalls and note who received brushes and lead ropes.
     Денис Волков
       ~Denis Volkov
       |Тренер разминки
@@ -148,6 +148,13 @@ export default makeStory({
         'Максим без согласия владельца увёл Искру и потребовал снять его с финала перед возвращением. ' +
         'Ветеринар нашёл жеребца и записку.~Maxim took Sparks without the owner’s consent and demanded ' +
         'withdrawal from the final before returning him. The vet found the horse and the note.',
+      solutionDetails:
+        'До своей очереди Максим вывел Искру с разминки и провёл его по служебному маршруту в отдыховое ' +
+        'стойло. Там он оставил карточку с условием: владелец должен снять жеребца с финала, прежде чем ' +
+        'Максим вернёт его. Следы подтверждают маршрут, а карточка — требование.~Before his turn, Maxim ' +
+        'took Sparks from warm-up through the service route to a rest stall. He left a card saying the owner ' +
+        'had to withdraw the stallion from the final before he would return him. The tracks support the route, ' +
+        'and the card establishes the demand.',
       charge:
         'Максим увёл Искру и потребовал снять его с финала ради возвращения.~Maxim took Sparks and demanded withdrawal from the final before returning him.',
       testimony: `
@@ -200,6 +207,14 @@ export default makeStory({
         'Вера без согласия владельца распорядилась увести Искру и потребовала подписать исправленное ' +
         'расписание перед возвращением жеребца.~Vera ordered Sparks taken without the owner’s consent and ' +
         'demanded a signed revised schedule before his return.',
+      solutionDetails:
+        'После двойной записи в очереди Вера распорядилась перевести Искру из выставочного стойла в ' +
+        'отдыховое и подписала лист перемещения без согласования судей. Затем она оставила карточку с ' +
+        'условием вернуть жеребца после подписи под исправленным расписанием. Подпись, маршрут и карточка ' +
+        'показывают, что это был намеренный перевод, а не ошибка персонала.~After Sparks was listed twice ' +
+        'in the warm-up queue, Vera ordered him moved from the show stall to a rest stall and signed the ' +
+        'transfer sheet without the judges’ approval. She then left a card making his return conditional on ' +
+        'signing the revised schedule. The signature, route, and card show this was deliberate, not a staff mistake.',
       charge:
         'Вера распорядилась увести Искру и поставила условием возвращения подпись под расписанием.~Vera ' +
         'ordered Sparks taken and made his return conditional on a signed schedule.',
@@ -252,12 +267,22 @@ export default makeStory({
         'Антон увёл Искру без согласия владельца и потребовал утвердить исправленное назначение стойла перед ' +
         'возвращением жеребца.~Anton took Sparks without the owner’s consent and demanded approval of the ' +
         'corrected stall assignment before returning him.',
+      solutionDetails:
+        'В 18:04 Антон обнаружил двойное назначение стойла и исправил запись под кодом С-2. Вместо того ' +
+        'чтобы сообщить об ошибке владельцу, он перевёл Искру через служебный проход в отдыховое стойло и ' +
+        'оставил карточку: жеребца вернут после утверждения исправленного назначения. Код в листе и на ' +
+        'карточке, а также маршрут подтверждают последовательность действий. Снимок не позволяет опознать ' +
+        'человека по одежде.~At 18:04, Anton found a duplicate stall assignment and corrected the record ' +
+        'under code C-2. Instead of telling the owner about the error, he moved Sparks through the service ' +
+        'passage to a rest stall and left a card requiring approval of the corrected assignment before the ' +
+        'stallion’s return. The matching code and route support the sequence. The image does not identify ' +
+        'the person by clothing.',
       charge:
         'Антон увёл Искру и потребовал утвердить исправление до его возвращения.~Anton took Sparks and ' +
         'demanded approval of the correction before returning him.',
       testimony: `
-        У прохода стоял человек с жёлтой нашивкой на зелёной куртке.
-          ~A person in a green jacket with a yellow patch was by the passage.
+        У прохода стоял человек, но в темноте свидетель не смог разобрать его лицо и одежду.
+          ~A person was by the passage, but the witness could not make out their face or clothing in the dark.
         Искра в тот момент не выходил на разминку.~Sparks was not due to warm up then.
         В журнале два назначения одного стойла.~The log has two assignments for the same stall.
         Антон привёл Искру в отдыховое стойло. На карточке было условие возвращения — утвердить исправление.
@@ -280,10 +305,10 @@ export default makeStory({
           ~The sheet has two assignments; the correction bears code C-2.
           |Код нужно сверить со списком бейджей.
           ~The code can be checked against the badge list.
-        На кадре видна жёлтая нашивка на зелёной куртке.
-          ~The still shows a yellow patch on a green jacket.
-          |Нашивка соответствует куртке Антона.
-          ~The patch matches Anton’s jacket.
+        Кадр показывает фигуру у прохода, но не позволяет разобрать лицо или одежду.
+          ~The still shows a figure by the passage, but the face and clothing cannot be made out.
+          |Кадр подтверждает маршрут, но не опознаёт человека.
+          ~The still supports the route but does not identify the person.
         Отметка прохода указывает на путь к отдыховым стойлам.
           ~The passage log points toward the rest stalls.
           |Маршрут совпадает с показанием ветеринара.

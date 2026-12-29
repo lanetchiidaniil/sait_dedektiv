@@ -140,6 +140,13 @@ export default makeStory({
         'Анна передала управляющему письмо с требованием денег как служебную записку. Её сопроводительная ' +
         'запись связывает её с письмом.~Anna passed the demand letter to the manager as an office note. Her ' +
         'accompanying record connects her to it.',
+      solutionDetails:
+        'Анна вложила требование денег в обычный пакет бумаг для управляющего и передала его до смены ' +
+        'дежурства. В письме она угрожала раскрыть переписку, а её пометка на копии показывает, что она ' +
+        'знала о содержимом конверта. Журнал передачи исключает версию о случайной путанице при смене.~' +
+        'Anna placed the demand for money in an ordinary packet for the manager and passed it before the ' +
+        'duty shift changed. The letter threatened to expose correspondence, and her note on the copy shows ' +
+        'she knew what the envelope contained. The handover log rules out an accidental mix-up during the shift.',
       charge:
         'Анна передала требование денег с угрозой раскрытия переписки.~Anna delivered the demand for money with a threat to disclose correspondence.',
       testimony: `
@@ -188,6 +195,13 @@ export default makeStory({
         'Борис передал письмо при смене дежурства. Запись смены и его записка связывают его с ' +
         'требованием.~Boris delivered the letter during the shift change. The shift record and his note ' +
         'connect him to the demand.',
+      solutionDetails:
+        'Борис принёс конверт на стойку, когда принимал дежурство, и оформил его как служебную записку. ' +
+        'Досрочная смена дала ему возможность передать письмо незаметно; копия и его собственная записка ' +
+        'содержат то же требование денег. Почтовый журнал подтверждает, что конверт не пришёл извне.~' +
+        'Boris brought the envelope to reception while taking over the shift and filed it as an office note. ' +
+        'The early handover gave him a chance to pass it unnoticed; the copy and his own note contain the ' +
+        'same demand for money. The mail log confirms the envelope did not arrive from outside.',
       charge:
         'Борис передал требование денег во время смены дежурства.~Boris delivered the demand during the shift change.',
       testimony: `
@@ -236,6 +250,13 @@ export default makeStory({
         'Лада передала письмо вместе с материалами бюллетеня. Сопроводительная записка связывает требование с ' +
         'её спором об оплате.~Lada sent the letter with newsletter materials. The note connects the demand to ' +
         'her payment dispute.',
+      solutionDetails:
+        'Лада вложила письмо с требованием оплаты в пачку бюллетеня в копировальной и отправила её через ' +
+        'служебный коридор. Опись показывает, что письмо шло вместе с выпуском, а её сопроводительная ' +
+        'записка связывает сумму требования со спором об оплате этого выпуска.~Lada put the payment demand ' +
+        'inside the newsletter batch at the copy room and sent it through the service corridor. The inventory ' +
+        'shows the letter travelled with the issue, and her cover note links the demanded amount to the payment ' +
+        'dispute over that issue.',
       charge:
         'Лада передала письмо с угрозой, добиваясь оплаты выпуска.~Lada sent the threatening letter to force payment for the issue.',
       testimony: `
@@ -262,10 +283,10 @@ export default makeStory({
           ~The copy log places the letter in Lada’s batch.
           |Письмо сопровождало материалы редактора.
           ~The letter accompanied the editor’s materials.
-        У стойки видели фиолетовый жакет с серебряным значком.
-          ~A purple jacket with a silver pin was seen at reception.
-          |Описание совпадает с одеждой Лады.
-          ~The description matches Lada’s clothes.
+        Кадр у стойки показывает передачу пачки, но не позволяет различить лицо или одежду.
+          ~The reception image shows a packet being handed over but does not reveal a face or clothing.
+          |Снимок подтверждает передачу, но не опознаёт отправителя.
+          ~The image confirms a handover but does not identify the sender.
         Конверт прошёл из копировальной через служебный коридор.
           ~The envelope went from the copy room through the staff corridor.
           |Маршрут совпадает с передачей бюллетеня.

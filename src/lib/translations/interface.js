@@ -344,6 +344,7 @@ export const interfaceTranslations = {
     'Choose a suspect and explain how they committed the crime.',
   'ПОПЫТКА 01': 'ATTEMPT 01',
   'ПОПЫТКА 02': 'ATTEMPT 02',
+  'ПОПЫТКА 03': 'ATTEMPT 03',
   '· ИСПОЛЬЗОВАНА': '· USED',
   '· ДОСТУПНА': '· AVAILABLE',
   ВЫБРАН: 'SELECTED',

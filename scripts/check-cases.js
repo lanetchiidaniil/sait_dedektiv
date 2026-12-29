@@ -8,6 +8,10 @@ const seen = new Map();
 for (const item of cases) {
   const document = fromBuiltIn(item, caseFeatures[item.id]);
   const errors = validateCase(document);
+  for (const level of levelIds) {
+    if (!document.data.caseVariants[level]?.solutionDetails?.trim())
+      errors.push(level + ' — отсутствует подробный разбор способа преступления.');
+  }
   if (Number(item.number) >= 5) {
     const variants = levelIds.map((level) => document.data.caseVariants[level]);
     if (new Set(variants.map((variant) => variant.culprit)).size !== levelIds.length) {
@@ -40,6 +44,7 @@ for (const item of cases) {
         ]),
         variants[index].motive,
         variants[index].solution,
+        variants[index].solutionDetails,
       ];
       for (const field of fields) {
         if (!field || !extraTranslations[field])

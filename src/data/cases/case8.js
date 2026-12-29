@@ -134,6 +134,13 @@ export default makeStory({
         'Марина включила в заявление отсутствующее оборудование. Подписанная опись и её пояснение показывают ' +
         'сознательное расхождение.~Marina included absent equipment in the claim. The signed inventory and ' +
         'her note show the deliberate discrepancy.',
+      solutionDetails:
+        'До протечки часть приборов уже вывезли, и Марина знала об этом: она сама попросила оставить старый ' +
+        'список. Затем она подписала заявление, где вывезенное оборудование указала как повреждённое. ' +
+        'Сменный журнал и подписанная опись показывают, что расхождение было сознательным.~Some equipment ' +
+        'had been removed before the leak, and Marina knew it: she asked to keep the old list. She then signed ' +
+        'a claim listing the removed equipment as damaged. The shift log and signed inventory show the ' +
+        'discrepancy was deliberate.',
       charge:
         'Марина подписала заведомо завышенное заявление ради выплаты.~Marina knowingly signed an inflated claim to obtain payment.',
       testimony: `
@@ -183,6 +190,14 @@ export default makeStory({
         'Юрий увеличил сумму заявления после осмотра. Его пояснение к ведомости не совпадает с подписанной ' +
         'описью.~Yuri increased the claim amount after inspection. His statement conflicts with the signed ' +
         'inventory.',
+      solutionDetails:
+        'После осмотра Юрий изменил итог в ведомости, хотя состав приборов остался прежним и снимки не ' +
+        'показывали нового ущерба. Он передал увеличенную сумму как окончательную. Его записка прямо ' +
+        'связывает поправку с недостачей, а ранняя и поздняя версии показывают, когда он изменил расчёт.~' +
+        'After the inspection, Yuri changed the total in the statement even though the equipment list stayed ' +
+        'the same and the photos showed no new damage. He submitted the higher amount as final. His note ' +
+        'directly links the adjustment to the shortfall, and the earlier and later versions show when he ' +
+        'changed the calculation.',
       charge:
         'Юрий изменил сумму заявления, чтобы скрыть недостачу.~Yuri changed the claim amount to conceal a shortfall.',
       testimony: `
@@ -232,6 +247,14 @@ export default makeStory({
         'Ольга представила списанные приборы как повреждённые. Лист выдачи и её записка показывают, что они ' +
         'были списаны раньше.~Olga presented retired equipment as damaged. The issue sheet and her note show ' +
         'it had been retired earlier.',
+      solutionDetails:
+        'Ольга составила перечень после протечки, но включила в него приборы, уже списанные со склада и ' +
+        'находившиеся вне зоны повреждения. Она знала их статус: подписала лист списания, а в записке ' +
+        'попросила вернуть эти позиции в заявление. План осмотра, история описи и её подпись показывают, ' +
+        'как она подготовила ложное требование.~Olga prepared the list after the leak but included equipment ' +
+        'already retired from storage and outside the damaged area. She knew its status: she signed the ' +
+        'retirement sheet and asked in a note to restore the items to the claim. The inspection plan, ' +
+        'inventory history, and her signature show how she prepared the false claim.',
       charge:
         'Ольга включила списанные приборы в перечень повреждённых.~Olga added retired equipment to the damaged-items list.',
       testimony: `

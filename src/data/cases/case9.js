@@ -145,6 +145,13 @@ export default makeStory({
         'Дарья утвердила изменённый отчёт, хотя получила верную сводку. Её пометка на листе согласования ' +
         'подтверждает намерение.~Darya approved the altered report despite receiving the correct summary. Her ' +
         'approval note establishes intent.',
+      solutionDetails:
+        'Дарья получила полную сводку продаж, но перед подписью утвердила отчёт с меньшим итогом. На листе ' +
+        'согласования она отметила исключение строки, поэтому пропуск не был случайной ошибкой при передаче ' +
+        'данных. Архивная версия, сводка и подпись показывают, где именно она изменила результат.~Darya ' +
+        'received the complete sales summary but approved a report with a lower total before signing. She ' +
+        'marked the row for exclusion on the approval sheet, so the omission was not an accidental transfer ' +
+        'error. The archive version, summary, and signature show where she changed the result.',
       charge:
         'Дарья сознательно утвердила ложный итог, чтобы скрыть результаты.~Darya knowingly approved a false total to conceal results.',
       testimony: `
@@ -193,6 +200,14 @@ export default makeStory({
         'Игорь изменил итог рабочей ведомости после сверки и передал его на подпись. Архивная версия и его ' +
         'пояснение показывают разницу.~Igor changed the working total after reconciliation and sent it for ' +
         'approval. The archive and his explanation reveal the difference.',
+      solutionDetails:
+        'После сверки Игорь изменил итог в рабочей ведомости, хотя исходная сводка уже содержала верные ' +
+        'данные. Он передал исправленный вариант директору как готовый результат. История правок фиксирует ' +
+        'его изменение до утверждения, а полная сводка доказывает, что он знал правильную сумму.~After ' +
+        'reconciliation, Igor changed the total in the working statement even though the source summary ' +
+        'already had the correct figures. He sent the altered version to the director as the final result. ' +
+        'The revision history records his change before approval, and the full summary shows he knew the ' +
+        'correct amount.',
       charge:
         'Игорь изменил итог ведомости, скрывая недостачу.~Igor changed the statement total to conceal a shortfall.',
       testimony: `
@@ -242,6 +257,13 @@ export default makeStory({
         'Светлана передала неполную аналитическую сводку как полную. Подписанная сводка и её пометка ' +
         'показывают исключённую строку.~Svetlana submitted an incomplete analytical summary as complete. The ' +
         'signed summary and her note identify the omitted row.',
+      solutionDetails:
+        'Светлана получила полную сводку до подготовки анализа, но удалила из своей версии строку продаж ' +
+        'своего отдела. Затем она передала неполный файл как окончательный. Подписанная сводка сохранила ' +
+        'строку, а история исправлений и её пометка подтверждают, что она убрала её намеренно.~Svetlana ' +
+        'received the complete summary before preparing the analysis but removed the sales row for her ' +
+        'department from her version. She then submitted the incomplete file as final. The signed summary ' +
+        'preserved the row, while the revision history and her note confirm the omission was intentional.',
       charge:
         'Светлана сознательно исключила строку продаж из сводки.~Svetlana knowingly omitted a sales row from the summary.',
       testimony: `

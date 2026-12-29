@@ -144,6 +144,13 @@ export default makeStory({
         'Мила подменила зарегистрированную заявку версией знакомого. Архивная копия сохранила исходную ' +
         'запись.~Mila substituted the registered entry with her acquaintance’s version. The archive retained ' +
         'the original.',
+      solutionDetails:
+        'После приёма заявок Мила обновила регистрационный список и внесла туда версию проекта своего ' +
+        'знакомого. Жюри получило уже изменённые данные и оценило заявку под новым названием. Квитанция и ' +
+        'архивная копия сохранили исходное название и подпись автора, поэтому подмену удалось обнаружить.~After ' +
+        'entries were received, Mila updated the registration list with her acquaintance’s version of the ' +
+        'project. The jury received the altered information and scored the entry under its new title. The ' +
+        'receipt and archive copy preserved the original title and author’s signature, revealing the substitution.',
       charge:
         'Мила намеренно заменила заявку на этапе регистрации.~Mila deliberately replaced the entry during registration.',
       testimony: `
@@ -193,6 +200,13 @@ export default makeStory({
         'Глеб изменил итоговый протокол после заседания жюри. Подписанная копия сохранила первоначальные ' +
         'оценки.~Gleb changed the final minutes after the jury meeting. The signed copy retained the original ' +
         'scores.',
+      solutionDetails:
+        'После заседания Глеб получил итоговый лист, свёл результаты и заменил сумму в версии для объявления, ' +
+        'чтобы победил проект его партнёра. Подписанный протокол и архивная копия сохранили прежние оценки; ' +
+        'журнал выдачи подтверждает, что именно Глеб забрал итоговый лист.~After the jury meeting, Gleb ' +
+        'collected the final sheet, compiled the results, and changed the total in the announcement copy so ' +
+        'his partner’s project would win. The signed minutes and archive copy preserve the original scores, ' +
+        'and the checkout log shows Gleb took the final sheet.',
       charge:
         'Глеб заменил итоговый протокол ради партнёра.~Gleb replaced the final minutes to favour his partner.',
       testimony: `
@@ -241,6 +255,14 @@ export default makeStory({
         'Алла выдала редакторский черновик за авторскую заявку. Архивная версия и лист выдачи показывают ' +
         'замену.~Alla passed an editorial draft off as the author’s entry. The archive version and checkout ' +
         'sheet show the substitution.',
+      solutionDetails:
+        'До заседания Алла забрала из архива редакторский черновик под кодом Р-4 и передала его вместо ' +
+        'принятого авторского текста. Жюри оценивало уже подменённую версию, а ведущая объявила её название. ' +
+        'Квитанция приёма и архивный экземпляр сохранили исходный текст и подпись автора; лист выдачи ' +
+        'связывает черновик с Аллой.~Before the meeting, Alla collected the editorial draft marked R-4 from ' +
+        'the archive and submitted it in place of the accepted author’s text. The jury scored the substituted ' +
+        'version, and the host announced its title. The intake receipt and archive copy preserve the original ' +
+        'text and author’s signature; the checkout sheet links the draft to Alla.',
       charge:
         'Алла подменила авторскую заявку редакторским черновиком.~Alla substituted an editorial draft for the author’s entry.',
       testimony: `
@@ -252,7 +274,7 @@ export default makeStory({
           ~Alla collected the draft before judging; I kept the original.`,
       alibis: `
         Я зарегистрировала оригинал без изменений.~I registered the original unchanged.
-        Я проверял оценки, а не тексты.~I checked scores, not texts.
+        Я сверял оценки в кабинете жюри и оставался там до передачи протокола.~I checked scores in the jury room and stayed there until I handed over the minutes.
         Я готовила редакторский вариант в архиве.~I prepared an editorial version in the archive.
         Я помогал участнику перед выходом.~I helped the entrant before going on stage.`,
       clues: `
@@ -268,10 +290,10 @@ export default makeStory({
           ~The original title appears in the intake log.
           |Подмена случилась после приёма.
           ~The substitution happened after intake.
-        У архива виден фиолетовый жакет с жёлтым блокнотом.
-          ~The image shows a purple jacket and yellow notebook by the archive.
-          |Эти вещи были у Аллы.
-          ~Alla wore and carried those items.
+        Кадр показывает передачу папки у архива, но лица и одежду разобрать нельзя.
+          ~The image shows a folder being handed over by the archive, but the face and clothing are unclear.
+          |Кадр подтверждает передачу черновика, но не опознаёт человека.
+          ~The image confirms a draft was handed over but does not identify the person.
         В листе выдачи код Р-4 стоит рядом с редакторской копией.
           ~The checkout sheet pairs code R-4 with the editorial copy.
           |Код связывает получателя с черновиком.

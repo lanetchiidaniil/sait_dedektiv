@@ -157,6 +157,7 @@ function App() {
   useEffect(() => setMobileMenuOpen(false), [screen]);
   const [selectedCaseId, setSelectedCaseId] = useState('case-01');
   const [difficulty, setDifficulty] = useState('normal');
+  const maxAccusationAttempts = difficulty === 'hard' ? 3 : 2;
   const [playMode, setPlayMode] = useState('solo');
   const [teamIntent, setTeamIntent] = useState('join');
   const [teamNickname, setTeamNickname] = useState(() => {
@@ -889,7 +890,7 @@ function App() {
           recordSuccessfulCase();
           setOutcome('success');
           setScreen('result');
-        } else if (nextAttempts >= 2) {
+        } else if (nextAttempts >= maxAccusationAttempts) {
           setOutcome('failure');
           setScreen('result');
         } else {
@@ -901,7 +902,7 @@ function App() {
         }
       }
     }
-  }, [teamRoom?.room?.shared_state?.decisions, attempts, caseVariant]);
+  }, [teamRoom?.room?.shared_state?.decisions, attempts, caseVariant, maxAccusationAttempts]);
 
   const choosePerson = (person) => {
     setSelectedPerson(person.id);
@@ -1002,7 +1003,7 @@ function App() {
       return;
     }
     setLastWrongAccused(accused === caseVariant.culprit ? '' : accused);
-    if (nextAttempts >= 2) {
+    if (nextAttempts >= maxAccusationAttempts) {
       setOutcome('failure');
       setAccusationError('');
       setScreen('result');
@@ -1772,6 +1773,7 @@ function App() {
         selectedCase={selectedCase}
         selectedDifficulty={selectedDifficulty}
         attempts={attempts}
+        maxAttempts={maxAccusationAttempts}
         suspects={suspects}
         revealedTopics={revealedTopics}
         lastWrongAccused={lastWrongAccused}

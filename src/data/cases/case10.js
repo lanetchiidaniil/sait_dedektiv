@@ -151,6 +151,13 @@ export default makeStory({
         'Рита утвердила ложное обоснование платежа, хотя получила ответ партнёра. Её указание на листе ' +
         'согласования подтверждает знание расхождения.~Rita approved a false explanation despite receiving ' +
         'the partner’s response. Her instruction on the approval sheet shows she knew of the discrepancy.',
+      solutionDetails:
+        'До подписи Рита получила ответ партнёра, где спорный платёж не подтверждался. Несмотря на это, она ' +
+        'оставила в отчёте отметку о подтверждённом платеже и утвердила его. Её указание на листе ' +
+        'согласования и ранняя версия отчёта показывают, что она знала о расхождении.~Before signing, Rita ' +
+        'received the partner’s response, which did not confirm the disputed payment. Despite that, she left ' +
+        'the report marked as confirmed and approved it. Her instruction on the approval sheet and the early ' +
+        'report version show she knew about the discrepancy.',
       charge:
         'Рита сознательно утвердила ложное объяснение платежа.~Rita knowingly approved a false payment explanation.',
       testimony: `
@@ -199,6 +206,14 @@ export default makeStory({
         'Олег заменил пояснение после проверки. Архивная версия и лист проверки показывают, что он знал об ' +
         'отсутствии подтверждения.~Oleg replaced the explanation after review. The archived version and ' +
         'review sheet show he knew confirmation was missing.',
+      solutionDetails:
+        'Олег получил ответ партнёра с отметкой о расхождении и подготовил пояснение к платежу. После ' +
+        'проверки он заменил предупреждение нейтральным текстом, чтобы неподтверждённый платёж прошёл ' +
+        'согласование. Архивная версия, реестр ответов и история отчёта фиксируют его доступ к ответу и ' +
+        'замену текста.~Oleg received the partner’s response marked with a discrepancy and prepared the ' +
+        'payment explanation. After review, he replaced the warning with neutral wording so the unconfirmed ' +
+        'payment would pass approval. The archived version, response register, and report history establish ' +
+        'his access to the response and the text replacement.',
       charge:
         'Олег заменил пояснение после предупреждения о расхождении.~Oleg replaced the explanation after being warned of the discrepancy.',
       testimony: `
@@ -247,6 +262,14 @@ export default makeStory({
         'Яна передала справку другого партнёра как подтверждение платежа. Ответ партнёра и её ' +
         'сопроводительная записка раскрывают подмену.~Yana submitted another partner’s statement as payment ' +
         'confirmation. The response and her note reveal the substitution.',
+      solutionDetails:
+        'Яна получила справку, относившуюся к другому партнёру, и приложила её к спорному платежу как ' +
+        'подтверждение. Затем она попросила перенести документ в нужное приложение, хотя исходное название ' +
+        'партнёра было известно заранее. Реестр, архивная справка и история отчёта показывают, что это была ' +
+        'сознательная подмена.~Yana received a statement belonging to a different partner and attached it ' +
+        'to the disputed payment as confirmation. She then requested that the document be moved into the ' +
+        'relevant attachment even though its original partner name was already known. The register, archived ' +
+        'statement, and report history show the substitution was deliberate.',
       charge:
         'Яна сознательно выдала чужую справку за подтверждение.~Yana knowingly presented another partner’s statement as confirmation.',
       testimony: `

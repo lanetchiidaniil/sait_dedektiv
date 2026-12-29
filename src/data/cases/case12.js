@@ -152,6 +152,14 @@ export default makeStory({
         'Наталья убила хозяина после спора о договоре. Её присутствие, показание гостьи и письмо хозяина ' +
         'подтверждают версию.~Natalya killed the owner after a dispute about the contract. Her presence, the ' +
         'guest’s account and the owner’s letter support the conclusion.',
+      solutionDetails:
+        'Наталья пришла к хозяину после ужина, поспорила с ним о расторжении договора и ушла после ' +
+        'нападения. Свидетельница видела её у кабинета, а врач установил, что смерть наступила во время ' +
+        'последней беседы. Письмо хозяина подтверждает, что договор действительно собирались расторгнуть ' +
+        'и требовать возврат денег.~Natalya met the owner after dinner, argued with him about ending the ' +
+        'contract, and left after the attack. A witness saw her by the study, and the doctor established that ' +
+        'the death occurred during the final conversation. The owner’s letter confirms that the contract was ' +
+        'to be ended and repayment demanded.',
       charge:
         'Наталья убила хозяина после спора о расторжении договора.~Natalya killed the owner after a dispute over ending the contract.',
       testimony: `
@@ -203,6 +211,14 @@ export default makeStory({
         'Дмитрий убил хозяина после разговора о недостаче. Запись беседы и письмо связывают Дмитрия с ' +
         'конфликтом.~Dmitry killed the owner after a conversation about the shortfall. The conversation ' +
         'record and letter connect Dmitry to the dispute.',
+      solutionDetails:
+        'После ужина Дмитрий остался с хозяином наедине для разговора о недостаче. Во время этой беседы ' +
+        'он напал на хозяина, а затем попытался представить встречу обычным завершением вечера. Свидетель ' +
+        'узнал его голос во время спора; лист беседы и письмо о недостаче подтверждают время и причину ' +
+        'конфликта.~After dinner, Dmitry stayed alone with the owner to discuss the shortfall. During that ' +
+        'conversation, he attacked him and then tried to make the meeting look like an ordinary end to the ' +
+        'evening. A witness recognized his voice during the dispute; the meeting sheet and the letter about ' +
+        'the shortfall confirm the timing and motive.',
       charge:
         'Дмитрий убил хозяина, чтобы скрыть недостачу.~Dmitry killed the owner to conceal the shortfall.',
       testimony: `
@@ -255,14 +271,24 @@ export default makeStory({
         'Валерия убила хозяина после разговора о пересмотре наследства. Показание гостьи и письмо ' +
         'подтверждают её присутствие и мотив.~Valeria killed the owner after a conversation about changing ' +
         'the inheritance. The guest’s account and letter support her presence and motive.',
+      solutionDetails:
+        'После ужина Валерия встретилась с хозяином, чтобы обсудить наследство. Во время разговора она ' +
+        'напала на него, а затем пыталась создать впечатление, что ждала беседы в столовой. Свидетельница ' +
+        'слышала спор и голос, похожий на голос Валерии, но не смогла надёжно опознать человека по одежде. ' +
+        'Лист встречи, журнал визитов и письмо о пересмотре наследства вместе связывают её с последней ' +
+        'беседой и мотивом.~After dinner, Valeria met the owner to discuss the inheritance. During the ' +
+        'conversation, she attacked him and then tried to make it appear that she had been waiting in the ' +
+        'dining room. A witness heard the argument and a voice resembling Valeria’s but could not reliably ' +
+        'identify anyone by clothing. The meeting sheet, visitor log, and letter about revising the inheritance ' +
+        'together connect her to the final conversation and motive.',
       charge:
         'Валерия убила хозяина из-за пересмотра наследства.~Valeria killed the owner over the inheritance change.',
       testimony: `
         Валерия попросила беседу с хозяином после ужина.~Valeria requested a conversation with the owner after dinner.
         Я видел Валерию в столовой до беседы, а не после неё.
           ~I saw Valeria in the dining room before the conversation, not after.
-        Я видела нападение человека в фиолетовом жакете и белом платке. Перед этим они спорили о наследстве.
-          ~I saw someone in a purple jacket and white scarf attack the owner. They had argued about the inheritance.
+        Я слышала спор о наследстве и голос, похожий на голос Валерии, но лица не видела.
+          ~I heard an argument about inheritance and a voice resembling Valeria’s, but did not see a face.
         Заключение указывает на убийство во время последней беседы.
           ~The report indicates homicide during the last conversation.`,
       alibis: `
@@ -283,21 +309,21 @@ export default makeStory({
           ~Valeria and the owner signed the conversation sheet.
           |Валерия участвовала в последней беседе.
           ~Valeria attended the last conversation.
-        Гостья описала фиолетовый жакет с белым платком.
-          ~The guest describes a purple jacket and white scarf.
-          |Описание соответствует одежде Валерии.
-          ~The description matches Valeria’s clothing.
-        Свидетель записал нападение человека в фиолетовом жакете и спор о наследстве.
-          ~The witness recorded the attack by someone in a purple jacket and the dispute over inheritance.
-          |Описание одежды связывает нападение с Валерией.
-          ~The clothing description connects the attack to Valeria.
+        Гостья слышала спор о наследстве, но не видела лица нападавшего.
+          ~The guest heard an argument about inheritance but did not see the attacker’s face.
+          |Одежда не даёт надёжного опознания.
+          ~Clothing does not provide a reliable identification.
+        В записи свидетель отметил похожий на голос Валерии голос, но не смог опознать человека уверенно.
+          ~The witness recorded a voice resembling Valeria’s but could not identify the person with certainty.
+          |Голос требует сопоставить запись встречи и мотив.
+          ~The voice must be compared with the meeting record and motive.
         Письмо хозяина сообщает о намерении пересмотреть наследство.
           ~The owner’s letter states his intention to revise the inheritance.
           |Письмо объясняет мотив Валерии.
           ~The letter explains Valeria’s motive.`,
       falseLead:
-        'Дмитрий готовил встречу, но запись беседы и описание одежды указывают на Валерию.~Dmitry prepared ' +
-        'the gathering, but the meeting record and clothing description point to Valeria.',
+        'Дмитрий готовил встречу, но запись беседы, голос и письмо о наследстве указывают на Валерию.~Dmitry prepared ' +
+        'the gathering, but the meeting record, voice clue, and inheritance letter point to Valeria.',
     },
   ],
 });

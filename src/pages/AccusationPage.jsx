@@ -8,6 +8,7 @@ export default function AccusationPage({
   selectedCase,
   selectedDifficulty,
   attempts,
+  maxAttempts = 2,
   suspects,
   revealedTopics,
   lastWrongAccused,
@@ -34,12 +35,19 @@ export default function AccusationPage({
           {t('Выбери подозреваемого и объясни, как он совершил преступление.')}
         </p>
         <div className="attempt-badges">
-          <span className={attempts === 0 ? 'attempt-active' : 'attempt-used'}>
-            {t('ПОПЫТКА 01')} {attempts > 0 ? t('· ИСПОЛЬЗОВАНА') : t('· ДОСТУПНА')}
-          </span>
-          <span className={attempts === 0 ? '' : 'attempt-active'}>
-            {t('ПОПЫТКА 02')} {attempts > 1 ? t('· ИСПОЛЬЗОВАНА') : t('· ДОСТУПНА')}
-          </span>
+          {Array.from({ length: maxAttempts }, (_, index) => {
+            const attempt = index + 1;
+            const used = attempts >= attempt;
+            return (
+              <span
+                className={used ? 'attempt-used' : attempts === index ? 'attempt-active' : ''}
+                key={attempt}
+              >
+                {t(`ПОПЫТКА ${String(attempt).padStart(2, '0')}`)}{' '}
+                {t(used ? '· ИСПОЛЬЗОВАНА' : '· ДОСТУПНА')}
+              </span>
+            );
+          })}
         </div>
         <div className="accusation-grid">
           {suspects.map((person) => (

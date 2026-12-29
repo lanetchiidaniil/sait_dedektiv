@@ -24,10 +24,10 @@ export const supplements = {
           ~The correction followed the double stall booking, not a queue change.
           |Проблема была в размещении.
           ~The problem was stall allocation.
-        В списке код С-2 и жёлтая нашивка закреплены за смотрителем Антоном.
-          ~The list assigns code C-2 and the yellow patch to stable manager Anton.
-          |Код и одежда независимо связывают Антона с переводом.
-          ~The code and clothing independently connect Anton to the move.`,
+        В журнале исправлений код С-2 связан с доступом к распределению стойл; запись подписана Антоном.
+          ~The correction log links code C-2 to stall allocation access; Anton signed the entry.
+          |Подпись связывает Антона с исправлением, а не только с местом происшествия.
+          ~The signature connects Anton to the correction, not merely to the scene.`,
     ],
   },
   6: {

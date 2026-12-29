@@ -235,16 +235,12 @@ export function makeStory(spec) {
           '” with testimony and other materials.',
       ),
     );
-    const explanation = visible.map((i) => clues[i].conclusion).join(' ');
-    translations[explanation] = visible
-      .map((i) => translations[clues[i].conclusion] || clues[i].conclusion)
-      .join(' ');
     caseVariants[level] = {
       culprit,
       reason,
       motive: L(v.motive),
       solution: L(v.solution),
-      solutionDetails: explanation,
+      solutionDetails: L(v.solutionDetails),
       hints,
       branchLeads,
       topics,
