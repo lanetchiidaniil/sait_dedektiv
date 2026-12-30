@@ -2,6 +2,7 @@ import { cases } from '../src/data/caseCatalog.js';
 import { caseFeatures } from '../src/data/caseFeatures.js';
 import { fromBuiltIn, validateCase, levelIds } from '../src/lib/caseDocuments.js';
 import { extraTranslations } from '../src/data/cases/extraCases.js';
+import { hardFollowups } from '../src/data/cases/hardFollowups.js';
 
 let failed = false;
 const seen = new Map();
@@ -11,6 +12,17 @@ for (const item of cases) {
   for (const level of levelIds) {
     if (!document.data.caseVariants[level]?.solutionDetails?.trim())
       errors.push(level + ' — отсутствует подробный разбор способа преступления.');
+  }
+  const hardFollowup = hardFollowups[item.id];
+  if (
+    !hardFollowup ||
+    !document.data.people.some((person) => person.id === hardFollowup.personId) ||
+    !hardFollowup.interview?.question?.ru ||
+    !hardFollowup.interview?.answer?.ru ||
+    !hardFollowup.evidence?.title?.ru ||
+    !hardFollowup.evidence?.details?.ru
+  ) {
+    errors.push('Для сложного уровня не настроены уточняющий допрос и дополнительный материал.');
   }
   if (Number(item.number) >= 5) {
     const variants = levelIds.map((level) => document.data.caseVariants[level]);

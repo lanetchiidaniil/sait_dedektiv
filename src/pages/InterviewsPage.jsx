@@ -7,6 +7,9 @@ export default function InterviewsPage({
   progress,
   interviewNote,
   caseVariant,
+  hardFollowup,
+  followupAnswered,
+  followupEvidenceStudied,
   branchChoice,
   activePerson,
   revealedTopics,
@@ -19,6 +22,8 @@ export default function InterviewsPage({
   personCard,
   setActivePeopleTab,
   setSelectedPerson,
+  setActiveEvidence,
+  setShowEvidence,
   setShowNotebook,
   playMode,
   launchVote,
@@ -27,6 +32,10 @@ export default function InterviewsPage({
   saveStatement,
   setScreen,
   allWitnessesInterviewed,
+  canProceedToEvidence,
+  strictInterviews,
+  interviewTopicCount,
+  interviewTopicTotal,
   t = (text) => text,
 }) {
   const branchLead = caseVariant.branchLeads?.[branchChoice];
@@ -73,6 +82,48 @@ export default function InterviewsPage({
             </span>
           </div>
         </div>
+        {hardFollowup && (
+          <div className="hard-followup-notice">
+            <div>
+              <span className="section-kicker">{t('НОВАЯ ЗАЦЕПКА')}</span>
+              <strong>{t('Первая версия не подтвердилась.')}</strong>
+              <p>
+                {t(
+                  'Следствие получило дополнительный материал и уточняющий вопрос. Перед новой попыткой изучи оба.',
+                )}
+              </p>
+              <small>
+                {t('Новый вопрос')}: {t(hardFollowup.interview.question)} · {t('Новый материал')}:{' '}
+                {t(hardFollowup.evidence.title)}
+              </small>
+              <small>
+                {t('Уточняющий вопрос')}: {followupAnswered ? '✓' : '○'} ·{' '}
+                {t('Дополнительный материал')}: {followupEvidenceStudied ? '✓' : '○'}
+              </small>
+            </div>
+            <div className="hard-followup-actions">
+              <button
+                className="button button-quiet"
+                onClick={() => {
+                  setActivePeopleTab(hardFollowup.personKind);
+                  setSelectedPerson(hardFollowup.personId);
+                }}
+              >
+                {t('Открыть уточняющий допрос')}
+              </button>
+              <button
+                className="button button-dark"
+                onClick={() => {
+                  setActiveEvidence(hardFollowup.evidence.id);
+                  setShowEvidence(true);
+                  setScreen('evidence');
+                }}
+              >
+                {t('Изучить новый материал')}
+              </button>
+            </div>
+          </div>
+        )}
         <div className="interview-layout">
           <aside className="people-panel">
             <div className="people-tabs">
@@ -153,7 +204,7 @@ export default function InterviewsPage({
                 return (
                   <button
                     key={topic.title}
-                    className={`question-button${asked ? ' asked' : ''}${selected ? ' selected' : ''}`}
+                    className={`question-button${asked ? ' asked' : ''}${selected ? ' selected' : ''}${hardFollowup && topic.title === hardFollowup.interview.question ? ' question-followup' : ''}`}
                     aria-pressed={selected}
                     onClick={() => {
                       if (asked) selectTopic(activePerson, index);
@@ -257,12 +308,14 @@ export default function InterviewsPage({
             </button>
             <button
               className="button button-dark"
-              disabled={!allWitnessesInterviewed}
+              disabled={!canProceedToEvidence}
               onClick={() => setScreen('evidence')}
             >
-              {allWitnessesInterviewed
+              {canProceedToEvidence
                 ? t('Перейти к уликам')
-                : `${t('Опросить свидетелей · ')}${interviewedWitnesses}/${witnesses.length}`}{' '}
+                : strictInterviews
+                  ? `${t('Темы допроса · ')}${interviewTopicCount}/${interviewTopicTotal}`
+                  : `${t('Опросить свидетелей · ')}${interviewedWitnesses}/${witnesses.length}`}{' '}
               <Icon name="arrow-right" />
             </button>
           </div>

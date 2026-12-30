@@ -32,7 +32,11 @@ export default function AccusationPage({
         <div className="eyebrow dark-eyebrow">{t('ФИНАЛЬНЫЙ ЭТАП · ВЕРСИЯ СЛЕДСТВИЯ')}</div>
         <h1 className="game-heading">{t('Назови виновного.')}</h1>
         <p className="page-lede">
-          {t('Выбери подозреваемого и объясни, как он совершил преступление.')}
+          {t(
+            selectedDifficulty.id === 'hard'
+              ? 'Сопоставь показания и материалы, затем выбери подозреваемого.'
+              : 'Выбери подозреваемого и объясни, как он совершил преступление.',
+          )}
         </p>
         <div className="attempt-badges">
           {Array.from({ length: maxAttempts }, (_, index) => {
@@ -73,7 +77,14 @@ export default function AccusationPage({
             </button>
           ))}
         </div>
-        {accused && (
+        {accused && selectedDifficulty.id === 'hard' && (
+          <div className="hard-accusation-note">
+            {t(
+              'На сложном уровне мотивы и готовые версии скрыты. Обоснуй выбор по изученным материалам.',
+            )}
+          </div>
+        )}
+        {accused && selectedDifficulty.id !== 'hard' && (
           <div className="reason-panel">
             <div className="reason-panel-heading">
               <span className="section-kicker">{t('МОТИВ И ВЕРСИЯ')}</span>

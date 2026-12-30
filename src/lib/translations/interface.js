@@ -192,6 +192,7 @@ export const interfaceTranslations = {
   '← К месту происшествия': '← Back to the scene',
   'Перейти к уликам': 'Continue to evidence',
   'Опросить свидетелей · ': 'Interview witnesses · ',
+  'Темы допроса · ': 'Interview topics · ',
   'ЭТАП 03 · АНАЛИЗ': 'STAGE 03 · ANALYSIS',
   'Улики не лгут.': 'The evidence does not lie.',
   'Изучи каждый материал, затем сопоставь его с показаниями и карточками персонажей.':
@@ -208,6 +209,26 @@ export const interfaceTranslations = {
   'Назови виновного.': 'Name the culprit.',
   'Выбери подозреваемого и объясни, как он совершил преступление.':
     'Choose a suspect and explain how they committed the crime.',
+  'Сопоставь показания и материалы, затем выбери подозреваемого.':
+    'Compare the testimony and evidence, then choose a suspect.',
+  'На сложном уровне мотивы и готовые версии скрыты. Обоснуй выбор по изученным материалам.':
+    'On hard difficulty, motives and ready-made theories are hidden. Base your choice on the evidence you studied.',
+  'НОВАЯ ЗАЦЕПКА': 'NEW LEAD',
+  'Первая версия не подтвердилась.': 'The first theory was not confirmed.',
+  'Следствие получило дополнительный материал и уточняющий вопрос. Перед новой попыткой изучи оба.':
+    'The investigation received new evidence and a follow-up question. Review both before your next attempt.',
+  'Новый вопрос': 'New question',
+  'Новый материал': 'New evidence',
+  'Открыть уточняющий допрос': 'Open the follow-up interview',
+  'Изучить новый материал': 'Study the new evidence',
+  'Уточняющий вопрос': 'Follow-up question',
+  'Дополнительный материал': 'Additional evidence',
+  'Перед следующей попыткой задай уточняющий вопрос и изучи новый материал.':
+    'Ask the follow-up question and study the new evidence before your next attempt.',
+  'На сложном уровне сначала задай все вопросы и изучи каждый материал.':
+    'On hard difficulty, ask every question and study every item before your first accusation.',
+  'Осталась последняя попытка. Перепроверь уточняющий ответ и дополнительный материал перед новым обвинением.':
+    'One attempt remains. Recheck the follow-up answer and new evidence before accusing again.',
   ВЫБРАН: 'SELECTED',
   ВЫБРАТЬ: 'CHOOSE',
   'МОТИВ И ВЕРСИЯ': 'MOTIVE AND THEORY',

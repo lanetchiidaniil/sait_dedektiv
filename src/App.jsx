@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { cases as builtInCases, difficulties } from './data/caseCatalog.js';
+import { hardFollowups } from './data/cases/hardFollowups.js';
 import { extraTranslations } from './data/cases/extraCases.js';
 import { caseFeatures as builtInFeatures } from './data/caseFeatures.js';
 import { playableCase } from './lib/caseDocuments.js';
@@ -270,16 +271,60 @@ function App() {
   const evidence = allEvidence.filter((item) => !item.levels || item.levels.includes(difficulty));
   const selectedDifficulty = difficulties.find((item) => item.id === difficulty) || difficulties[1];
   const caseVariant = caseVariants[difficulty];
-  const currentEvidence = evidence.map((item) => ({ ...item, ...caseVariant.evidence[item.id] }));
+  const followupDefinition =
+    difficulty === 'hard' && attempts > 0 ? hardFollowups[selectedCaseId] : null;
+  const localizeFollowup = (followup) => {
+    if (!followup) return null;
+    const localized = (value) => value?.[language] ?? value?.ru ?? value;
+    return {
+      ...followup,
+      personKind: people.find((person) => person.id === followup.personId)?.kind ?? 'witness',
+      interview: Object.fromEntries(
+        Object.entries(followup.interview).map(([key, value]) => [key, localized(value)]),
+      ),
+      evidence: Object.fromEntries(
+        Object.entries(followup.evidence).map(([key, value]) => [key, localized(value)]),
+      ),
+    };
+  };
+  const hardFollowup = localizeFollowup(followupDefinition);
+  const currentEvidence = [
+    ...evidence.map((item) => ({ ...item, ...caseVariant.evidence[item.id] })),
+    ...(hardFollowup ? [hardFollowup.evidence] : []),
+  ];
+  const personTopics = (person) => [
+    ...person.topics,
+    ...(hardFollowup?.personId === person.id ? [hardFollowup.interview] : []),
+  ];
   const vote = teamRoom?.room?.shared_state?.vote;
   const teamMembers = teamRoom?.members || [];
   const teamIsLeader = Boolean(teamRoom?.is_leader);
   const teamPaused = Boolean(teamRoom?.room?.shared_state?.paused);
-  const activePerson = people.find((person) => person.id === selectedPerson) || witnesses[0];
+  const activePersonBase = people.find((person) => person.id === selectedPerson) || witnesses[0];
+  const activePerson = { ...activePersonBase, topics: personTopics(activePersonBase) };
   const activeClue = currentEvidence.find((item) => item.id === activeEvidence);
   const interviewedWitnesses = witnesses.filter((person) => revealedTopics[person.id]).length;
   const allWitnessesInterviewed = interviewedWitnesses === witnesses.length;
-  const allEvidenceStudied = studied.length === evidence.length;
+  const allEvidenceStudied = currentEvidence.every((item) => studied.includes(item.id));
+  const interviewTopicTotal = people.reduce((total, person) => total + person.topics.length, 0);
+  const interviewTopicCount = people.reduce(
+    (total, person) =>
+      total +
+      person.topics.filter((_, index) => (revealedTopics[person.id] || []).includes(index)).length,
+    0,
+  );
+  const allInterviewTopicsAsked = interviewTopicCount === interviewTopicTotal;
+  const initialHardInvestigationComplete = allEvidenceStudied && allInterviewTopicsAsked;
+  const followupPerson =
+    hardFollowup && people.find((person) => person.id === hardFollowup.personId);
+  const followupTopicIndex = followupPerson?.topics.length ?? -1;
+  const followupAnswered = Boolean(
+    followupPerson && (revealedTopics[followupPerson.id] || []).includes(followupTopicIndex),
+  );
+  const followupEvidenceStudied = Boolean(
+    hardFollowup && studied.includes(hardFollowup.evidence.id),
+  );
+  const followupComplete = !hardFollowup || (followupAnswered && followupEvidenceStudied);
   const boardMaterials = [
     ...currentEvidence
       .filter((item) => studied.includes(item.id))
@@ -296,7 +341,7 @@ function App() {
     ...people.flatMap((person) =>
       (revealedTopics[person.id] || []).map((topicIndex) => {
         const topic = {
-          ...person.topics[topicIndex],
+          ...personTopics(person)[topicIndex],
           ...(caseVariant.topics?.[person.id]?.[topicIndex] || {}),
         };
         const branchLead = caseVariant.branchLeads?.[branchChoice];
@@ -333,7 +378,7 @@ function App() {
       const person = people.find((item) => item.id === entry.personId);
       if (!person || !(revealedTopics[person.id] || []).includes(entry.topicIndex)) return [];
       let topic = {
-        ...person.topics[entry.topicIndex],
+        ...personTopics(person)[entry.topicIndex],
         ...(caseVariant.topics?.[person.id]?.[entry.topicIndex] || {}),
       };
       const branchLead = caseVariant.branchLeads?.[branchChoice];
@@ -729,10 +774,28 @@ function App() {
       confirmAccusation();
       return;
     }
-    const options = reasons.map((item) => ({
-      id: item.id,
-      label: `${suspects.find((person) => person.id === item.suspect)?.name}: ${item.text}`,
-    }));
+    if (difficulty === 'hard' && attempts > 0 && !followupComplete) {
+      setAccusationError(
+        'Перед следующей попыткой задай уточняющий вопрос и изучи новый материал.',
+      );
+      return;
+    }
+    if (difficulty === 'hard' && attempts === 0 && !initialHardInvestigationComplete) {
+      setAccusationError('На сложном уровне сначала задай все вопросы и изучи каждый материал.');
+      return;
+    }
+    const options =
+      difficulty === 'hard'
+        ? suspects.map((person) => ({
+            id:
+              reasons.find((item) => item.suspect === person.id && item.id === caseVariant.reason)
+                ?.id || reasons.find((item) => item.suspect === person.id)?.id,
+            label: person.name,
+          }))
+        : reasons.map((item) => ({
+            id: item.id,
+            label: `${suspects.find((person) => person.id === item.suspect)?.name}: ${item.text}`,
+          }));
     void launchVote('accusation', 'Кого и на каком основании обвинит команда?', options);
   };
 
@@ -883,7 +946,9 @@ function App() {
         if (!chosen) continue;
         setAccused(chosen.suspect);
         setReason(chosen.id);
-        const correct = chosen.suspect === caseVariant.culprit && chosen.id === caseVariant.reason;
+        const correct =
+          chosen.suspect === caseVariant.culprit &&
+          (difficulty === 'hard' || chosen.id === caseVariant.reason);
         const nextAttempts = attempts + 1;
         setAttempts(nextAttempts);
         if (correct) {
@@ -894,15 +959,36 @@ function App() {
           setOutcome('failure');
           setScreen('result');
         } else {
-          setAccusationError(
-            'Эта версия пока не подтверждается найденными уликами. Материалы остаются доступны — команда может обсудить их и попробовать снова.',
-          );
           setAccused('');
           setReason('');
+          if (difficulty === 'hard' && nextAttempts === 1) {
+            const nextPerson = people.find(
+              (person) => person.id === hardFollowups[selectedCaseId]?.personId,
+            );
+            if (nextPerson) {
+              setSelectedPerson(nextPerson.id);
+              setActivePeopleTab(nextPerson.kind);
+            }
+            setAccusationError('');
+            setScreen('interviews');
+          } else {
+            setAccusationError(
+              'Осталась последняя попытка. Перепроверь уточняющий ответ и дополнительный материал перед новым обвинением.',
+            );
+          }
         }
       }
     }
-  }, [teamRoom?.room?.shared_state?.decisions, attempts, caseVariant, maxAccusationAttempts]);
+  }, [
+    teamRoom?.room?.shared_state?.decisions,
+    attempts,
+    caseVariant,
+    difficulty,
+    hardFollowup,
+    maxAccusationAttempts,
+    people,
+    selectedCaseId,
+  ]);
 
   const choosePerson = (person) => {
     setSelectedPerson(person.id);
@@ -933,7 +1019,7 @@ function App() {
     const id = `testimony-${person.id}-${topicIndex}`;
     if (savedStatements.some((entry) => entry.id === id)) return;
     const topic = {
-      ...person.topics[topicIndex],
+      ...personTopics(person)[topicIndex],
       ...(caseVariant.topics?.[person.id]?.[topicIndex] || {}),
     };
     const lead = caseVariant.branchLeads?.[branchChoice];
@@ -988,13 +1074,30 @@ function App() {
   };
 
   const confirmAccusation = () => {
-    if (!accused || !reason) {
-      setAccusationError('Выбери подозреваемого и обоснование версии.');
+    if (!accused || (difficulty !== 'hard' && !reason)) {
+      setAccusationError(
+        difficulty === 'hard'
+          ? 'Выбери подозреваемого.'
+          : 'Выбери подозреваемого и обоснование версии.',
+      );
+      return;
+    }
+    if (difficulty === 'hard' && attempts > 0 && !followupComplete) {
+      setAccusationError(
+        'Перед следующей попыткой задай уточняющий вопрос и изучи новый материал.',
+      );
+      return;
+    }
+    if (difficulty === 'hard' && attempts === 0 && !initialHardInvestigationComplete) {
+      setAccusationError('На сложном уровне сначала задай все вопросы и изучи каждый материал.');
       return;
     }
     const nextAttempts = attempts + 1;
     setAttempts(nextAttempts);
-    if (accused === caseVariant.culprit && reason === caseVariant.reason) {
+    if (
+      accused === caseVariant.culprit &&
+      (difficulty === 'hard' || reason === caseVariant.reason)
+    ) {
       setLastWrongAccused('');
       recordSuccessfulCase();
       setOutcome('success');
@@ -1009,11 +1112,23 @@ function App() {
       setScreen('result');
       return;
     }
-    setAccusationError(
-      'Эта версия пока не подтверждается найденными уликами. Материалы остаются доступны — проверь их и попробуй ещё раз.',
-    );
     setAccused('');
     setReason('');
+    if (difficulty === 'hard' && nextAttempts === 1) {
+      const nextPerson = people.find(
+        (person) => person.id === hardFollowups[selectedCaseId]?.personId,
+      );
+      if (nextPerson) {
+        setSelectedPerson(nextPerson.id);
+        setActivePeopleTab(nextPerson.kind);
+      }
+      setAccusationError('');
+      setScreen('interviews');
+    } else {
+      setAccusationError(
+        'Осталась последняя попытка. Перепроверь уточняющий ответ и дополнительный материал перед новым обвинением.',
+      );
+    }
   };
 
   const restartAttempt = () => {
@@ -1724,6 +1839,9 @@ function App() {
         progress={progress}
         interviewNote={selectedCase.interviewNote}
         caseVariant={caseVariant}
+        hardFollowup={hardFollowup}
+        followupAnswered={followupAnswered}
+        followupEvidenceStudied={followupEvidenceStudied}
         branchChoice={branchChoice}
         activePerson={activePerson}
         revealedTopics={revealedTopics}
@@ -1736,6 +1854,8 @@ function App() {
         personCard={personCard}
         setActivePeopleTab={setActivePeopleTab}
         setSelectedPerson={setSelectedPerson}
+        setActiveEvidence={setActiveEvidence}
+        setShowEvidence={setShowEvidence}
         setShowNotebook={setShowNotebook}
         playMode={playMode}
         launchVote={launchVote}
@@ -1744,6 +1864,12 @@ function App() {
         saveStatement={saveStatement}
         setScreen={setScreen}
         allWitnessesInterviewed={allWitnessesInterviewed}
+        canProceedToEvidence={
+          difficulty === 'hard' ? allInterviewTopicsAsked : allWitnessesInterviewed
+        }
+        strictInterviews={difficulty === 'hard'}
+        interviewTopicCount={interviewTopicCount}
+        interviewTopicTotal={interviewTopicTotal}
         t={t}
       />
     );
@@ -1753,7 +1879,6 @@ function App() {
         header={header}
         progress={progress}
         studied={studied}
-        evidence={evidence}
         selectedDifficulty={selectedDifficulty}
         currentEvidence={currentEvidence}
         difficulty={difficulty}
@@ -1762,6 +1887,7 @@ function App() {
         setScreen={setScreen}
         setShowNotebook={setShowNotebook}
         allEvidenceStudied={allEvidenceStudied}
+        evidence={currentEvidence}
         t={t}
       />
     );
