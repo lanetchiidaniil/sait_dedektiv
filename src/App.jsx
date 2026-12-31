@@ -1857,8 +1857,6 @@ function App() {
         setActiveEvidence={setActiveEvidence}
         setShowEvidence={setShowEvidence}
         setShowNotebook={setShowNotebook}
-        playMode={playMode}
-        launchVote={launchVote}
         revealTopic={revealTopic}
         selectTopic={selectTopic}
         saveStatement={saveStatement}

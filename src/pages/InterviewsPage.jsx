@@ -25,8 +25,6 @@ export default function InterviewsPage({
   setActiveEvidence,
   setShowEvidence,
   setShowNotebook,
-  playMode,
-  launchVote,
   revealTopic,
   selectTopic,
   saveStatement,
@@ -208,16 +206,6 @@ export default function InterviewsPage({
                     aria-pressed={selected}
                     onClick={() => {
                       if (asked) selectTopic(activePerson, index);
-                      else if (playMode === 'team')
-                        launchVote(
-                          'topic',
-                          `Какой вопрос задать: ${activePerson.name}?`,
-                          currentTopics.map((item, optionIndex) => ({
-                            id: `${activePerson.id}:${optionIndex}`,
-                            label: item.title,
-                          })),
-                          { personId: activePerson.id },
-                        );
                       else revealTopic(activePerson, index);
                     }}
                   >
