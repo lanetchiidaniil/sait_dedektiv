@@ -45,6 +45,15 @@ export const interfaceTranslations = {
   'Проверь почту и подтверди адрес по ссылке.':
     'Check your email and confirm your address using the link.',
   'Вход выполнен.': 'Signed in.',
+  'Забыли пароль?': 'Forgot password?',
+  'Сброс пароля': 'Reset password',
+  'Новый пароль': 'New password',
+  'Сохранить новый пароль': 'Save new password',
+  'Отправить ссылку': 'Send reset link',
+  'Вернуться ко входу': 'Back to sign in',
+  'Пароль обновлён.': 'Password updated.',
+  'Если аккаунт с таким адресом существует, письмо для сброса пароля отправлено.':
+    'If an account with this address exists, a password reset email has been sent.',
   'Не удалось выполнить запрос.': 'The request failed.',
   'Для аккаунтов нужно подключение Supabase.': 'Accounts require a Supabase connection.',
   'Войти или зарегистрироваться': 'Sign in or register',

@@ -5,14 +5,17 @@ import {
   getPlayerProfile,
   registerPlayer,
   savePlayerProfile,
+  requestPlayerPasswordReset,
   signInPlayer,
   signOutPlayer,
+  updatePlayerPassword,
 } from '../services/playerService.js';
 
 export function usePlayerAccount() {
   const [user, setUser] = useState(null);
   const [nickname, setNickname] = useState('');
   const [error, setError] = useState('');
+  const [recovery, setRecovery] = useState(false);
   useEffect(() => {
     if (!teamBackendConfigured) return undefined;
     const client = getClient();
@@ -36,8 +39,9 @@ export function usePlayerAccount() {
     void client.auth.getSession().then(({ data }) => {
       if (active) void update(data.session);
     });
-    const { data } = client.auth.onAuthStateChange((_event, session) => {
+    const { data } = client.auth.onAuthStateChange((event, session) => {
       // Supabase auth callbacks must not await another client request.
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true);
       setTimeout(() => {
         if (active) void update(session);
       }, 0);
@@ -52,11 +56,11 @@ export function usePlayerAccount() {
     setNickname(result);
     setError('');
   };
-  return { user, nickname, error, setProfile };
+  return { user, nickname, error, recovery, setRecovery, setProfile };
 }
 
 export default function PlayerAccount({ account, onClose, t }) {
-  const [mode, setMode] = useState('signin');
+  const [mode, setMode] = useState(account.recovery ? 'reset' : 'signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -66,13 +70,26 @@ export default function PlayerAccount({ account, onClose, t }) {
   useEffect(() => {
     setName(account.nickname || '');
   }, [account.nickname]);
+  useEffect(() => {
+    if (account.recovery) setMode('reset');
+  }, [account.recovery]);
   const submit = async (event) => {
     event.preventDefault();
     setBusy(true);
     setError('');
     setMessage('');
     try {
-      if (account.user) {
+      if (mode === 'forgot') {
+        await requestPlayerPasswordReset(email.trim());
+        setMessage(
+          t('Если аккаунт с таким адресом существует, письмо для сброса пароля отправлено.'),
+        );
+      } else if (mode === 'reset') {
+        await updatePlayerPassword(password);
+        account.setRecovery(false);
+        setMode('signin');
+        setMessage(t('Пароль обновлён.'));
+      } else if (account.user) {
         await account.setProfile(name);
         setMessage(t('Профиль сохранён.'));
       } else if (mode === 'signup') {
@@ -120,7 +137,17 @@ export default function PlayerAccount({ account, onClose, t }) {
           <div>
             <span className="section-kicker">{t('ПРОФИЛЬ ИГРОКА')}</span>
             <h2 id="player-account-title">
-              {t(account.user ? 'Мой аккаунт' : mode === 'signup' ? 'Регистрация' : 'Вход')}
+              {t(
+                mode === 'forgot'
+                  ? 'Сброс пароля'
+                  : mode === 'reset'
+                    ? 'Новый пароль'
+                    : account.user
+                      ? 'Мой аккаунт'
+                      : mode === 'signup'
+                        ? 'Регистрация'
+                        : 'Вход',
+              )}
             </h2>
           </div>
           <button
@@ -135,12 +162,12 @@ export default function PlayerAccount({ account, onClose, t }) {
           <p>{t('Для аккаунтов нужно подключение Supabase.')}</p>
         ) : (
           <>
-            {account.user && <p>{account.user.email}</p>}
+            {account.user && mode !== 'reset' && <p>{account.user.email}</p>}
             <form
               onSubmit={submit}
               className="player-account-form"
             >
-              {(account.user || mode === 'signup') && (
+              {((account.user && mode !== 'reset') || mode === 'signup') && (
                 <label>
                   {t('Игровое имя')}
                   <input
@@ -153,29 +180,33 @@ export default function PlayerAccount({ account, onClose, t }) {
                   />
                 </label>
               )}
-              {!account.user && (
+              {(!account.user || mode === 'reset') && (
                 <>
-                  <label>
-                    Email
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      autoComplete="email"
-                    />
-                  </label>
-                  <label>
-                    {t('Пароль')}
-                    <input
-                      type="password"
-                      required
-                      minLength={8}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                    />
-                  </label>
+                  {mode !== 'reset' && (
+                    <label>
+                      Email
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        autoComplete="email"
+                      />
+                    </label>
+                  )}
+                  {mode !== 'forgot' && (
+                    <label>
+                      {t(mode === 'reset' ? 'Новый пароль' : 'Пароль')}
+                      <input
+                        type="password"
+                        required
+                        minLength={8}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                      />
+                    </label>
+                  )}
                 </>
               )}
               <button
@@ -183,18 +214,34 @@ export default function PlayerAccount({ account, onClose, t }) {
                 disabled={busy}
               >
                 {t(
-                  account.user
-                    ? 'Сохранить профиль'
-                    : mode === 'signup'
-                      ? 'Создать аккаунт'
-                      : 'Войти',
+                  mode === 'forgot'
+                    ? 'Отправить ссылку'
+                    : mode === 'reset'
+                      ? 'Сохранить новый пароль'
+                      : account.user
+                        ? 'Сохранить профиль'
+                        : mode === 'signup'
+                          ? 'Создать аккаунт'
+                          : 'Войти',
                 )}
               </button>
             </form>
             {(message || error || account.error) && (
               <p role="status">{message || error || account.error}</p>
             )}
-            {account.user ? (
+            {!account.user && mode === 'signin' && (
+              <button
+                className="button button-quiet"
+                onClick={() => {
+                  setMode('forgot');
+                  setMessage('');
+                  setError('');
+                }}
+              >
+                {t('Забыли пароль?')}
+              </button>
+            )}
+            {account.user && mode !== 'reset' ? (
               <button
                 className="button button-quiet"
                 disabled={busy}
@@ -202,7 +249,7 @@ export default function PlayerAccount({ account, onClose, t }) {
               >
                 {t('Выйти')}
               </button>
-            ) : (
+            ) : mode === 'signin' || mode === 'signup' ? (
               <button
                 className="button button-quiet"
                 onClick={() => {
@@ -213,7 +260,18 @@ export default function PlayerAccount({ account, onClose, t }) {
               >
                 {t(mode === 'signin' ? 'Создать аккаунт' : 'Уже есть аккаунт? Войти')}
               </button>
-            )}
+            ) : mode === 'forgot' ? (
+              <button
+                className="button button-quiet"
+                onClick={() => {
+                  setMode('signin');
+                  setMessage('');
+                  setError('');
+                }}
+              >
+                {t('Вернуться ко входу')}
+              </button>
+            ) : null}
           </>
         )}
       </section>

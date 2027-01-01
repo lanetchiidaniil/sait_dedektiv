@@ -66,6 +66,9 @@ function App() {
   const rankedAttempt = useRef(null);
   const rankedRoom = useRef('');
   useEffect(() => {
+    if (account.recovery) setShowAccount(true);
+  }, [account.recovery]);
+  useEffect(() => {
     if (!mobileMenuOpen) return undefined;
     const closeOutside = (event) => {
       if (!headerRef.current?.contains(event.target)) setMobileMenuOpen(false);

@@ -24,6 +24,18 @@ export async function signInPlayer(email, password) {
   if (error) throw error;
 }
 
+export async function requestPlayerPasswordReset(email) {
+  const { error } = await getClient().auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname,
+  });
+  if (error) throw error;
+}
+
+export async function updatePlayerPassword(password) {
+  const { error } = await getClient().auth.updateUser({ password });
+  if (error) throw error;
+}
+
 export async function signOutPlayer() {
   const { error } = await getClient().auth.signOut();
   if (error) throw error;
